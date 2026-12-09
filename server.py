@@ -6,11 +6,13 @@ import http.server
 import json
 import os
 import re
+import secrets
 import socketserver
 import threading
 import time
 import urllib.parse
 import urllib.request
+from collections import defaultdict, deque
 from datetime import datetime
 from pathlib import Path
 
@@ -27,7 +29,171 @@ APP_URL = (
 PERMANENT_ADMIN_IDS = ["1788563985"]
 DEFAULT_BOT_TOKEN = "9182989685:AAHINy77peWG5Zytr169QaJXEAj7RAf86Rs"
 
+# Server secret for signing admin session tokens (derived deterministically or env-provided)
+SESSION_SECRET = (
+    os.environ.get("SESSION_SECRET")
+    or hashlib.sha256(f"{DEFAULT_BOT_TOKEN}:hfg-shield-v1".encode("utf-8")).hexdigest()
+).encode("utf-8")
+SESSION_TTL_SECONDS = 86400  # 24 hours
+
+# Strict upload & body size limits
+MAX_JSON_BODY_BYTES = 256 * 1024        # 256 KB for regular API requests
+MAX_UPLOAD_BODY_BYTES = 7 * 1024 * 1024 # 7 MB base64 (~5 MB raw image)
+MAX_CONCURRENT_REQUESTS = 64
+REQUEST_SOCKET_TIMEOUT = 15
+
+# Blocked static files / directories (prevent reading db.json, server.py, secrets)
+BLOCKED_PATH_PREFIXES = ("/data/", "/data", "/.git", "/__pycache__")
+BLOCKED_EXACT_FILES = {
+    "/server.py", "/render.yaml", "/requirements.txt", "/.gitignore",
+    "/readme.md", "/.env", "/db.json",
+}
+
 DB_LOCK = threading.Lock()
+CONN_SEMAPHORE = threading.BoundedSemaphore(MAX_CONCURRENT_REQUESTS)
+
+
+class SecurityGuard:
+    """In-memory multi-tier DDoS / rate-limit / brute-force protection with auto-ban & memory caps."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._hits = defaultdict(deque)          # (bucket, ip) -> deque of timestamps
+        self._violations = defaultdict(deque)    # ip -> deque of violation timestamps
+        self._banned_until = {}                  # ip -> unix timestamp
+        self._last_order_sig = {}                # (ip, sig) -> unix timestamp
+        self._blocked_total = 0
+        self._last_gc = time.time()
+
+    def _gc_locked(self, now):
+        if now - self._last_gc < 120:
+            return
+        self._last_gc = now
+        expired_bans = [ip for ip, until in self._banned_until.items() if until <= now]
+        for ip in expired_bans:
+            del self._banned_until[ip]
+        # Cap memory usage under heavy distributed DDoS
+        if len(self._hits) > 5000:
+            self._hits.clear()
+        if len(self._violations) > 5000:
+            self._violations.clear()
+        if len(self._last_order_sig) > 2000:
+            self._last_order_sig.clear()
+
+    def is_banned(self, ip):
+        now = time.time()
+        with self._lock:
+            self._gc_locked(now)
+            until = self._banned_until.get(ip, 0)
+            if until > now:
+                self._blocked_total += 1
+                return int(until - now) + 1
+            if ip in self._banned_until:
+                del self._banned_until[ip]
+            return 0
+
+    def check_rate(self, ip, bucket, limit, window_sec, auto_ban_sec=900):
+        """Return (allowed: bool, retry_after: int)."""
+        now = time.time()
+        key = (bucket, ip)
+        with self._lock:
+            self._gc_locked(now)
+            dq = self._hits[key]
+            cutoff = now - window_sec
+            while dq and dq[0] < cutoff:
+                dq.popleft()
+            if len(dq) >= limit:
+                self._blocked_total += 1
+                vq = self._violations[ip]
+                v_cut = now - 300
+                while vq and vq[0] < v_cut:
+                    vq.popleft()
+                vq.append(now)
+                if len(vq) >= 3:
+                    self._banned_until[ip] = now + auto_ban_sec
+                    return False, auto_ban_sec
+                retry = max(1, int(window_sec - (now - dq[0])))
+                return False, retry
+            dq.append(now)
+            return True, 0
+
+    def record_auth_failure(self, ip):
+        """Strict brute-force protection: 5 failed logins in 15 min -> 15 min ban."""
+        allowed, retry = self.check_rate(ip, "auth_fail", limit=5, window_sec=900, auto_ban_sec=900)
+        if not allowed:
+            with self._lock:
+                self._banned_until[ip] = time.time() + 900
+        return retry
+
+    def is_duplicate_order(self, ip, signature, cooldown_sec=45):
+        now = time.time()
+        key = (ip, signature)
+        with self._lock:
+            prev = self._last_order_sig.get(key, 0)
+            if now - prev < cooldown_sec:
+                self._blocked_total += 1
+                return True
+            self._last_order_sig[key] = now
+            return False
+
+    def stats(self):
+        now = time.time()
+        with self._lock:
+            active_bans = sum(1 for until in self._banned_until.values() if until > now)
+            return {
+                "activeBans": active_bans,
+                "blockedTotal": self._blocked_total,
+                "maxConcurrent": MAX_CONCURRENT_REQUESTS,
+            }
+
+
+GUARD = SecurityGuard()
+
+
+def issue_admin_token(subject="admin"):
+    exp = int(time.time()) + SESSION_TTL_SECONDS
+    nonce = secrets.token_hex(8)
+    payload = f"{subject}|{exp}|{nonce}"
+    sig = hmac.new(SESSION_SECRET, payload.encode("utf-8"), hashlib.sha256).hexdigest()
+    raw = f"{payload}|{sig}".encode("utf-8")
+    return base64.urlsafe_b64encode(raw).decode("ascii")
+
+
+def verify_admin_token(token):
+    if not token or len(token) > 512:
+        return False
+    try:
+        decoded = base64.urlsafe_b64decode(token.encode("ascii")).decode("utf-8")
+        parts = decoded.split("|")
+        if len(parts) != 4:
+            return False
+        subject, exp_str, nonce, sig = parts
+        if int(exp_str) < int(time.time()):
+            return False
+        payload = f"{subject}|{exp_str}|{nonce}"
+        expected_sig = hmac.new(SESSION_SECRET, payload.encode("utf-8"), hashlib.sha256).hexdigest()
+        return hmac.compare_digest(expected_sig, sig)
+    except Exception:
+        return False
+
+
+def is_valid_image_bytes(raw_bytes):
+    """Verify real image magic bytes (JPEG, PNG, WEBP) to block disguised scripts/XSS."""
+    if len(raw_bytes) < 12 or len(raw_bytes) > 5 * 1024 * 1024:
+        return False, None
+    if raw_bytes[:3] == b"\xff\xd8\xff":
+        return True, ".jpg"
+    if raw_bytes[:8] == b"\x89PNG\r\n\x1a\n":
+        return True, ".png"
+    if raw_bytes[:4] == b"RIFF" and raw_bytes[8:12] == b"WEBP":
+        return True, ".webp"
+    return False, None
+
+
+def clean_str(val, max_len=300):
+    s = str(val or "").strip()
+    s = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", s)
+    return s[:max_len]
 
 
 def read_db():
@@ -39,8 +205,10 @@ def read_db():
 def write_db(data):
     with DB_LOCK:
         DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-        with open(DB_PATH, "w", encoding="utf-8") as f:
+        tmp_path = DB_PATH.with_suffix(".tmp")
+        with open(tmp_path, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, DB_PATH)
 
 
 def get_bot_token(settings):
@@ -62,14 +230,17 @@ def parse_admin_chat_ids(settings):
     return seen
 
 
-def verify_telegram_init_data(init_data_raw, bot_token):
-    """Verify Telegram WebApp initData signature and return parsed user dict if valid."""
+def verify_telegram_init_data(init_data_raw, bot_token, max_age_sec=86400):
+    """Verify Telegram WebApp initData HMAC signature + auth_date freshness."""
     if not init_data_raw or not bot_token:
         return None
     try:
         parsed = dict(urllib.parse.parse_qsl(init_data_raw, keep_blank_values=True))
         received_hash = parsed.pop("hash", None)
         if not received_hash:
+            return None
+        auth_date = int(parsed.get("auth_date", "0"))
+        if auth_date and (time.time() - auth_date) > max_age_sec:
             return None
         data_check_string = "\n".join(f"{k}={v}" for k, v in sorted(parsed.items()))
         secret_key = hmac.new(b"WebAppData", bot_token.encode("utf-8"), hashlib.sha256).digest()
@@ -131,7 +302,7 @@ def format_order_html(order):
         items_block = "\n".join(lines)
         price_str = f"{int(order['price']):,} ₽".replace(",", " ") if order.get("price") else "По запросу"
         text = (
-            f"🛒 <b>Новый заказ из корзины — Хоккейная Форма (вратари)</b>\n"
+            f"🛒 <b>Новый заказ из корзины — Хоккейная Форма</b>\n"
             f"🆔 <code>{esc(str(order['id']))}</code>\n\n"
             f"{items_block}\n\n"
             f"<b>Итого:</b> {price_str}\n"
@@ -142,7 +313,7 @@ def format_order_html(order):
         pname = order.get("productName") or order.get("stickName") or ""
         cat = order.get("category") or ""
         text = (
-            f"🥅 <b>Новая заявка — Хоккейная Форма (вратари)</b>\n"
+            f"🥅 <b>Новая заявка — Хоккейная Форма</b>\n"
             f"🆔 <code>{esc(str(order['id']))}</code>\n\n"
             f"<b>Товар:</b> {esc(str(pname))}\n"
         )
@@ -218,7 +389,6 @@ def send_telegram_notification(settings, order):
             }, timeout=8)
             sent_count += 1
         except Exception as exc:
-            # Retry without tg://user?id= URL button in case client has strict privacy settings
             try:
                 tg_api_call(token, "sendMessage", {
                     "chat_id": cid,
@@ -309,7 +479,7 @@ class TelegramBotRunner:
                 parts = text.split(maxsplit=1)
                 pwd = parts[1].strip() if len(parts) > 1 else ""
                 expected = str(settings.get("adminPassword") or "admin")
-                if str(chat_id) not in PERMANENT_ADMIN_IDS and pwd != expected:
+                if str(chat_id) not in PERMANENT_ADMIN_IDS and not hmac.compare_digest(pwd, expected):
                     tg_api_call(token, "sendMessage", {
                         "chat_id": chat_id,
                         "text": "❌ Неверный пароль. Используйте: <code>/setadmin ваш_пароль</code>",
@@ -356,8 +526,8 @@ class TelegramBotRunner:
                     tg_api_call(token, "sendMessage", {
                         "chat_id": chat_id,
                         "text": (
-                            "⚙️ <b>Админ-панель — Хоккейная Форма (вратари)</b>\n"
-                            "Добавляйте товары по категориям (коньки, клюшки, щитки, руки, шлемы, нагрудники, трусы), "
+                            "⚙️ <b>Админ-панель — Хоккейная Форма</b>\n"
+                            "Добавляйте товары по категориям (вратарские и полевые), "
                             "редактируйте наличие и управляйте заявками прямо с телефона:"
                         ),
                         "parse_mode": "HTML",
@@ -428,6 +598,8 @@ class TelegramBotRunner:
                     return
 
                 _, order_id, new_status = data.split(":", 2)
+                if new_status not in ("new", "in_progress", "done"):
+                    return
                 db = read_db()
                 updated_order = None
                 for idx, order in enumerate(db.get("orders", [])):
@@ -504,24 +676,123 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(BASE_DIR), **kwargs)
 
+    def setup(self):
+        super().setup()
+        # Slowloris protection: enforce socket timeout
+        self.connection.settimeout(REQUEST_SOCKET_TIMEOUT)
+
+    def handle(self):
+        # Connection flood protection: cap concurrent requests
+        if not CONN_SEMAPHORE.acquire(blocking=False):
+            try:
+                self.wfile.write(b"HTTP/1.1 503 Service Unavailable\r\nRetry-After: 5\r\nContent-Length: 19\r\n\r\nServer busy, retry.")
+            except Exception:
+                pass
+            return
+        try:
+            super().handle()
+        finally:
+            CONN_SEMAPHORE.release()
+
+    def _client_ip(self):
+        cf_ip = (self.headers.get("CF-Connecting-IP") or "").strip()
+        if cf_ip:
+            return cf_ip
+        xff = (self.headers.get("X-Forwarded-For") or "").strip()
+        if xff:
+            return xff.split(",")[0].strip()
+        xri = (self.headers.get("X-Real-IP") or "").strip()
+        if xri:
+            return xri
+        return self.client_address[0] if self.client_address else "unknown"
+
+    def _is_admin_authenticated(self):
+        auth = (self.headers.get("Authorization") or "").strip()
+        token = ""
+        if auth.lower().startswith("bearer "):
+            token = auth[7:].strip()
+        if not token:
+            token = (self.headers.get("X-Admin-Token") or "").strip()
+        return verify_admin_token(token)
+
+    def _require_admin(self):
+        if not self._is_admin_authenticated():
+            self._send_json(401, {"error": "Требуется авторизация администратора"})
+            return False
+        return True
+
+    def _check_ddos(self, bucket="general", limit=120, window_sec=60):
+        ip = self._client_ip()
+        ban_left = GUARD.is_banned(ip)
+        if ban_left > 0:
+            self._send_json(429, {"error": "Слишком много запросов. Попробуйте позже.", "retryAfter": ban_left}, extra_headers={"Retry-After": str(ban_left)})
+            return False
+        allowed, retry = GUARD.check_rate(ip, bucket, limit=limit, window_sec=window_sec)
+        if not allowed:
+            self._send_json(429, {"error": "Превышен лимит запросов. Подождите немного.", "retryAfter": retry}, extra_headers={"Retry-After": str(retry)})
+            return False
+        return True
+
     def end_headers(self):
-        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+        # Comprehensive OWASP & Telegram Mini App security headers
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+        self.send_header("X-XSS-Protection", "1; mode=block")
+        self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline' https://telegram.org; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com; "
+            "img-src 'self' data: https:; "
+            "connect-src 'self'; "
+            "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org;",
+        )
+        # Allow short caching for static product images to reduce load during traffic spikes
+        req_path = urllib.parse.urlparse(self.path).path
+        if req_path.startswith("/assets/"):
+            self.send_header("Cache-Control", "public, max-age=3600")
+        else:
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         super().end_headers()
 
-    def _send_json(self, status, data):
+    def _send_json(self, status, data, extra_headers=None):
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        if extra_headers:
+            for k, v in extra_headers.items():
+                self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
 
-    def _read_json_body(self):
-        length = int(self.headers.get("Content-Length", 0))
-        if length <= 0:
+    def _read_json_body(self, max_bytes=MAX_JSON_BODY_BYTES):
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            raise ValueError("Invalid Content-Length")
+        if length < 0 or length > max_bytes:
+            raise OverflowError("Payload too large")
+        if length == 0:
             return {}
         raw = self.rfile.read(length)
         return json.loads(raw.decode("utf-8"))
+
+    def _is_blocked_static_path(self, path):
+        norm = urllib.parse.unquote(path).replace("\\", "/").lower()
+        if ".." in norm or "/." in norm:
+            return True
+        if norm in BLOCKED_EXACT_FILES:
+            return True
+        for pref in BLOCKED_PATH_PREFIXES:
+            if norm == pref or norm.startswith(pref):
+                return True
+        if norm.endswith((".py", ".json", ".yaml", ".yml", ".env", ".log", ".bak", ".tmp")):
+            return True
+        return False
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -529,6 +800,13 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
 
         if path in ("/health", "/ping"):
             return self._send_json(200, {"ok": True, "status": "alive"})
+
+        if path.startswith("/api/"):
+            if not self._check_ddos("api_get", limit=80, window_sec=60):
+                return
+        else:
+            if not self._check_ddos("static", limit=180, window_sec=60):
+                return
 
         if path == "/admin":
             self.path = "/admin.html"
@@ -548,228 +826,297 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
             })
 
         if path == "/api/admin/data":
+            if not self._require_admin():
+                return
             db = read_db()
             settings = db.setdefault("settings", {})
             settings["telegramChatId"] = ", ".join(parse_admin_chat_ids(settings))
-            return self._send_json(200, db)
+            return self._send_json(200, {**db, "security": GUARD.stats()})
+
+        if self._is_blocked_static_path(path):
+            return self._send_json(403, {"error": "Forbidden"})
 
         return super().do_GET()
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+        ip = self._client_ip()
 
-        if path == "/api/upload":
-            body = self._read_json_body()
-            data_url = body.get("data") or ""
-            orig_name = body.get("filename") or "photo.jpg"
-            b64 = data_url.split(",", 1)[1] if "," in data_url else data_url
-            if not b64:
-                return self._send_json(400, {"error": "Пустой файл"})
-            ext = Path(orig_name).suffix.lower()
-            if ext not in (".jpg", ".jpeg", ".png", ".webp"):
-                ext = ".jpg"
-            uploads_dir = BASE_DIR / "assets" / "uploads"
-            uploads_dir.mkdir(parents=True, exist_ok=True)
-            safe_name = f"img-{int(time.time() * 1000)}{ext}"
-            (uploads_dir / safe_name).write_bytes(base64.b64decode(b64))
-            return self._send_json(201, {"url": f"assets/uploads/{safe_name}"})
+        try:
+            if path == "/api/upload":
+                if not self._check_ddos("upload", limit=20, window_sec=600):
+                    return
+                if not self._require_admin():
+                    return
+                body = self._read_json_body(max_bytes=MAX_UPLOAD_BODY_BYTES)
+                data_url = body.get("data") or ""
+                b64 = data_url.split(",", 1)[1] if "," in data_url else data_url
+                if not b64:
+                    return self._send_json(400, {"error": "Пустой файл"})
+                raw_bytes = base64.b64decode(b64, validate=True)
+                valid, safe_ext = is_valid_image_bytes(raw_bytes)
+                if not valid:
+                    return self._send_json(400, {"error": "Разрешены только изображения JPG, PNG или WEBP до 5 МБ"})
+                uploads_dir = BASE_DIR / "assets" / "uploads"
+                uploads_dir.mkdir(parents=True, exist_ok=True)
+                safe_name = f"img-{int(time.time() * 1000)}-{secrets.token_hex(4)}{safe_ext}"
+                (uploads_dir / safe_name).write_bytes(raw_bytes)
+                return self._send_json(201, {"url": f"assets/uploads/{safe_name}"})
 
-        if path == "/api/auth":
-            body = self._read_json_body()
-            db = read_db()
-            settings = db.get("settings", {})
-            admin_ids = parse_admin_chat_ids(settings)
-            token = get_bot_token(settings)
+            if path == "/api/auth":
+                if not self._check_ddos("auth", limit=12, window_sec=60):
+                    return
+                body = self._read_json_body()
+                db = read_db()
+                settings = db.get("settings", {})
+                admin_ids = parse_admin_chat_ids(settings)
+                token = get_bot_token(settings)
 
-            # 1. Verified Telegram WebApp initData auth (auto-login for permanent admin 1788563985 and other admins)
-            init_data = body.get("initData") or ""
-            if init_data:
-                verified_user = verify_telegram_init_data(init_data, token)
-                if verified_user and str(verified_user.get("id", "")) in admin_ids:
-                    return self._send_json(200, {"ok": True, "via": "telegram", "user": verified_user})
+                init_data = body.get("initData") or ""
+                if init_data:
+                    verified_user = verify_telegram_init_data(init_data, token)
+                    if verified_user and str(verified_user.get("id", "")) in admin_ids:
+                        session_token = issue_admin_token(subject=f"tg:{verified_user['id']}")
+                        return self._send_json(200, {"ok": True, "via": "telegram", "token": session_token, "user": verified_user})
 
-            # 2. Password auth fallback (for desktop browser)
-            expected = settings.get("adminPassword", "admin")
-            if body.get("password") and body.get("password") == expected:
-                return self._send_json(200, {"ok": True, "via": "password"})
+                expected = str(settings.get("adminPassword") or "admin")
+                provided = str(body.get("password") or "")
+                if provided and hmac.compare_digest(provided, expected):
+                    session_token = issue_admin_token(subject="password")
+                    return self._send_json(200, {"ok": True, "via": "password", "token": session_token})
 
-            return self._send_json(401, {"ok": False, "error": "Неверный пароль или нет прав администратора"})
+                GUARD.record_auth_failure(ip)
+                return self._send_json(401, {"ok": False, "error": "Неверный пароль или нет прав администратора"})
 
-        if path == "/api/test-telegram":
-            db = read_db()
-            settings = db.get("settings", {})
-            token = get_bot_token(settings)
-            chat_ids = parse_admin_chat_ids(settings)
-            if not token or not chat_ids:
-                return self._send_json(400, {"ok": False, "error": "Укажите Bot Token и хотя бы один Admin Chat ID"})
-            sent_count = 0
-            errors = []
-            for cid in chat_ids:
-                try:
-                    tg_api_call(token, "sendMessage", {
-                        "chat_id": cid,
-                        "text": "✅ <b>Тест уведомлений — Хоккейная Форма (вратари)</b>\nЗаказы и заявки из Telegram Mini App будут приходить сюда.",
-                        "parse_mode": "HTML",
-                    }, timeout=6)
-                    sent_count += 1
-                except Exception as exc:
-                    errors.append(f"{cid}: {exc}")
-            return self._send_json(200, {"ok": sent_count > 0, "sentCount": sent_count, "totalAdmins": len(chat_ids), "errors": errors})
+            if path == "/api/orders":
+                # Strict anti-spam & DDoS limit on public order endpoint
+                if not self._check_ddos("orders", limit=6, window_sec=600):
+                    return
+                body = self._read_json_body()
+                # Honeypot trap for bots
+                if body.get("website") or body.get("hp_field"):
+                    return self._send_json(400, {"error": "Invalid request"})
 
-        if path == "/api/orders":
-            body = self._read_json_body()
-            db = read_db()
-            settings = db.get("settings", {})
-            orders = db.setdefault("orders", [])
-            order_id = f"ORD-{1001 + len(orders)}"
-            items = body.get("items") or []
-            if items:
-                total_qty = sum(int(i.get("quantity", 1)) for i in items)
-                total_price = sum(int(i.get("price") or 0) * int(i.get("quantity", 1)) for i in items)
-                summary_name = f"Корзина ({total_qty} шт.): " + ", ".join(
-                    (i.get("productName") or i.get("stickName") or "") for i in items[:3]
-                )
-                if len(items) > 3:
-                    summary_name += f" и ещё {len(items) - 3}"
-            else:
-                total_qty = int(body.get("quantity", 1))
-                total_price = int(body.get("price") or 0)
-                summary_name = body.get("productName") or body.get("stickName") or ""
+                client_name = clean_str(body.get("clientName"), 80)
+                contact_value = clean_str(body.get("contactValue"), 80)
+                if not client_name or not contact_value:
+                    return self._send_json(400, {"error": "Укажите имя и контакт для связи"})
 
-            token = get_bot_token(settings)
-            verified_user = verify_telegram_init_data(body.get("initData", ""), token)
-            tg_user = verified_user or body.get("tgUser") or None
+                items = body.get("items") or []
+                if len(items) > 30:
+                    return self._send_json(400, {"error": "Слишком много позиций в корзине"})
 
-            order = {
-                "id": order_id,
-                "createdAt": datetime.now().isoformat(timespec="seconds"),
-                "productId": body.get("productId", "cart" if items else ""),
-                "productName": summary_name,
-                "category": body.get("category", "Корзина" if items else ""),
-                "price": total_price,
-                "hand": body.get("hand", ""),
-                "size": body.get("size", ""),
-                "extra": body.get("extra", ""),
-                "color": body.get("color", ""),
-                "quantity": total_qty,
-                "items": items,
-                "clientName": (body.get("clientName") or "").strip(),
-                "contactMethod": body.get("contactMethod", "Telegram"),
-                "contactValue": (body.get("contactValue") or "").strip(),
-                "comment": (body.get("comment") or "").strip(),
-                "tgUser": tg_user,
-                "status": "new",
-            }
-            if not order["clientName"] or not order["contactValue"]:
-                return self._send_json(400, {"error": "Укажите имя и контакт для связи"})
+                dup_sig = hashlib.sha256(f"{client_name}|{contact_value}|{body.get('productId','')}|{len(items)}".encode("utf-8")).hexdigest()[:16]
+                if GUARD.is_duplicate_order(ip, dup_sig, cooldown_sec=35):
+                    return self._send_json(429, {"error": "Заявка уже отправлена. Подождите 35 секунд перед повторной отправкой."})
 
-            orders.insert(0, order)
-            write_db(db)
-            tg_result = send_telegram_notification(settings, order)
-            return self._send_json(201, {"order": order, "telegram": tg_result})
+                db = read_db()
+                settings = db.get("settings", {})
+                orders = db.setdefault("orders", [])
+                order_id = f"ORD-{1001 + len(orders)}"
+                if items:
+                    clean_items = []
+                    for it in items:
+                        clean_items.append({
+                            "productId": clean_str(it.get("productId"), 64),
+                            "productName": clean_str(it.get("productName") or it.get("stickName"), 120),
+                            "category": clean_str(it.get("category"), 50),
+                            "price": max(0, int(it.get("price") or 0)),
+                            "hand": clean_str(it.get("hand"), 24),
+                            "size": clean_str(it.get("size"), 40),
+                            "extra": clean_str(it.get("extra"), 40),
+                            "color": clean_str(it.get("color"), 40),
+                            "quantity": max(1, min(50, int(it.get("quantity") or 1))),
+                        })
+                    total_qty = sum(i["quantity"] for i in clean_items)
+                    total_price = sum(i["price"] * i["quantity"] for i in clean_items)
+                    summary_name = f"Корзина ({total_qty} шт.): " + ", ".join(i["productName"] for i in clean_items[:3])
+                    if len(clean_items) > 3:
+                        summary_name += f" и ещё {len(clean_items) - 3}"
+                else:
+                    clean_items = []
+                    total_qty = max(1, min(50, int(body.get("quantity") or 1)))
+                    total_price = max(0, int(body.get("price") or 0))
+                    summary_name = clean_str(body.get("productName") or body.get("stickName"), 120)
 
-        if path in ("/api/products", "/api/sticks"):
-            body = self._read_json_body()
-            db = read_db()
-            products = db.setdefault("products", [])
-            prod_id = body.get("id") or f"prod-{int(datetime.now().timestamp() * 1000)}"
-            price_val = body.get("price")
-            new_prod = {
-                "id": prod_id,
-                "section": body.get("section", "Вратари"),
-                "brand": body.get("brand", "Warrior"),
-                "model": body.get("model", "Новая модель"),
-                "category": body.get("category", "Вратарские клюшки"),
-                "level": body.get("level", ""),
-                "price": int(price_val) if price_val not in (None, "", 0) else None,
-                "oldPrice": int(body["oldPrice"]) if body.get("oldPrice") else None,
-                "stock": int(body.get("stock", 1)),
-                "badge": body.get("badge", ""),
-                "active": bool(body.get("active", True)),
-                "image": body.get("image") or "assets/logo.jpg",
-                "images": body.get("images") or [body.get("image") or "assets/logo.jpg"],
-                "variants": body.get("variants") or [],
-                "hands": body.get("hands") or [],
-                "sizes": body.get("sizes") or [],
-                "colors": body.get("colors") or [],
-                "description": body.get("description", ""),
-            }
-            products.insert(0, new_prod)
-            write_db(db)
-            return self._send_json(201, {"product": new_prod})
+                token = get_bot_token(settings)
+                verified_user = verify_telegram_init_data(body.get("initData", ""), token)
+                tg_user = verified_user or body.get("tgUser") or None
 
-        if path == "/api/settings":
-            body = self._read_json_body()
-            db = read_db()
-            settings = db.setdefault("settings", {})
-            for key in (
-                "storeName", "tagline", "city", "channelUrl", "reviewsUrl",
-                "managerName", "managerPhone", "managerTelegram",
-                "telegramBotToken", "telegramChatId", "webAppUrl", "adminPassword"
-            ):
-                if key in body:
-                    settings[key] = body[key]
-            # Always keep permanent admin IDs in telegramChatId
-            settings["telegramChatId"] = ", ".join(parse_admin_chat_ids(settings))
-            write_db(db)
-            BOT_RUNNER.notify_settings_changed()
-            return self._send_json(200, {"settings": settings})
+                order = {
+                    "id": order_id,
+                    "createdAt": datetime.now().isoformat(timespec="seconds"),
+                    "productId": clean_str(body.get("productId") or ("cart" if clean_items else ""), 64),
+                    "productName": summary_name,
+                    "category": clean_str(body.get("category") or ("Корзина" if clean_items else ""), 50),
+                    "price": total_price,
+                    "hand": clean_str(body.get("hand"), 24),
+                    "size": clean_str(body.get("size"), 40),
+                    "extra": clean_str(body.get("extra"), 40),
+                    "color": clean_str(body.get("color"), 40),
+                    "quantity": total_qty,
+                    "items": clean_items,
+                    "clientName": client_name,
+                    "contactMethod": clean_str(body.get("contactMethod") or "Telegram", 24),
+                    "contactValue": contact_value,
+                    "comment": clean_str(body.get("comment"), 400),
+                    "tgUser": tg_user,
+                    "status": "new",
+                }
 
-        if path == "/api/reviews":
-            body = self._read_json_body()
-            db = read_db()
-            reviews = db.setdefault("reviews", [])
-            rev = {
-                "id": f"rev-{int(datetime.now().timestamp())}",
-                "author": body.get("author", "Покупатель"),
-                "rating": int(body.get("rating", 5)),
-                "date": body.get("date", datetime.now().strftime("%d.%m.%Y")),
-                "item": body.get("item", ""),
-                "text": body.get("text", ""),
-                "dealType": body.get("dealType", "Отзыв из чата @reviews_hockeynaya_forma"),
-            }
-            reviews.insert(0, rev)
-            write_db(db)
-            return self._send_json(201, {"review": rev})
+                orders.insert(0, order)
+                write_db(db)
+                tg_result = send_telegram_notification(settings, order)
+                return self._send_json(201, {"order": order, "telegram": tg_result})
 
-        return self._send_json(404, {"error": "Not found"})
+            # All remaining POST endpoints require verified admin session
+            if not self._check_ddos("api_admin", limit=60, window_sec=60):
+                return
+            if not self._require_admin():
+                return
+
+            if path == "/api/test-telegram":
+                db = read_db()
+                settings = db.get("settings", {})
+                token = get_bot_token(settings)
+                chat_ids = parse_admin_chat_ids(settings)
+                if not token or not chat_ids:
+                    return self._send_json(400, {"ok": False, "error": "Укажите Bot Token и хотя бы один Admin Chat ID"})
+                sent_count = 0
+                errors = []
+                for cid in chat_ids:
+                    try:
+                        tg_api_call(token, "sendMessage", {
+                            "chat_id": cid,
+                            "text": "✅ <b>Тест уведомлений — Хоккейная Форма</b>\nЗащита от DDoS активна. Заказы из Telegram Mini App будут приходить сюда.",
+                            "parse_mode": "HTML",
+                        }, timeout=6)
+                        sent_count += 1
+                    except Exception as exc:
+                        errors.append(f"{cid}: {exc}")
+                return self._send_json(200, {"ok": sent_count > 0, "sentCount": sent_count, "totalAdmins": len(chat_ids), "errors": errors})
+
+            if path in ("/api/products", "/api/sticks"):
+                body = self._read_json_body()
+                db = read_db()
+                products = db.setdefault("products", [])
+                prod_id = clean_str(body.get("id"), 64) or f"prod-{int(datetime.now().timestamp() * 1000)}"
+                price_val = body.get("price")
+                new_prod = {
+                    "id": prod_id,
+                    "section": clean_str(body.get("section") or "Вратари", 24),
+                    "brand": clean_str(body.get("brand") or "Warrior", 40),
+                    "model": clean_str(body.get("model") or "Новая модель", 120),
+                    "category": clean_str(body.get("category") or "Вратарские клюшки", 50),
+                    "level": clean_str(body.get("level"), 40),
+                    "price": int(price_val) if price_val not in (None, "", 0) else None,
+                    "oldPrice": int(body["oldPrice"]) if body.get("oldPrice") else None,
+                    "stock": max(0, int(body.get("stock", 1))),
+                    "badge": clean_str(body.get("badge"), 40),
+                    "active": bool(body.get("active", True)),
+                    "image": clean_str(body.get("image") or "assets/logo.jpg", 300),
+                    "images": body.get("images") or [clean_str(body.get("image") or "assets/logo.jpg", 300)],
+                    "variants": body.get("variants") or [],
+                    "hands": body.get("hands") or [],
+                    "sizes": body.get("sizes") or [],
+                    "colors": body.get("colors") or [],
+                    "description": clean_str(body.get("description"), 600),
+                }
+                products.insert(0, new_prod)
+                write_db(db)
+                return self._send_json(201, {"product": new_prod})
+
+            if path == "/api/settings":
+                body = self._read_json_body()
+                db = read_db()
+                settings = db.setdefault("settings", {})
+                for key in (
+                    "storeName", "tagline", "city", "channelUrl", "playerChannelUrl", "reviewsUrl",
+                    "managerName", "managerPhone", "managerTelegram",
+                    "telegramBotToken", "telegramChatId", "webAppUrl", "adminPassword"
+                ):
+                    if key in body:
+                        settings[key] = body[key]
+                settings["telegramChatId"] = ", ".join(parse_admin_chat_ids(settings))
+                write_db(db)
+                BOT_RUNNER.notify_settings_changed()
+                return self._send_json(200, {"settings": settings})
+
+            if path == "/api/reviews":
+                body = self._read_json_body()
+                db = read_db()
+                reviews = db.setdefault("reviews", [])
+                rev = {
+                    "id": f"rev-{int(datetime.now().timestamp())}",
+                    "author": clean_str(body.get("author") or "Покупатель", 60),
+                    "rating": max(1, min(5, int(body.get("rating", 5)))),
+                    "date": clean_str(body.get("date") or datetime.now().strftime("%d.%m.%Y"), 20),
+                    "item": clean_str(body.get("item"), 120),
+                    "text": clean_str(body.get("text"), 600),
+                    "dealType": clean_str(body.get("dealType") or "Отзыв из чата @reviews_hockeynaya_forma", 80),
+                }
+                reviews.insert(0, rev)
+                write_db(db)
+                return self._send_json(201, {"review": rev})
+
+            return self._send_json(404, {"error": "Not found"})
+        except OverflowError:
+            return self._send_json(413, {"error": "Слишком большой размер запроса"})
+        except (ValueError, json.JSONDecodeError):
+            return self._send_json(400, {"error": "Некорректный формат данных"})
 
     def do_PUT(self):
+        if not self._check_ddos("api_admin", limit=60, window_sec=60):
+            return
+        if not self._require_admin():
+            return
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
 
-        if path.startswith("/api/products/") or path.startswith("/api/sticks/"):
-            prefix = "/api/products/" if path.startswith("/api/products/") else "/api/sticks/"
-            prod_id = path.split(prefix, 1)[1]
-            body = self._read_json_body()
-            db = read_db()
-            for idx, prod in enumerate(db.get("products", [])):
-                if prod["id"] == prod_id:
-                    updated = {**prod, **body, "id": prod_id}
-                    p_val = updated.get("price")
-                    updated["price"] = int(p_val) if p_val not in (None, "", 0) else None
-                    updated["stock"] = int(updated.get("stock", 0))
-                    updated["oldPrice"] = int(updated["oldPrice"]) if updated.get("oldPrice") else None
-                    db["products"][idx] = updated
-                    write_db(db)
-                    return self._send_json(200, {"product": updated})
-            return self._send_json(404, {"error": "Product not found"})
+        try:
+            if path.startswith("/api/products/") or path.startswith("/api/sticks/"):
+                prefix = "/api/products/" if path.startswith("/api/products/") else "/api/sticks/"
+                prod_id = path.split(prefix, 1)[1]
+                body = self._read_json_body()
+                db = read_db()
+                for idx, prod in enumerate(db.get("products", [])):
+                    if prod["id"] == prod_id:
+                        updated = {**prod, **body, "id": prod_id}
+                        p_val = updated.get("price")
+                        updated["price"] = int(p_val) if p_val not in (None, "", 0) else None
+                        updated["stock"] = max(0, int(updated.get("stock", 0)))
+                        updated["oldPrice"] = int(updated["oldPrice"]) if updated.get("oldPrice") else None
+                        db["products"][idx] = updated
+                        write_db(db)
+                        return self._send_json(200, {"product": updated})
+                return self._send_json(404, {"error": "Product not found"})
 
-        if path.startswith("/api/orders/"):
-            order_id = path.split("/api/orders/", 1)[1]
-            body = self._read_json_body()
-            db = read_db()
-            for idx, order in enumerate(db.get("orders", [])):
-                if order["id"] == order_id:
-                    db["orders"][idx]["status"] = body.get("status", order["status"])
-                    write_db(db)
-                    return self._send_json(200, {"order": db["orders"][idx]})
-            return self._send_json(404, {"error": "Order not found"})
+            if path.startswith("/api/orders/"):
+                order_id = path.split("/api/orders/", 1)[1]
+                body = self._read_json_body()
+                new_status = body.get("status")
+                if new_status not in ("new", "in_progress", "done"):
+                    return self._send_json(400, {"error": "Invalid status"})
+                db = read_db()
+                for idx, order in enumerate(db.get("orders", [])):
+                    if order["id"] == order_id:
+                        db["orders"][idx]["status"] = new_status
+                        write_db(db)
+                        return self._send_json(200, {"order": db["orders"][idx]})
+                return self._send_json(404, {"error": "Order not found"})
 
-        return self._send_json(404, {"error": "Not found"})
+            return self._send_json(404, {"error": "Not found"})
+        except OverflowError:
+            return self._send_json(413, {"error": "Слишком большой размер запроса"})
+        except (ValueError, json.JSONDecodeError):
+            return self._send_json(400, {"error": "Некорректный формат данных"})
 
     def do_DELETE(self):
+        if not self._check_ddos("api_admin", limit=60, window_sec=60):
+            return
+        if not self._require_admin():
+            return
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
 
@@ -796,6 +1143,7 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
 
 class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
+    request_queue_size = 64
 
 
 def start_keepalive_loop():
@@ -818,7 +1166,7 @@ def start_keepalive_loop():
 if __name__ == "__main__":
     BOT_RUNNER.start()
     start_keepalive_loop()
-    print(f"Хоккейная Форма (вратари) Mini App server running on http://localhost:{PORT}")
+    print(f"Хоккейная Форма Mini App (DDoS Shield Enabled) running on http://localhost:{PORT}")
     server = ThreadingHTTPServer(("0.0.0.0", PORT), GoalieStoreHandler)
     try:
         server.serve_forever()

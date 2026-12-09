@@ -164,18 +164,41 @@ function showToast(msg) {
   setTimeout(() => el.classList.remove("show"), 3200);
 }
 
+// Authenticated API fetch helper (attaches signed HMAC Bearer token)
+function getAdminToken() {
+  return sessionStorage.getItem("hfg_admin_token") || "";
+}
+
+async function adminFetch(url, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  const token = getAdminToken();
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  const res = await fetch(url, { ...options, headers });
+  if (res.status === 401) {
+    sessionStorage.removeItem("hfg_admin_token");
+    sessionStorage.removeItem("hfg_admin_auth");
+    if (pollTimer) clearInterval(pollTimer);
+    document.getElementById("adminApp").style.display = "none";
+    document.getElementById("loginView").style.display = "block";
+    document.getElementById("logoutBtn").style.display = "none";
+    showToast("Сессия истекла, выполните вход снова");
+  }
+  return res;
+}
+
 // Auth (supports Telegram auto-login for permanent admin 1788563985 + password fallback)
 async function tryTelegramAutoAuth() {
   const initData = tg?.initData || "";
-  const tgUserId = tg?.initDataUnsafe?.user?.id || "";
-  if (!initData && !tgUserId) return false;
+  if (!initData) return false;
   try {
     const res = await fetch("/api/auth", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ initData, tgUserId })
+      body: JSON.stringify({ initData })
     });
-    if (res.ok) {
+    const data = await res.json();
+    if (res.ok && data.token) {
+      sessionStorage.setItem("hfg_admin_token", data.token);
       sessionStorage.setItem("hfg_admin_auth", "1");
       enterAdmin();
       return true;
@@ -192,15 +215,18 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ password })
   });
-  if (res.ok) {
+  const data = await res.json();
+  if (res.ok && data.token) {
+    sessionStorage.setItem("hfg_admin_token", data.token);
     sessionStorage.setItem("hfg_admin_auth", "1");
     enterAdmin();
   } else {
-    document.getElementById("loginError").textContent = "Неверный пароль";
+    document.getElementById("loginError").textContent = data.error || "Неверный пароль";
   }
 });
 
 document.getElementById("logoutBtn").addEventListener("click", () => {
+  sessionStorage.removeItem("hfg_admin_token");
   sessionStorage.removeItem("hfg_admin_auth");
   if (pollTimer) clearInterval(pollTimer);
   location.reload();
@@ -215,7 +241,8 @@ async function enterAdmin() {
 }
 
 async function loadAdminData(initial = false) {
-  const res = await fetch("/api/admin/data");
+  const res = await adminFetch("/api/admin/data");
+  if (!res.ok) return;
   const data = await res.json();
 
   if (!initial) {
@@ -261,11 +288,12 @@ function renderStats() {
       <div class="val" style="color:var(--red);">${newOrders}</div>
     </div>
     <div class="stat-box">
-      <div class="label">Telegram-бот</div>
-      <div class="val" style="font-size:1.1rem; margin-top:10px;">
-        ${adminData.settings?.telegramBotToken
-          ? '<span style="color:var(--emerald);">● Активен (ID 1788563985)</span>'
-          : '<span style="color:#d97706;">○ Не настроен</span>'}
+      <div class="label">Telegram-бот и защита</div>
+      <div class="val" style="font-size:1rem; margin-top:8px;">
+        <span style="color:var(--emerald);">● Бот + Anti-DDoS активны</span>
+        <div style="font-size:0.74rem; color:var(--muted); font-family:'Manrope',sans-serif; margin-top:3px;">
+          Заблокировано атак: ${adminData.security?.blockedTotal || 0} · Банов IP: ${adminData.security?.activeBans || 0}
+        </div>
       </div>
     </div>
   `;
@@ -384,7 +412,7 @@ function renderInventory() {
 
 window.saveInlinePrice = async function (id) {
   const val = document.getElementById(`price-${id}`).value;
-  await fetch(`/api/products/${id}`, {
+  await adminFetch(`/api/products/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ price: val ? Number(val) : null })
@@ -394,7 +422,7 @@ window.saveInlinePrice = async function (id) {
 };
 
 window.changeStock = async function (id, newStock) {
-  await fetch(`/api/products/${id}`, {
+  await adminFetch(`/api/products/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ stock: newStock })
@@ -404,7 +432,7 @@ window.changeStock = async function (id, newStock) {
 };
 
 window.toggleActive = async function (id, active) {
-  await fetch(`/api/products/${id}`, {
+  await adminFetch(`/api/products/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ active })
@@ -415,7 +443,7 @@ window.toggleActive = async function (id, active) {
 
 window.deleteProduct = async function (id) {
   if (!confirm("Удалить этот товар из каталога?")) return;
-  await fetch(`/api/products/${id}`, { method: "DELETE" });
+  await adminFetch(`/api/products/${id}`, { method: "DELETE" });
   showToast("Товар удалён");
   loadAdminData(true);
 };
@@ -483,7 +511,7 @@ function renderOrders() {
 }
 
 window.updateOrderStatus = async function (id, status) {
-  await fetch(`/api/orders/${id}`, {
+  await adminFetch(`/api/orders/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ status })
@@ -493,7 +521,7 @@ window.updateOrderStatus = async function (id, status) {
 };
 
 window.deleteOrder = async function (id) {
-  await fetch(`/api/orders/${id}`, { method: "DELETE" });
+  await adminFetch(`/api/orders/${id}`, { method: "DELETE" });
   showToast("Заявка удалена");
   loadAdminData(true);
 };
@@ -577,7 +605,7 @@ function renderSettings() {
 
   document.getElementById("settingsForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    await fetch("/api/settings", {
+    await adminFetch("/api/settings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -596,7 +624,7 @@ function renderSettings() {
   });
 
   document.getElementById("testTgBtn").addEventListener("click", async () => {
-    const res = await fetch("/api/test-telegram", { method: "POST" });
+    const res = await adminFetch("/api/test-telegram", { method: "POST" });
     const data = await res.json();
     if (res.ok && data.ok) {
       showToast(`✅ Отправлено админам: ${data.sentCount} из ${data.totalAdmins}`);
@@ -607,7 +635,7 @@ function renderSettings() {
 
   document.getElementById("reviewForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    await fetch("/api/reviews", {
+    await adminFetch("/api/reviews", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -757,7 +785,7 @@ window.openProductModal = function (prodId = null) {
         reader.onload = () => resolve(reader.result);
         reader.readAsDataURL(file);
       });
-      const res = await fetch("/api/upload", {
+      const res = await adminFetch("/api/upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ filename: file.name, data: dataUrl })
@@ -807,14 +835,14 @@ window.openProductModal = function (prodId = null) {
     };
 
     if (existing) {
-      await fetch(`/api/products/${existing.id}`, {
+      await adminFetch(`/api/products/${existing.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
       showToast("Изменения сохранены");
     } else {
-      await fetch("/api/products", {
+      await adminFetch("/api/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -894,7 +922,7 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
 });
 
 (async () => {
-  if (sessionStorage.getItem("hfg_admin_auth") === "1") {
+  if (sessionStorage.getItem("hfg_admin_token")) {
     enterAdmin();
   } else {
     await tryTelegramAutoAuth();
