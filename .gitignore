@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+_ref_repo*
+_tg_*
+_photo_manifest.json

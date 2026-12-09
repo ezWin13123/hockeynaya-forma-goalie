@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админ-панель — Хоккейная Форма (вратари)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    .admin-shell { padding: 32px 0 80px; }
+    .login-box {
+      max-width: 420px;
+      margin: 80px auto;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+    }
+    .admin-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+    .count-pill {
+      background: #14161a;
+      color: #fff;
+      font-size: 0.74rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .stat-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+    .stat-box .label { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .stat-box .val { font-family: 'Oswald', sans-serif; font-size: 1.8rem; font-weight: 700; margin-top: 2px; }
+    .inv-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .admin-table-wrap {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+    th {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: var(--bg);
+    }
+    tr:last-child td { border-bottom: none; }
+    .row-thumb {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .inline-price {
+      width: 100px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .stock-stepper { display: inline-flex; align-items: center; gap: 6px; }
+    .step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .step-btn:hover { border-color: var(--red); color: var(--red); }
+    .orders-list { display: grid; gap: 12px; }
+    .order-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .order-card.status-new { border-left: 4px solid var(--red); }
+    .order-card.status-done { opacity: 0.72; }
+    .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+    .panel-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .panel-card h3 { font-size: 1.08rem; font-weight: 800; margin-bottom: 12px; }
+    .cat-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .cat-pick-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .cat-pick-btn:hover { border-color: var(--ink); }
+    .cat-pick-btn.active {
+      background: #fef2f2;
+      border-color: var(--red);
+      color: var(--red);
+    }
+    .variant-row {
+      display: grid;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .perm-badge {
+      display: inline-block;
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    @media (max-width: 640px) {
+      .variant-row { grid-template-columns: 1fr 1fr !important; }
+      .inv-toolbar input, .inv-toolbar select { width: 100% !important; min-width: 0 !important; }
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 200;
+      background: var(--ink);
+      color: #fff;
+      padding: 13px 18px;
+      border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.25);
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <img src="assets/logo.jpg" alt="Хоккейная Форма (вратари)" class="brand-logo" />
+        <span>
+          <span class="brand-name">ХОККЕЙНАЯ ФОРМА</span>
+          <span class="brand-sub">Панель управления магазином</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <a href="/" class="btn btn-outline btn-sm">← На витрину</a>
+        <button id="logoutBtn" class="btn btn-outline btn-sm" style="display:none;">Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="loginView" class="login-box">
+      <h2 class="font-display" style="font-size:1.65rem; margin-bottom:6px;">Вход в админ-панель</h2>
+      <p style="color:var(--muted); font-size:0.88rem; margin-bottom:18px;">
+        При открытии из Telegram под аккаунтом администратора вход выполняется автоматически. В браузере используйте пароль (по умолчанию: <code>admin</code>).
+      </p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="adminPasswordInput">Пароль</label>
+          <input id="adminPasswordInput" type="password" class="input-light full-width" placeholder="Введите пароль" required />
+        </div>
+        <button type="submit" class="btn btn-red full-width">Войти</button>
+        <div id="loginError" style="color:var(--red); font-size:0.84rem; margin-top:10px;"></div>
+      </form>
+    </div>
+
+    <div id="adminApp" class="admin-shell" style="display:none;">
+      <div class="admin-top">
+        <div>
+          <h1 class="font-display" style="font-size:2rem;">Управление экипировкой</h1>
+          <p style="color:var(--muted); font-size:0.9rem;">Добавление товаров по категориям, редактирование наличия и цен, заявки и Telegram-бот</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-red" id="addProductBtn">+ Добавить товар</button>
+        </div>
+      </div>
+
+      <div class="stats-row" id="adminStats"></div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="inventory">Наличие и товары</button>
+        <button class="tab-btn" data-tab="orders">
+          Заявки клиентов
+          <span class="count-pill" id="newOrdersBadge" style="display:none;">0</span>
+        </button>
+        <button class="tab-btn" data-tab="settings">Telegram и настройки</button>
+      </div>
+
+      <section id="tab-inventory"></section>
+      <section id="tab-orders" style="display:none;"></section>
+      <section id="tab-settings" style="display:none;"></section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal" style="max-width:820px;">
+      <button class="modal-close" id="closeProductModal">×</button>
+      <div id="productModalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,864 @@
+const tg = window.Telegram?.WebApp || null;
+if (tg) {
+  try {
+    tg.ready();
+    tg.expand();
+  } catch (e) {}
+}
+
+let adminData = { settings: {}, products: [], reviews: [], orders: [] };
+let currentTab = "inventory";
+let invSearch = "";
+let invCategory = "ALL";
+let knownOrderIds = new Set();
+let pollTimer = null;
+
+const CATEGORIES = [
+  {
+    name: "Вратарские клюшки",
+    icon: "🏒",
+    hasHand: true,
+    handOptions: ["L", "R"],
+    sizeLabel: "Длина",
+    sizePlaceholder: '24"',
+    extraLabel: "Уровень",
+    extraPlaceholder: "PRO / SR",
+    modelPlaceholder: "ANSWER / Shadow / M50 PRO",
+    defaultVariant: { hand: "L", size: '24"', extra: "SR", color: "Стандарт", qty: 1 }
+  },
+  {
+    name: "Коньки",
+    icon: "⛸️",
+    hasHand: false,
+    handOptions: [],
+    sizeLabel: "Размер",
+    sizePlaceholder: "8.5 FIT2 / 9R",
+    extraLabel: "Полнота",
+    extraPlaceholder: "FIT2 / R / W / D / EE",
+    modelPlaceholder: "Catalyst 7X4 / Elite S24",
+    defaultVariant: { hand: "", size: "8.5 FIT2", extra: "FIT2", color: "Чёрные", qty: 1 }
+  },
+  {
+    name: "Щитки",
+    icon: "🥅",
+    hasHand: false,
+    handOptions: [],
+    sizeLabel: "Размер",
+    sizePlaceholder: "33+1.5 / 28+1",
+    extraLabel: "Уровень",
+    extraPlaceholder: "SR / INT / JR / YTH",
+    modelPlaceholder: "Alpha S50 / G7 RTL",
+    defaultVariant: { hand: "", size: "34+1.5", extra: "SR", color: "Белые", qty: 1 }
+  },
+  {
+    name: "Руки",
+    icon: "🧤",
+    hasHand: true,
+    handOptions: ["Regular", "Full Right"],
+    sizeLabel: "Размер",
+    sizePlaceholder: "SR / INT / JR / YTH",
+    extraLabel: "Версия",
+    extraPlaceholder: "PRO / Двойной карман",
+    modelPlaceholder: "G7 RTL SR / Alpha S50",
+    defaultVariant: { hand: "Regular", size: "SR", extra: "PRO", color: "Белые", qty: 1 }
+  },
+  {
+    name: "Шлемы",
+    icon: "⛑️",
+    hasHand: false,
+    handOptions: [],
+    sizeLabel: "Размер",
+    sizePlaceholder: "SR M / SR S/M / JR",
+    extraLabel: "Серия",
+    extraPlaceholder: "CARBON / SR / JR",
+    modelPlaceholder: "W10 / RF2+ Carbon",
+    defaultVariant: { hand: "", size: "SR M", extra: "SR", color: "Белый", qty: 1 }
+  },
+  {
+    name: "Нагрудники",
+    icon: "🛡️",
+    hasHand: false,
+    handOptions: [],
+    sizeLabel: "Размер",
+    sizePlaceholder: "SR M / INT L/XL / JR S/M",
+    extraLabel: "Уровень",
+    extraPlaceholder: "SR / INT / JR",
+    modelPlaceholder: "RX5 PRO / EF 7.9",
+    defaultVariant: { hand: "", size: "SR M", extra: "SR", color: "Чёрно/серый", qty: 1 }
+  },
+  {
+    name: "Трусы",
+    icon: "🩳",
+    hasHand: false,
+    handOptions: [],
+    sizeLabel: "Размер",
+    sizePlaceholder: "SR L / INT M/L / JR S/M",
+    extraLabel: "Уровень",
+    extraPlaceholder: "SR / INT / JR",
+    modelPlaceholder: "RX5 PRO / PRO SR / F9",
+    defaultVariant: { hand: "", size: "SR L", extra: "SR", color: "Чёрные", qty: 1 }
+  },
+  {
+    name: "Игровые клюшки",
+    icon: "🏒",
+    hasHand: true,
+    handOptions: ["L", "R"],
+    sizeLabel: "Загиб",
+    sizePlaceholder: "P29 / P28 / P92",
+    extraLabel: "Флекс",
+    extraPlaceholder: "75 / 85 / 77",
+    modelPlaceholder: "FT9 PRO / Hyperlite 2",
+    defaultVariant: { hand: "L", size: "P29", extra: "75", color: "Стандарт", qty: 1 }
+  },
+  {
+    name: "Аксессуары",
+    icon: "🎒",
+    hasHand: false,
+    handOptions: [],
+    sizeLabel: "Размер",
+    sizePlaceholder: "Универсальный / SR",
+    extraLabel: "Тип",
+    extraPlaceholder: "Подтяжки / Баул / Защита",
+    modelPlaceholder: "Подтяжки / Баул / Защита шеи",
+    defaultVariant: { hand: "", size: "Универсальный", extra: "Вратарские", color: "Чёрные", qty: 1 }
+  }
+];
+
+const BRANDS = ["Warrior", "Bauer", "True", "CCM", "Wall", "Brian's", "Vaughn", "Sherwood", "Заряд", "Другой"];
+
+function getCatConfig(catName) {
+  return CATEGORIES.find((c) => c.name === catName) || CATEGORIES[0];
+}
+
+const formatPrice = (v) => (v ? new Intl.NumberFormat("ru-RU").format(Number(v)) + " ₽" : "По запросу");
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+// Auth (supports Telegram auto-login for permanent admin 1788563985 + password fallback)
+async function tryTelegramAutoAuth() {
+  const initData = tg?.initData || "";
+  const tgUserId = tg?.initDataUnsafe?.user?.id || "";
+  if (!initData && !tgUserId) return false;
+  try {
+    const res = await fetch("/api/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData, tgUserId })
+    });
+    if (res.ok) {
+      sessionStorage.setItem("hfg_admin_auth", "1");
+      enterAdmin();
+      return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const password = document.getElementById("adminPasswordInput").value;
+  const res = await fetch("/api/auth", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password })
+  });
+  if (res.ok) {
+    sessionStorage.setItem("hfg_admin_auth", "1");
+    enterAdmin();
+  } else {
+    document.getElementById("loginError").textContent = "Неверный пароль";
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  sessionStorage.removeItem("hfg_admin_auth");
+  if (pollTimer) clearInterval(pollTimer);
+  location.reload();
+});
+
+async function enterAdmin() {
+  document.getElementById("loginView").style.display = "none";
+  document.getElementById("adminApp").style.display = "block";
+  document.getElementById("logoutBtn").style.display = "inline-flex";
+  await loadAdminData(true);
+  pollTimer = setInterval(() => loadAdminData(false), 5000);
+}
+
+async function loadAdminData(initial = false) {
+  const res = await fetch("/api/admin/data");
+  const data = await res.json();
+
+  if (!initial) {
+    const incomingNew = (data.orders || []).filter(
+      (o) => o.status === "new" && !knownOrderIds.has(o.id)
+    );
+    if (incomingNew.length > 0) {
+      showToast(`🔔 Новая заявка ${incomingNew[0].id}: ${incomingNew[0].productName || incomingNew[0].stickName}`);
+    }
+  }
+
+  knownOrderIds = new Set((data.orders || []).map((o) => o.id));
+  adminData = data;
+  renderStats();
+  renderCurrentTab();
+}
+
+function renderStats() {
+  const products = adminData.products || [];
+  const orders = adminData.orders || [];
+  const totalUnits = products.reduce((sum, p) => sum + Number(p.stock || 0), 0);
+  const newOrders = orders.filter((o) => o.status === "new").length;
+
+  const badge = document.getElementById("newOrdersBadge");
+  if (newOrders > 0) {
+    badge.style.display = "inline-block";
+    badge.textContent = newOrders;
+  } else {
+    badge.style.display = "none";
+  }
+
+  document.getElementById("adminStats").innerHTML = `
+    <div class="stat-box">
+      <div class="label">Товаров в каталоге</div>
+      <div class="val">${products.length}</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Единиц в наличии</div>
+      <div class="val" style="color:var(--emerald);">${totalUnits} шт.</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Новых заявок</div>
+      <div class="val" style="color:var(--red);">${newOrders}</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Telegram-бот</div>
+      <div class="val" style="font-size:1.1rem; margin-top:10px;">
+        ${adminData.settings?.telegramBotToken
+          ? '<span style="color:var(--emerald);">● Активен (ID 1788563985)</span>'
+          : '<span style="color:#d97706;">○ Не настроен</span>'}
+      </div>
+    </div>
+  `;
+}
+
+function renderCurrentTab() {
+  document.getElementById("tab-inventory").style.display = currentTab === "inventory" ? "block" : "none";
+  document.getElementById("tab-orders").style.display = currentTab === "orders" ? "block" : "none";
+  document.getElementById("tab-settings").style.display = currentTab === "settings" ? "block" : "none";
+
+  if (currentTab === "inventory") renderInventory();
+  if (currentTab === "orders") renderOrders();
+  if (currentTab === "settings") renderSettings();
+}
+
+function renderInventory() {
+  const el = document.getElementById("tab-inventory");
+  let products = [...(adminData.products || [])];
+
+  if (invCategory !== "ALL") {
+    products = products.filter((p) => p.category === invCategory);
+  }
+  if (invSearch.trim()) {
+    const q = invSearch.trim().toLowerCase();
+    products = products.filter((p) => `${p.brand} ${p.model} ${p.category}`.toLowerCase().includes(q));
+  }
+
+  el.innerHTML = `
+    <div class="inv-toolbar">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input id="invSearchInput" class="input-light" value="${invSearch}" placeholder="Поиск по модели или бренду..." style="min-width:240px;" />
+        <select id="invCatSelect" class="select-light">
+          <option value="ALL" ${invCategory === "ALL" ? "selected" : ""}>Все категории</option>
+          ${CATEGORIES.map((c) => `<option value="${c.name}" ${invCategory === c.name ? "selected" : ""}>${c.icon} ${c.name}</option>`).join("")}
+        </select>
+      </div>
+      <span style="font-size:0.84rem; color:var(--muted); font-weight:700;">Показано товаров: ${products.length}</span>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Товар</th>
+            <th>Категория</th>
+            <th>Размеры / Наличие</th>
+            <th>Цена (₽)</th>
+            <th>Остаток</th>
+            <th>Видимость</th>
+            <th>Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${products.map((p) => {
+            const availVars = (p.variants || []).filter((v) => Number(v.qty) > 0);
+            const varPreview = availVars.slice(0, 4).map((v) =>
+              `${v.hand ? v.hand + " " : ""}${v.size}${v.color && v.color !== "Стандарт" ? " (" + v.color + ")" : ""}: ${v.qty}`
+            ).join(" · ");
+            return `
+              <tr>
+                <td>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <img class="row-thumb" src="${p.image || "assets/logo.jpg"}" alt="" />
+                    <div>
+                      <div style="font-weight:800;">${p.brand} ${p.model}</div>
+                      <div style="font-size:0.76rem; color:var(--muted);">${p.level || ""} ${p.badge ? "· " + p.badge : ""}</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span style="font-weight:700; font-size:0.82rem;">${getCatConfig(p.category).icon} ${p.category}</span></td>
+                <td style="font-size:0.78rem; color:var(--muted); max-width:230px;">
+                  ${varPreview || "Нет в наличии"}${availVars.length > 4 ? ` (+${availVars.length - 4})` : ""}
+                </td>
+                <td>
+                  <div style="display:flex; align-items:center; gap:4px;">
+                    <input type="number" class="inline-price" value="${p.price || ""}" placeholder="По запросу" id="price-${p.id}" />
+                    <button class="step-btn" title="Сохранить цену" onclick="saveInlinePrice('${p.id}')">✓</button>
+                  </div>
+                </td>
+                <td>
+                  <div class="stock-stepper">
+                    <button class="step-btn" onclick="changeStock('${p.id}', ${Math.max(0, Number(p.stock) - 1)})">−</button>
+                    <strong style="min-width:28px; text-align:center; color:${Number(p.stock) > 0 ? "var(--emerald)" : "var(--red)"};">${p.stock}</strong>
+                    <button class="step-btn" onclick="changeStock('${p.id}', ${Number(p.stock) + 1})">+</button>
+                  </div>
+                </td>
+                <td>
+                  <button class="btn btn-outline btn-sm" onclick="toggleActive('${p.id}', ${!p.active})">
+                    ${p.active ? "● Виден" : "○ Скрыт"}
+                  </button>
+                </td>
+                <td>
+                  <div style="display:flex; gap:6px;">
+                    <button class="btn btn-outline btn-sm" onclick="openProductModal('${p.id}')">Наличие / Ред.</button>
+                    <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="deleteProduct('${p.id}')">×</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  document.getElementById("invSearchInput").addEventListener("input", (e) => {
+    invSearch = e.target.value;
+    renderInventory();
+    document.getElementById("invSearchInput").focus();
+  });
+  document.getElementById("invCatSelect").addEventListener("change", (e) => {
+    invCategory = e.target.value;
+    renderInventory();
+  });
+}
+
+window.saveInlinePrice = async function (id) {
+  const val = document.getElementById(`price-${id}`).value;
+  await fetch(`/api/products/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ price: val ? Number(val) : null })
+  });
+  showToast("Цена обновлена");
+  loadAdminData(true);
+};
+
+window.changeStock = async function (id, newStock) {
+  await fetch(`/api/products/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ stock: newStock })
+  });
+  showToast("Наличие обновлено");
+  loadAdminData(true);
+};
+
+window.toggleActive = async function (id, active) {
+  await fetch(`/api/products/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ active })
+  });
+  showToast(active ? "Товар показан в каталоге" : "Товар скрыт из каталога");
+  loadAdminData(true);
+};
+
+window.deleteProduct = async function (id) {
+  if (!confirm("Удалить этот товар из каталога?")) return;
+  await fetch(`/api/products/${id}`, { method: "DELETE" });
+  showToast("Товар удалён");
+  loadAdminData(true);
+};
+
+function formatOrderItemLine(it) {
+  const parts = [];
+  if (it.hand) parts.push(it.hand);
+  if (it.size) parts.push(it.size);
+  if (it.extra && it.extra !== it.size) parts.push(it.extra);
+  if (it.color && it.color !== "Стандарт") parts.push(it.color);
+  return parts.join(" · ") || "Стандарт";
+}
+
+function renderOrders() {
+  const el = document.getElementById("tab-orders");
+  const orders = adminData.orders || [];
+
+  if (!orders.length) {
+    el.innerHTML = `<div class="empty-state">Заявок пока нет. Когда клиент оставит заявку в Mini App, она появится здесь и придёт в Telegram.</div>`;
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="orders-list">
+      ${orders.map((o) => {
+        const tgUsername = (o.tgUser?.username || "").replace(/^@/, "") ||
+          (o.contactMethod === "Telegram" && (o.contactValue || "").startsWith("@") ? o.contactValue.slice(1) : "");
+        const tgLink = tgUsername
+          ? `<a href="https://t.me/${tgUsername}" target="_blank" class="btn btn-ice btn-sm">Написать в TG ↗</a>`
+          : (o.tgUser?.id ? `<a href="tg://user?id=${o.tgUser.id}" class="btn btn-ice btn-sm">Профиль TG ↗</a>` : "");
+        const title = o.productName || o.stickName || "Заявка";
+        return `
+          <div class="order-card status-${o.status}">
+            <div>
+              <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap;">
+                <strong style="font-size:1.05rem;">${o.id} — ${title}</strong>
+                <span style="font-size:0.78rem; color:var(--muted);">${(o.createdAt || "").replace("T", " ")}</span>
+              </div>
+              <div style="font-size:0.88rem; color:var(--ink-2); margin-bottom:6px;">
+                ${(o.items && o.items.length)
+                  ? o.items.map((it, i) => `<div>${i + 1}. <strong>${it.productName || it.stickName}</strong> (${it.category || ""}) — ${formatOrderItemLine(it)} · ${it.quantity} шт. (${formatPrice((it.price || 0) * (it.quantity || 1))})</div>`).join("") + `<div style="margin-top:4px;"><strong>Итого: ${formatPrice(o.price)}</strong></div>`
+                  : `${o.category ? `[${o.category}] ` : ""}${formatOrderItemLine(o)} · ${o.quantity || 1} шт. · <strong>${formatPrice((o.price || 0) * (o.quantity || 1))}</strong>`
+                }
+              </div>
+              <div style="font-size:0.9rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span>👤 <strong>${o.clientName}</strong> · ${o.contactMethod}: <strong>${o.contactValue}</strong></span>
+                <button class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('${o.contactValue}'); showToast('Контакт скопирован')">Копировать</button>
+                ${tgLink}
+              </div>
+              ${o.comment ? `<div style="font-size:0.84rem; color:var(--muted); margin-top:6px;">💬 ${o.comment}</div>` : ""}
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <select class="select-light" onchange="updateOrderStatus('${o.id}', this.value)">
+                <option value="new" ${o.status === "new" ? "selected" : ""}>Новая</option>
+                <option value="in_progress" ${o.status === "in_progress" ? "selected" : ""}>В работе</option>
+                <option value="done" ${o.status === "done" ? "selected" : ""}>Выполнена</option>
+              </select>
+              <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="deleteOrder('${o.id}')">×</button>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+window.updateOrderStatus = async function (id, status) {
+  await fetch(`/api/orders/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status })
+  });
+  showToast("Статус заявки обновлён");
+  loadAdminData(true);
+};
+
+window.deleteOrder = async function (id) {
+  await fetch(`/api/orders/${id}`, { method: "DELETE" });
+  showToast("Заявка удалена");
+  loadAdminData(true);
+};
+
+function renderSettings() {
+  const s = adminData.settings || {};
+  document.getElementById("tab-settings").innerHTML = `
+    <div class="settings-grid">
+      <div class="panel-card">
+        <h3>Telegram Mini App и уведомления</h3>
+        <div style="margin-bottom:12px;">
+          <span class="perm-badge">🛡️ Вечный админ: ID 1788563985 (защищён на сервере)</span>
+        </div>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+          Все заказы, запросы на подбор и смена статусов автоматически приходят в Telegram. Дополнительные админы могут узнать свой ID командой <code>/id</code> в боте.
+        </p>
+        <form id="settingsForm">
+          <div class="form-group">
+            <label class="form-label">Telegram Bot Token</label>
+            <input id="tgToken" class="input-light full-width" value="${s.telegramBotToken || ""}" placeholder="123456789:ABC..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Telegram Admin Chat IDs (1788563985 добавлен всегда)</label>
+            <input id="tgChatId" class="input-light full-width" value="${s.telegramChatId || "1788563985"}" placeholder="1788563985, ..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">HTTPS URL Mini App (например, Render)</label>
+            <input id="tgWebAppUrl" class="input-light full-width" value="${s.webAppUrl || ""}" placeholder="https://your-app.onrender.com" />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Имя менеджера</label>
+              <input id="setMgrName" class="input-light full-width" value="${s.managerName || "Роман"}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Телефон</label>
+              <input id="setMgrPhone" class="input-light full-width" value="${s.managerPhone || "+7 910 002-08-27"}" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Telegram менеджера</label>
+              <input id="setMgrTg" class="input-light full-width" value="${s.managerTelegram || "@Roman_hockeynaya_forma"}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Подзаголовок в шапке</label>
+              <input id="setCity" class="input-light full-width" value="${s.city || ""}" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Пароль админ-панели (для входа из браузера)</label>
+            <input id="setAdminPass" class="input-light full-width" value="${s.adminPassword || "admin"}" />
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-red" style="flex:1;">Сохранить настройки</button>
+            <button type="button" class="btn btn-ice" id="testTgBtn">Проверить Telegram</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel-card">
+        <h3>Добавить отзыв покупателя</h3>
+        <form id="reviewForm">
+          <div class="form-group">
+            <label class="form-label">Имя покупателя</label>
+            <input id="revAuthor" class="input-light full-width" required placeholder="Дмитрий К." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Купленный товар</label>
+            <input id="revItem" class="input-light full-width" required placeholder="Коньки True Catalyst 7X4" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Текст отзыва</label>
+            <textarea id="revText" class="input-light full-width" rows="4" required placeholder="Отзыв из чата @reviews_hockeynaya_forma..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-dark full-width">Добавить отзыв</button>
+        </form>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("settingsForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    await fetch("/api/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        telegramBotToken: document.getElementById("tgToken").value.trim(),
+        telegramChatId: document.getElementById("tgChatId").value.trim(),
+        webAppUrl: document.getElementById("tgWebAppUrl").value.trim(),
+        managerName: document.getElementById("setMgrName").value.trim(),
+        managerPhone: document.getElementById("setMgrPhone").value.trim(),
+        managerTelegram: document.getElementById("setMgrTg").value.trim(),
+        city: document.getElementById("setCity").value.trim(),
+        adminPassword: document.getElementById("setAdminPass").value.trim() || "admin"
+      })
+    });
+    showToast("Настройки сохранены");
+    loadAdminData(true);
+  });
+
+  document.getElementById("testTgBtn").addEventListener("click", async () => {
+    const res = await fetch("/api/test-telegram", { method: "POST" });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      showToast(`✅ Отправлено админам: ${data.sentCount} из ${data.totalAdmins}`);
+    } else {
+      showToast(`❌ ${data.error || (data.errors && data.errors[0]) || "Ошибка отправки"}`);
+    }
+  });
+
+  document.getElementById("reviewForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    await fetch("/api/reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        author: document.getElementById("revAuthor").value.trim(),
+        item: document.getElementById("revItem").value.trim(),
+        text: document.getElementById("revText").value.trim(),
+        rating: 5,
+        dealType: "Отзыв из чата @reviews_hockeynaya_forma"
+      })
+    });
+    showToast("Отзыв добавлен");
+    e.target.reset();
+    loadAdminData(true);
+  });
+}
+
+// Product Add / Edit Modal with Category Picker & Dynamic Variant Editor
+let editingVariants = [];
+let editingImages = [];
+let selectedCategory = "Вратарские клюшки";
+
+window.openProductModal = function (prodId = null) {
+  const existing = prodId ? (adminData.products || []).find((p) => p.id === prodId) : null;
+  selectedCategory = existing ? existing.category : "Вратарские клюшки";
+  const cfg = getCatConfig(selectedCategory);
+
+  const p = existing || {
+    brand: "Warrior",
+    model: "",
+    category: selectedCategory,
+    level: "SR / PRO",
+    price: "",
+    stock: 1,
+    badge: "",
+    description: "",
+    image: "assets/logo.jpg",
+    images: [],
+    variants: [{ ...cfg.defaultVariant }],
+    active: true
+  };
+
+  editingVariants = JSON.parse(JSON.stringify(p.variants || [{ ...cfg.defaultVariant }]));
+  editingImages = [...(p.images && p.images.length ? p.images : (p.image && p.image !== "assets/logo.jpg" ? [p.image] : []))];
+
+  document.getElementById("productModalBody").innerHTML = `
+    <h3 class="font-display" style="font-size:1.5rem; margin-bottom:12px;">
+      ${existing ? "Редактировать: " + p.brand + " " + p.model : "Добавить новый товар"}
+    </h3>
+    <form id="productForm">
+      <div class="form-group">
+        <label class="form-label">1. Выберите тип товара (категорию) *</label>
+        <div class="cat-picker-grid" id="catPickerGrid">
+          ${CATEGORIES.map((c) => `
+            <button type="button" class="cat-pick-btn ${c.name === selectedCategory ? "active" : ""}" data-pick-cat="${c.name}">
+              ${c.icon} ${c.name}
+            </button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Бренд</label>
+          <select id="prBrand" class="select-light full-width">
+            ${BRANDS.map((b) => `<option value="${b}" ${p.brand === b ? "selected" : ""}>${b}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Модель *</label>
+          <input id="prModel" class="input-light full-width" required value="${p.model}" placeholder="${cfg.modelPlaceholder}" />
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Цена (₽) — оставьте пустым для «По запросу»</label>
+          <input id="prPrice" type="number" class="input-light full-width" value="${p.price || ""}" placeholder="По запросу" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Уровень / Бейдж</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <input id="prLevel" class="input-light full-width" value="${p.level || ""}" placeholder="PRO / SR / JR" />
+            <input id="prBadge" class="input-light full-width" value="${p.badge || ""}" placeholder="Новинка / Топ" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Описание товара</label>
+        <textarea id="prDesc" class="input-light full-width" rows="2" placeholder="Особенности модели, комплектация...">${p.description || ""}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Фотографии (можно загрузить сразу несколько с телефона / ПК)</label>
+        <input id="prFileUpload" type="file" accept="image/*" multiple class="input-light full-width" style="padding:7px; margin-bottom:8px;" />
+        <div id="imagesPreviewRow" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;"></div>
+        <input id="prImage" class="input-light full-width" value="${editingImages[0] || ""}" placeholder="Или вставьте URL фото..." />
+      </div>
+
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <label class="form-label" id="variantsLabel" style="margin:0;"></label>
+          <button type="button" class="btn btn-outline btn-sm" id="addVariantBtn">+ Добавить размер / вариант</button>
+        </div>
+        <div id="variantsContainer" style="max-height:240px; overflow-y:auto; padding-right:4px;"></div>
+      </div>
+
+      <button type="submit" class="btn btn-red full-width">
+        ${existing ? "Сохранить изменения" : "Добавить товар в каталог"}
+      </button>
+    </form>
+  `;
+
+  updateCategoryLabels();
+  renderVariantsEditor();
+  renderImagesEditor();
+
+  // Category quick-picker buttons
+  document.querySelectorAll("#catPickerGrid .cat-pick-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedCategory = btn.dataset.pickCat;
+      document.querySelectorAll("#catPickerGrid .cat-pick-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      const newCfg = getCatConfig(selectedCategory);
+      document.getElementById("prModel").placeholder = newCfg.modelPlaceholder;
+      if (!existing) {
+        editingVariants = [{ ...newCfg.defaultVariant }];
+      }
+      updateCategoryLabels();
+      renderVariantsEditor();
+    });
+  });
+
+  // Upload images (single clean listener!)
+  document.getElementById("prFileUpload").addEventListener("change", async (e) => {
+    const files = Array.from(e.target.files || []);
+    for (const file of files) {
+      const dataUrl = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: file.name, data: dataUrl })
+      });
+      const out = await res.json();
+      if (res.ok && out.url) {
+        editingImages.push(out.url);
+        document.getElementById("prImage").value = editingImages[0];
+      }
+    }
+    renderImagesEditor();
+    showToast(`Загружено фото: ${files.length}`);
+  });
+
+  document.getElementById("addVariantBtn").addEventListener("click", () => {
+    const c = getCatConfig(selectedCategory);
+    editingVariants.push({ ...c.defaultVariant });
+    renderVariantsEditor();
+  });
+
+  document.getElementById("productModal").classList.add("open");
+
+  document.getElementById("productForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const avail = editingVariants.filter((v) => Number(v.qty) > 0);
+    const totalStock = avail.reduce((sum, v) => sum + Number(v.qty || 0), 0);
+    const manualImg = document.getElementById("prImage").value.trim();
+    const finalImages = editingImages.length ? editingImages : (manualImg ? [manualImg] : ["assets/logo.jpg"]);
+
+    const payload = {
+      brand: document.getElementById("prBrand").value,
+      model: document.getElementById("prModel").value.trim(),
+      category: selectedCategory,
+      level: document.getElementById("prLevel").value.trim(),
+      price: document.getElementById("prPrice").value ? Number(document.getElementById("prPrice").value) : null,
+      badge: document.getElementById("prBadge").value.trim(),
+      description: document.getElementById("prDesc").value.trim(),
+      image: finalImages[0],
+      images: finalImages,
+      variants: editingVariants,
+      stock: totalStock,
+      hands: Array.from(new Set(avail.map((v) => v.hand).filter(Boolean))),
+      sizes: Array.from(new Set(avail.map((v) => v.size).filter(Boolean))),
+      colors: Array.from(new Set(avail.map((v) => v.color).filter(Boolean))),
+      active: p.active !== false
+    };
+
+    if (existing) {
+      await fetch(`/api/products/${existing.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      showToast("Изменения сохранены");
+    } else {
+      await fetch("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      showToast(`Товар добавлен в «${selectedCategory}»`);
+    }
+    document.getElementById("productModal").classList.remove("open");
+    loadAdminData(true);
+  });
+};
+
+function updateCategoryLabels() {
+  const cfg = getCatConfig(selectedCategory);
+  const lbl = document.getElementById("variantsLabel");
+  if (!lbl) return;
+  lbl.textContent = cfg.hasHand
+    ? `Наличие: Хват / ${cfg.sizeLabel} / ${cfg.extraLabel} / Цвет / Шт.`
+    : `Наличие: ${cfg.sizeLabel} / ${cfg.extraLabel} / Цвет / Шт.`;
+}
+
+function renderImagesEditor() {
+  const row = document.getElementById("imagesPreviewRow");
+  if (!row) return;
+  row.innerHTML = editingImages.map((img, i) => `
+    <div style="position:relative; width:64px; height:64px; border:1px solid var(--border); border-radius:8px; padding:3px; background:#fff;">
+      <img src="${img}" style="width:100%; height:100%; object-fit:cover; border-radius:5px;" />
+      <button type="button" onclick="editingImages.splice(${i},1); document.getElementById('prImage').value=editingImages[0]||''; renderImagesEditor();" style="position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%; border:none; background:var(--red); color:#fff; font-size:12px; cursor:pointer;">×</button>
+    </div>
+  `).join("");
+}
+
+function renderVariantsEditor() {
+  const c = document.getElementById("variantsContainer");
+  const cfg = getCatConfig(selectedCategory);
+
+  if (cfg.hasHand) {
+    c.innerHTML = editingVariants.map((v, i) => `
+      <div class="variant-row" style="grid-template-columns: 105px 100px 105px 1fr 72px 32px;">
+        <select class="select-light" onchange="editingVariants[${i}].hand = this.value">
+          ${cfg.handOptions.map((h) => `<option value="${h}" ${v.hand === h ? "selected" : ""}>${h}</option>`).join("")}
+        </select>
+        <input class="input-light" value="${v.size || ""}" placeholder="${cfg.sizePlaceholder}" onchange="editingVariants[${i}].size = this.value" />
+        <input class="input-light" value="${v.extra || ""}" placeholder="${cfg.extraPlaceholder}" onchange="editingVariants[${i}].extra = this.value" />
+        <input class="input-light" value="${v.color || ""}" placeholder="Цвет" onchange="editingVariants[${i}].color = this.value" />
+        <input type="number" min="0" class="input-light" value="${v.qty ?? 1}" placeholder="Шт" onchange="editingVariants[${i}].qty = Number(this.value)" />
+        <button type="button" class="step-btn" style="color:var(--red);" onclick="editingVariants.splice(${i},1); renderVariantsEditor()">×</button>
+      </div>
+    `).join("");
+    return;
+  }
+
+  c.innerHTML = editingVariants.map((v, i) => `
+    <div class="variant-row" style="grid-template-columns: 120px 115px 1fr 72px 32px;">
+      <input class="input-light" value="${v.size || ""}" placeholder="${cfg.sizePlaceholder}" onchange="editingVariants[${i}].size = this.value" />
+      <input class="input-light" value="${v.extra || ""}" placeholder="${cfg.extraPlaceholder}" onchange="editingVariants[${i}].extra = this.value" />
+      <input class="input-light" value="${v.color || ""}" placeholder="Цвет" onchange="editingVariants[${i}].color = this.value" />
+      <input type="number" min="0" class="input-light" value="${v.qty ?? 1}" placeholder="Шт" onchange="editingVariants[${i}].qty = Number(this.value)" />
+      <button type="button" class="step-btn" style="color:var(--red);" onclick="editingVariants.splice(${i},1); renderVariantsEditor()">×</button>
+    </div>
+  `).join("");
+}
+
+document.getElementById("addProductBtn").addEventListener("click", () => openProductModal(null));
+document.getElementById("closeProductModal").addEventListener("click", () => document.getElementById("productModal").classList.remove("open"));
+
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentTab = btn.dataset.tab;
+    renderCurrentTab();
+  });
+});
+
+(async () => {
+  if (sessionStorage.getItem("hfg_admin_auth") === "1") {
+    enterAdmin();
+  } else {
+    await tryTelegramAutoAuth();
+  }
+})();
