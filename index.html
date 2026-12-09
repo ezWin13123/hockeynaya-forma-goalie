@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Хоккейная Форма (вратари) — Вратарская экипировка всех фирм и размеров</title>
+  <title>Хоккейная Форма — Вратарская и полевая экипировка</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,10 +13,10 @@
 <body>
   <div class="promo-bar">
     <div class="promo-track">
-      <span>🥅 ВРАТАРСКАЯ ЭКИПИРОВКА ВСЕХ ФИРМ И РАЗМЕРОВ · WARRIOR · BAUER · TRUE · CCM · WALL · ДОСТАВКА ПО ВСЕЙ РФ</span>
-      <span>🥅 ВРАТАРСКАЯ ЭКИПИРОВКА ВСЕХ ФИРМ И РАЗМЕРОВ · WARRIOR · BAUER · TRUE · CCM · WALL · ДОСТАВКА ПО ВСЕЙ РФ</span>
-      <span>🥅 ВРАТАРСКАЯ ЭКИПИРОВКА ВСЕХ ФИРМ И РАЗМЕРОВ · WARRIOR · BAUER · TRUE · CCM · WALL · ДОСТАВКА ПО ВСЕЙ РФ</span>
-      <span>🥅 ВРАТАРСКАЯ ЭКИПИРОВКА ВСЕХ ФИРМ И РАЗМЕРОВ · WARRIOR · BAUER · TRUE · CCM · WALL · ДОСТАВКА ПО ВСЕЙ РФ</span>
+      <span>🥅 ВРАТАРСКАЯ И ПОЛЕВАЯ ЭКИПИРОВКА · WARRIOR · BAUER · TRUE · CCM · WALL · ДОСТАВКА ПО ВСЕЙ РФ</span>
+      <span>🥅 ВРАТАРСКАЯ И ПОЛЕВАЯ ЭКИПИРОВКА · WARRIOR · BAUER · TRUE · CCM · WALL · ДОСТАВКА ПО ВСЕЙ РФ</span>
+      <span>🥅 ВРАТАРСКАЯ И ПОЛЕВАЯ ЭКИПИРОВКА · WARRIOR · BAUER · TRUE · CCM · WALL · ДОСТАВКА ПО ВСЕЙ РФ</span>
+      <span>🥅 ВРАТАРСКАЯ И ПОЛЕВАЯ ЭКИПИРОВКА · WARRIOR · BAUER · TRUE · CCM · WALL · ДОСТАВКА ПО ВСЕЙ РФ</span>
     </div>
   </div>
 
@@ -25,8 +25,8 @@
       <a href="#" class="brand">
         <img src="assets/logo.jpg" alt="Хоккейная Форма (вратари)" class="brand-logo" />
         <span>
-          <span class="brand-name" id="headerBrandName">ХОККЕЙНАЯ ФОРМА (ВРАТАРИ)</span>
-          <span class="brand-sub" id="headerCity">Вратарская экипировка · Доставка по всей РФ</span>
+          <span class="brand-name" id="headerBrandName">ХОККЕЙНАЯ ФОРМА</span>
+          <span class="brand-sub" id="headerCity">Вратарская и полевая экипировка · Доставка по РФ</span>
         </span>
       </a>
 
@@ -47,10 +47,10 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="hero-kicker">🥅 Актуальное наличие · @hockeynaya_forma_goalie</div>
-          <h1>ВРАТАРСКАЯ <span>ЭКИПИРОВКА</span></h1>
+          <div class="hero-kicker">🥅 @hockeynaya_forma_goalie · 🏒 @hockeynaya_forma</div>
+          <h1>ХОККЕЙНАЯ <span>ФОРМА</span></h1>
           <p class="hero-desc" id="heroTagline">
-            Вратарская экипировка всех фирм и размеров: Warrior, Bauer, True, CCM, Wall. Коньки, клюшки, щитки, руки, шлемы, нагрудники и трусы в наличии. Помощь с подбором, живые фото перед отправкой и доставка по всей РФ.
+            Вратарская и полевая экипировка всех фирм и размеров: Warrior, Bauer, True, CCM, Wall. Клюшки, коньки, щитки, руки, краги, шлемы, нагрудники, трусы и налокотники в наличии.
           </p>
           <div class="hero-why-pills">
             <span>✓ Оригинальная экипировка PRO / SR / INT / JR / YTH</span>
@@ -88,7 +88,8 @@
           </div>
 
           <div class="pickup-badge">
-            📢 Официальный Telegram-канал: <a id="heroChannelLink" href="https://t.me/hockeynaya_forma_goalie" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">@hockeynaya_forma_goalie</a>
+            🥅 Вратари: <a id="heroChannelLink" href="https://t.me/hockeynaya_forma_goalie" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">@hockeynaya_forma_goalie</a><br/>
+            🏒 Полевые: <a id="heroPlayerChannelLink" href="https://t.me/hockeynaya_forma" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">@hockeynaya_forma</a>
           </div>
 
           <div class="manager-row">
@@ -106,17 +107,25 @@
 
     <section class="catalog-section" id="catalog">
       <div class="container">
+        <div class="section-switcher" id="sectionFilters">
+          <button class="sec-btn active" data-sec="ALL">Все разделы</button>
+          <button class="sec-btn" data-sec="Вратари">🥅 Вратари</button>
+          <button class="sec-btn" data-sec="Полевые">🏒 Полевые</button>
+        </div>
+
         <div class="category-tabs-bar">
           <div class="cat-tabs" id="categoryFilters">
             <button class="cat-tab active" data-cat="ALL">Все товары</button>
             <button class="cat-tab" data-cat="Вратарские клюшки">Вратарские клюшки</button>
+            <button class="cat-tab" data-cat="Игровые клюшки">Игровые клюшки</button>
             <button class="cat-tab" data-cat="Коньки">Коньки</button>
             <button class="cat-tab" data-cat="Щитки">Щитки</button>
             <button class="cat-tab" data-cat="Руки">Руки</button>
+            <button class="cat-tab" data-cat="Перчатки (Краги)">Перчатки (Краги)</button>
             <button class="cat-tab" data-cat="Шлемы">Шлемы</button>
             <button class="cat-tab" data-cat="Нагрудники">Нагрудники</button>
             <button class="cat-tab" data-cat="Трусы">Трусы</button>
-            <button class="cat-tab" data-cat="Игровые клюшки">Игровые клюшки</button>
+            <button class="cat-tab" data-cat="Налокотники">Налокотники</button>
             <button class="cat-tab" data-cat="Аксессуары">Аксессуары</button>
           </div>
 
@@ -128,19 +137,51 @@
               <option value="price-asc">Сначала дешевле</option>
               <option value="price-desc">Сначала дороже</option>
             </select>
-            <span style="font-size:0.84rem; font-weight:700; color:var(--muted);" id="catalogCount">36 моделей</span>
+            <span style="font-size:0.84rem; font-weight:700; color:var(--muted);" id="catalogCount">71 модель</span>
           </div>
         </div>
 
         <div class="shop-layout">
           <button type="button" class="btn btn-outline full-width mobile-filter-toggle" id="mobileFilterToggle">
-            ⚙️ Фильтры (Бренд, Размер, Хват, Цвет)
+            ⚙️ Фильтры (Размер 20–27, Бренд, Хват, Возраст)
           </button>
           <aside class="sidebar" id="filterSidebar">
             <div class="filter-card">
               <div class="filter-header">
                 <h3>Параметры</h3>
                 <button class="reset-link" id="resetFiltersBtn">Сбросить</button>
+              </div>
+
+              <div class="filter-block" id="goalieStickSizeBlock">
+                <div class="filter-block-title">Размер вратарской клюшки (20–27)</div>
+                <div class="chip-grid" id="goalieSizeFilters">
+                  <button class="filter-chip active" data-gsize="ALL">Все</button>
+                  <button class="filter-chip" data-gsize="20">20"</button>
+                  <button class="filter-chip" data-gsize="21">21"</button>
+                  <button class="filter-chip" data-gsize="22">22"</button>
+                  <button class="filter-chip" data-gsize="23">23"</button>
+                  <button class="filter-chip" data-gsize="24">24"</button>
+                  <button class="filter-chip" data-gsize="25">25"</button>
+                  <button class="filter-chip" data-gsize="26">26"</button>
+                  <button class="filter-chip" data-gsize="27">27"</button>
+                </div>
+              </div>
+
+              <div class="filter-block" id="playerFlexBlock">
+                <div class="filter-block-title">Флекс игровой клюшки</div>
+                <select id="flexSelect" class="select-light full-width">
+                  <option value="ALL">Любой Flex</option>
+                  <option value="20">20 Flex (YTH)</option>
+                  <option value="30">30 Flex (JR)</option>
+                  <option value="40">40 Flex (JR)</option>
+                  <option value="50">50 Flex (JR)</option>
+                  <option value="55">55 Flex (INT)</option>
+                  <option value="65">65 Flex (INT)</option>
+                  <option value="75">75 Flex (SR)</option>
+                  <option value="80">80 Flex (SR)</option>
+                  <option value="85">85 Flex (SR)</option>
+                  <option value="95">95 Flex (SR)</option>
+                </select>
               </div>
 
               <div class="filter-block">

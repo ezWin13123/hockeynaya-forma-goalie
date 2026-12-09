@@ -1,9 +1,10 @@
 {
     "settings":  {
-                     "storeName":  "Хоккейная Форма (вратари)",
-                     "tagline":  "Вратарская экипировка всех фирм и размеров: Warrior, Bauer, True, CCM, Wall. Помощь с подбором, живые фото перед отправкой и доставка по всей РФ.",
-                     "city":  "Вратарская экипировка · Доставка по всей РФ",
+                     "storeName":  "Хоккейная Форма",
+                     "tagline":  "Вратарская и полевая экипировка всех фирм и размеров: Warrior, Bauer, True, CCM, Wall. Помощь с подбором, живые фото перед отправкой и доставка по всей РФ.",
+                     "city":  "Вратарская и полевая экипировка · Доставка по РФ",
                      "channelUrl":  "https://t.me/hockeynaya_forma_goalie",
+                     "playerChannelUrl":  "https://t.me/hockeynaya_forma",
                      "reviewsUrl":  "https://t.me/reviews_hockeynaya_forma",
                      "managerName":  "Роман",
                      "managerPhone":  "+7 910 002-08-27",
@@ -19,6 +20,7 @@
     "products":  [
                      {
                          "id":  "warrior-answer",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "ANSWER",
                          "category":  "Вратарские клюшки",
@@ -65,6 +67,7 @@
                      },
                      {
                          "id":  "bauer-shadow-stick",
+                         "section":  "Вратари",
                          "brand":  "Bauer",
                          "model":  "SHADOW",
                          "category":  "Вратарские клюшки",
@@ -134,6 +137,7 @@
                      },
                      {
                          "id":  "bauer-m50-pro-stick",
+                         "section":  "Вратари",
                          "brand":  "Bauer",
                          "model":  "M50 PRO",
                          "category":  "Вратарские клюшки",
@@ -187,6 +191,7 @@
                      },
                      {
                          "id":  "bauer-elite-stick",
+                         "section":  "Вратари",
                          "brand":  "Bauer",
                          "model":  "ELITE",
                          "category":  "Вратарские клюшки",
@@ -232,6 +237,7 @@
                      },
                      {
                          "id":  "ccm-xf-stick",
+                         "section":  "Вратари",
                          "brand":  "CCM",
                          "model":  "XF",
                          "category":  "Вратарские клюшки",
@@ -292,6 +298,7 @@
                      },
                      {
                          "id":  "ccm-xf70-stick",
+                         "section":  "Вратари",
                          "brand":  "CCM",
                          "model":  "XF 70",
                          "category":  "Вратарские клюшки",
@@ -329,6 +336,7 @@
                      },
                      {
                          "id":  "warrior-v4-rtl-stick",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "V4 RTL",
                          "category":  "Вратарские клюшки",
@@ -339,7 +347,9 @@
                          "badge":  "Топ",
                          "active":  true,
                          "image":  "a",
-                         "images":  "assets/products/warrior-v4-rtl-stick-0.jpg",
+                         "images":  [
+                                        "assets/products/warrior-v4-rtl-stick-0.jpg"
+                                    ],
                          "description":  "Топовая вратарская клюшка Warrior Ritual V4 RTL. Минимальный вес и гашение вибраций.",
                          "variants":  [
                                           {
@@ -362,6 +372,7 @@
                      },
                      {
                          "id":  "warrior-v4-stick",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "V4",
                          "category":  "Вратарские клюшки",
@@ -372,7 +383,9 @@
                          "badge":  "Остатки",
                          "active":  true,
                          "image":  "a",
-                         "images":  "assets/products/warrior-v4-stick-0.jpg",
+                         "images":  [
+                                        "assets/products/warrior-v4-stick-0.jpg"
+                                    ],
                          "description":  "Вратарская клюшка Warrior Ritual V4. Последние остатки в наличии.",
                          "variants":  [
                                           {
@@ -403,6 +416,7 @@
                      },
                      {
                          "id":  "true-catalyst-5x3-stick",
+                         "section":  "Вратари",
                          "brand":  "True",
                          "model":  "Catalyst 5X3",
                          "category":  "Вратарские клюшки",
@@ -440,6 +454,7 @@
                      },
                      {
                          "id":  "true-catalyst-9x4-skates",
+                         "section":  "Вратари",
                          "brand":  "True",
                          "model":  "Catalyst 9X4",
                          "category":  "Коньки",
@@ -502,6 +517,7 @@
                      },
                      {
                          "id":  "true-catalyst-7x4-skates",
+                         "section":  "Вратари",
                          "brand":  "True",
                          "model":  "Catalyst 7X4",
                          "category":  "Коньки",
@@ -611,6 +627,7 @@
                      },
                      {
                          "id":  "true-catalyst-5x4-skates",
+                         "section":  "Вратари",
                          "brand":  "True",
                          "model":  "Catalyst 5X4",
                          "category":  "Коньки",
@@ -729,6 +746,7 @@
                      },
                      {
                          "id":  "bauer-konekt-hf3-skates",
+                         "section":  "Вратари",
                          "brand":  "Bauer",
                          "model":  "KONEKT HF3",
                          "category":  "Коньки",
@@ -791,6 +809,7 @@
                      },
                      {
                          "id":  "bauer-elite-s24-skates",
+                         "section":  "Вратари",
                          "brand":  "Bauer",
                          "model":  "Elite S24",
                          "category":  "Коньки",
@@ -860,6 +879,7 @@
                      },
                      {
                          "id":  "bauer-gsx-s24-skates",
+                         "section":  "Вратари",
                          "brand":  "Bauer",
                          "model":  "GSX S24",
                          "category":  "Коньки",
@@ -985,6 +1005,7 @@
                      },
                      {
                          "id":  "warrior-alpha-s50-pads",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "Alpha S50",
                          "category":  "Щитки",
@@ -1039,6 +1060,7 @@
                      },
                      {
                          "id":  "warrior-g7-rtl-pads",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "G7 RTL SR",
                          "category":  "Щитки",
@@ -1049,7 +1071,9 @@
                          "badge":  "Топ",
                          "active":  true,
                          "image":  "a",
-                         "images":  "assets/products/warrior-g7-rtl-pads-0.jpg",
+                         "images":  [
+                                        "assets/products/warrior-g7-rtl-pads-0.jpg"
+                                    ],
                          "description":  "Топовые вратарские щитки Warrior Ritual G7 RTL SR. Максимальная мобильность и защита.",
                          "variants":  [
                                           {
@@ -1072,6 +1096,7 @@
                      },
                      {
                          "id":  "warrior-s30-pads",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "S30",
                          "category":  "Щитки",
@@ -1139,6 +1164,7 @@
                      },
                      {
                          "id":  "warrior-alpha-s30-yth",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "Alpha S30 YTH",
                          "category":  "Щитки",
@@ -1193,6 +1219,7 @@
                      },
                      {
                          "id":  "warrior-g7-rtl-gloves",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "G7 RTL SR",
                          "category":  "Руки",
@@ -1238,6 +1265,7 @@
                      },
                      {
                          "id":  "warrior-g71-pro-gloves",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "G7.1 PRO SR",
                          "category":  "Руки",
@@ -1274,6 +1302,7 @@
                      },
                      {
                          "id":  "warrior-alpha-s50-gloves",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "Alpha S50 INT",
                          "category":  "Руки",
@@ -1311,6 +1340,7 @@
                      },
                      {
                          "id":  "warrior-s30-gloves",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "S30 JR",
                          "category":  "Руки",
@@ -1321,7 +1351,9 @@
                          "badge":  "Новинка 2026",
                          "active":  true,
                          "image":  "a",
-                         "images":  "assets/products/warrior-s30-gloves-0.jpg",
+                         "images":  [
+                                        "assets/products/warrior-s30-gloves-0.jpg"
+                                    ],
                          "description":  "Вратарские руки Warrior S30 JR с двойным карманом — новинка 2026 года.",
                          "variants":  [
                                           {
@@ -1344,6 +1376,7 @@
                      },
                      {
                          "id":  "warrior-g6-yth-gloves",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "G6 YTH",
                          "category":  "Руки",
@@ -1380,6 +1413,7 @@
                      },
                      {
                          "id":  "wall-w6-w10-w12-mask",
+                         "section":  "Вратари",
                          "brand":  "Wall",
                          "model":  "W6 / W10 / W12",
                          "category":  "Шлемы",
@@ -1466,6 +1500,7 @@
                      },
                      {
                          "id":  "warrior-rf2-plus-mask",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "RF2+ Carbon",
                          "category":  "Шлемы",
@@ -1476,7 +1511,9 @@
                          "badge":  "Рекомендуем",
                          "active":  true,
                          "image":  "a",
-                         "images":  "assets/products/warrior-rf2-plus-mask-0.jpg",
+                         "images":  [
+                                        "assets/products/warrior-rf2-plus-mask-0.jpg"
+                                    ],
                          "description":  "Лучший шлем по соотношению цена/качество/защита. Оболочка CARBON. В комплекте: шлем, чехол, 2 потника, лексан.",
                          "variants":  [
                                           {
@@ -1499,6 +1536,7 @@
                      },
                      {
                          "id":  "warrior-rf2-mask",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "RF2",
                          "category":  "Шлемы",
@@ -1545,6 +1583,7 @@
                      },
                      {
                          "id":  "warrior-rx5-pro-chest",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "RX5 PRO",
                          "category":  "Нагрудники",
@@ -1621,6 +1660,7 @@
                      },
                      {
                          "id":  "warrior-rx5-chest",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "RX5",
                          "category":  "Нагрудники",
@@ -1666,6 +1706,7 @@
                      },
                      {
                          "id":  "ccm-ef79-chest",
+                         "section":  "Вратари",
                          "brand":  "CCM",
                          "model":  "EF 7.9 INT",
                          "category":  "Нагрудники",
@@ -1704,6 +1745,7 @@
                      },
                      {
                          "id":  "warrior-rx5-pro-pants",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "RX5 PRO",
                          "category":  "Трусы",
@@ -1780,6 +1822,7 @@
                      },
                      {
                          "id":  "warrior-rx5-pants",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "RX5",
                          "category":  "Трусы",
@@ -1790,7 +1833,9 @@
                          "badge":  "",
                          "active":  true,
                          "image":  "a",
-                         "images":  "assets/products/warrior-rx5-pants-0.jpg",
+                         "images":  [
+                                        "assets/products/warrior-rx5-pants-0.jpg"
+                                    ],
                          "description":  "Юниорские вратарские трусы Warrior Ritual X5 JR.",
                          "variants":  [
                                           {
@@ -1821,6 +1866,7 @@
                      },
                      {
                          "id":  "warrior-rx4e-pants",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "RX4e+",
                          "category":  "Трусы",
@@ -1831,7 +1877,9 @@
                          "badge":  "",
                          "active":  true,
                          "image":  "a",
-                         "images":  "assets/products/warrior-rx4e-pants-0.jpg",
+                         "images":  [
+                                        "assets/products/warrior-rx4e-pants-0.jpg"
+                                    ],
                          "description":  "Вратарские трусы Warrior Ritual X4e+ SR.",
                          "variants":  [
                                           {
@@ -1854,6 +1902,7 @@
                      },
                      {
                          "id":  "bauer-pro-sr-pants",
+                         "section":  "Вратари",
                          "brand":  "Bauer",
                          "model":  "PRO SR",
                          "category":  "Трусы",
@@ -1909,6 +1958,7 @@
                      },
                      {
                          "id":  "ccm-f9-pants",
+                         "section":  "Вратари",
                          "brand":  "CCM",
                          "model":  "F9 INT",
                          "category":  "Трусы",
@@ -1954,6 +2004,7 @@
                      },
                      {
                          "id":  "warrior-suspenders",
+                         "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "Подтяжки вратарские",
                          "category":  "Аксессуары",
@@ -1986,6 +2037,2253 @@
                                    ],
                          "colors":  [
                                         "Чёрные"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-ccm-ft8-pro-stick",
+                         "section":  "Полевые",
+                         "brand":  "CCM",
+                         "model":  "FT8 PRO",
+                         "category":  "Игровые клюшки",
+                         "level":  "JR / INT PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  13,
+                         "badge":  "Снижение цены",
+                         "active":  true,
+                         "image":  "a",
+                         "images":  "assets/products/pl-ccm-ft8-pro-stick-0.jpg",
+                         "description":  "Топовая игровая клюшка CCM JetSpeed FT8 PRO. Декабрьское снижение цен! Разные загибы и флексы в наличии.",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "40",
+                                              "size":  "P29",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "40",
+                                              "size":  "P29+1/4",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "50",
+                                              "size":  "P29",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "55",
+                                              "size":  "P28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "55",
+                                              "size":  "P29",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "65",
+                                              "size":  "P28",
+                                              "qty":  3
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "65",
+                                              "size":  "P29",
+                                              "qty":  3
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "65",
+                                              "size":  "P29+1/4",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+                                       "L"
+                                   ],
+                         "sizes":  [
+                                       "P29",
+                                       "P29+1/4",
+                                       "P28"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-ccm-trigger10-pro-stick",
+                         "section":  "Полевые",
+                         "brand":  "CCM",
+                         "model":  "TRIGGER 10 PRO",
+                         "category":  "Игровые клюшки",
+                         "level":  "JR / INT PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  7,
+                         "badge":  "Новинка",
+                         "active":  true,
+                         "image":  "a",
+                         "images":  "assets/products/pl-ccm-trigger10-pro-stick-0.jpg",
+                         "description":  "Профессиональная клюшка CCM Ribcor Trigger 10 PRO с низкой точкой прогиба. Последние остатки.",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "40",
+                                              "size":  "P28",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "40",
+                                              "size":  "P28+1/4",
+                                              "qty":  3
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "55",
+                                              "size":  "P29",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "65",
+                                              "size":  "P28",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+                                       "L"
+                                   ],
+                         "sizes":  [
+                                       "P28",
+                                       "P28+1/4",
+                                       "P29"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-ccm-trigger-ft7-sticks",
+                         "section":  "Полевые",
+                         "brand":  "CCM",
+                         "model":  "Trigger 8 / 9 PRO и FT7 PRO",
+                         "category":  "Игровые клюшки",
+                         "level":  "JR / INT PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  8,
+                         "badge":  "Снижение цены",
+                         "active":  true,
+                         "image":  "a",
+                         "images":  "assets/products/pl-ccm-trigger-ft7-sticks-0.jpg",
+                         "description":  "Подборка топовых клюшек CCM Trigger 8 PRO, Trigger 9 PRO и JetSpeed FT7 PRO по сниженной цене.",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "50",
+                                              "size":  "P29 (Trigger 8)",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "40",
+                                              "size":  "P28 (Trigger 9)",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "50",
+                                              "size":  "P28 (Trigger 9)",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "50",
+                                              "size":  "P28 (Trigger 9)",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "55",
+                                              "size":  "P28 (Trigger 9)",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "50",
+                                              "size":  "P28 (FT7 PRO)",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "55",
+                                              "size":  "P28 (FT7 PRO)",
+                                              "qty":  2
+                                          }
+                                      ],
+                         "hands":  [
+                                       "L",
+                                       "R"
+                                   ],
+                         "sizes":  [
+                                       "P29 (Trigger 8)",
+                                       "P28 (Trigger 9)",
+                                       "P28 (FT7 PRO)"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-novium2-pro-stick",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "NOVIUM 2 PRO",
+                         "category":  "Игровые клюшки",
+                         "level":  "JR / SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  13,
+                         "badge":  "Остатки",
+                         "active":  true,
+                         "image":  "a",
+                         "images":  "assets/products/pl-warrior-novium2-pro-stick-0.jpg",
+                         "description":  "Профессиональная игровая клюшка Warrior Novium 2 PRO со средней точкой прогиба. Остатки в наличии.",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "30",
+                                              "size":  "W28",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "30",
+                                              "size":  "W03",
+                                              "qty":  3
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "30",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "40",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "40",
+                                              "size":  "W28",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "40",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "50",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "75",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "75",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+                                       "L",
+                                       "R"
+                                   ],
+                         "sizes":  [
+                                       "W28",
+                                       "W03"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-novium2-sp-stick",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "NOVIUM 2 SP",
+                         "category":  "Игровые клюшки",
+                         "level":  "SR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  3,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-novium2-sp-stick-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-novium2-sp-stick-0.jpg",
+                                        "assets/products/pl-warrior-novium2-sp-stick-1.jpg",
+                                        "assets/products/pl-warrior-novium2-sp-stick-2.jpg",
+                                        "assets/products/pl-warrior-novium2-sp-stick-3.jpg"
+                                    ],
+                         "description":  "Игровая клюшка Warrior Novium 2 SP для взрослых игроков (75 и 85 flex).",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "75",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "75",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "85",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+                                       "L"
+                                   ],
+                         "sizes":  [
+                                       "W03",
+                                       "W28"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-alpha-delux-stick",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "Alpha Delux Limited",
+                         "category":  "Игровые клюшки",
+                         "level":  "SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  4,
+                         "badge":  "Лимитка",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-alpha-delux-stick-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-alpha-delux-stick-0.jpg",
+                                        "assets/products/pl-warrior-alpha-delux-stick-1.jpg",
+                                        "assets/products/pl-warrior-alpha-delux-stick-2.jpg",
+                                        "assets/products/pl-warrior-alpha-delux-stick-3.jpg"
+                                    ],
+                         "description":  "Лимитированная серия Warrior Alpha Delux SR (75 и 85 flex, загибы W28 и W03).",
+                         "variants":  [
+                                          {
+                                              "color":  "Limited",
+                                              "hand":  "L",
+                                              "extra":  "75",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Limited",
+                                              "hand":  "L",
+                                              "extra":  "75",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Limited",
+                                              "hand":  "L",
+                                              "extra":  "85",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Limited",
+                                              "hand":  "L",
+                                              "extra":  "85",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+                                       "L"
+                                   ],
+                         "sizes":  [
+                                       "W28",
+                                       "W03"
+                                   ],
+                         "colors":  [
+                                        "Limited"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-qr7-pro-stick",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "Covert QR7 PRO",
+                         "category":  "Игровые клюшки",
+                         "level":  "YTH / JR / INT PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  10,
+                         "badge":  "Хит",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-qr7-pro-stick-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-qr7-pro-stick-0.jpg",
+                                        "assets/products/pl-warrior-qr7-pro-stick-1.jpg",
+                                        "assets/products/pl-warrior-qr7-pro-stick-2.jpg",
+                                        "assets/products/pl-warrior-qr7-pro-stick-3.jpg"
+                                    ],
+                         "description":  "Быстрый релиз Warrior Covert QR7 PRO! Широкая линейка детских, юниорских и переходных флексов (20-65).",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "20",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "30",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "30",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "40",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "50",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "50",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "55",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "55",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "65",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "65",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+                                       "L"
+                                   ],
+                         "sizes":  [
+                                       "W28",
+                                       "W03"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-alpha-lx3-pro-stick",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "ALPHA LX3 PRO",
+                         "category":  "Игровые клюшки",
+                         "level":  "JR / INT / SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  16,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "a",
+                         "images":  "assets/products/pl-warrior-alpha-lx3-pro-stick-0.jpg",
+                         "description":  "Топовая игровая клюшка Warrior Alpha LX3 PRO — вся линейка от 40 до 95 флекса!",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "40",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "40",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "50",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "50",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "55",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "55",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "65",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "65",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "75",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "75",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "80",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "85",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "85",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "85",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "95",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "95",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+                                       "L",
+                                       "R"
+                                   ],
+                         "sizes":  [
+                                       "W03",
+                                       "W28"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-bauer-flylite-ag5nt-stick",
+                         "section":  "Полевые",
+                         "brand":  "Bauer",
+                         "model":  "FlyLite / AG5NT",
+                         "category":  "Игровые клюшки",
+                         "level":  "JR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  3,
+                         "badge":  "Распродажа",
+                         "active":  true,
+                         "image":  "a",
+                         "images":  "assets/products/pl-bauer-flylite-ag5nt-stick-0.jpg",
+                         "description":  "Распродажа топовых юниорских клюшек Bauer Vapor FlyLite и Bauer AG5NT.",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "50",
+                                              "size":  "P92 (FlyLite)",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "40",
+                                              "size":  "P92 (AG5NT)",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "50",
+                                              "size":  "P92 (AG5NT)",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+                                       "R",
+                                       "L"
+                                   ],
+                         "sizes":  [
+                                       "P92 (FlyLite)",
+                                       "P92 (AG5NT)"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-true-catalyst-9x4-skates",
+                         "section":  "Полевые",
+                         "brand":  "True",
+                         "model":  "Catalyst 9X4 (полевые)",
+                         "category":  "Коньки",
+                         "level":  "SR Топ",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  4,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "assets/products/pl-true-catalyst-9x4-skates-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-true-catalyst-9x4-skates-0.jpg",
+                                        "assets/products/pl-true-catalyst-9x4-skates-1.jpg",
+                                        "assets/products/pl-true-catalyst-9x4-skates-2.jpg",
+                                        "assets/products/pl-true-catalyst-9x4-skates-3.jpg"
+                                    ],
+                         "description":  "Топовые полевые коньки True Catalyst 9X4. Монолитный карбон и термоформовка.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "8.5R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "9R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "10R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "10W",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "8.5R",
+                                       "9R",
+                                       "10R",
+                                       "10W"
+                                   ],
+                         "colors":  [
+                                        "Чёрные"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-true-catalyst-5x4-blackout-skates",
+                         "section":  "Полевые",
+                         "brand":  "True",
+                         "model":  "Catalyst 5X4 Blackout",
+                         "category":  "Коньки",
+                         "level":  "JR / INT / SR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  14,
+                         "badge":  "Хит",
+                         "active":  true,
+                         "image":  "assets/products/pl-true-catalyst-5x4-blackout-skates-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-true-catalyst-5x4-blackout-skates-0.jpg",
+                                        "assets/products/pl-true-catalyst-5x4-blackout-skates-1.jpg",
+                                        "assets/products/pl-true-catalyst-5x4-blackout-skates-2.jpg",
+                                        "assets/products/pl-true-catalyst-5x4-blackout-skates-3.jpg"
+                                    ],
+                         "description":  "Стильные чёрные полевые коньки True Catalyst 5X4 Blackout. Большой выбор размеров от 3 до 8!",
+                         "variants":  [
+                                          {
+                                              "color":  "Blackout",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "3R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Blackout",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "3.5R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Blackout",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "4R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Blackout",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "4W",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Blackout",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "4.5W",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Blackout",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "5R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Blackout",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "5W",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Blackout",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "6R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Blackout",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "6W",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Blackout",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "6.5W",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Blackout",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "7R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Blackout",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "7.5R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Blackout",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "7.5W",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Blackout",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "8R",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "3R",
+                                       "3.5R",
+                                       "4R",
+                                       "4W",
+                                       "4.5W",
+                                       "5R",
+                                       "5W",
+                                       "6R",
+                                       "6W",
+                                       "6.5W",
+                                       "7R",
+                                       "7.5R",
+                                       "7.5W",
+                                       "8R"
+                                   ],
+                         "colors":  [
+                                        "Blackout"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-true-catalyst-5x4-skates",
+                         "section":  "Полевые",
+                         "brand":  "True",
+                         "model":  "Catalyst 5X4 (полевые)",
+                         "category":  "Коньки",
+                         "level":  "JR / SR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  11,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/pl-true-catalyst-5x4-skates-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-true-catalyst-5x4-skates-0.jpg",
+                                        "assets/products/pl-true-catalyst-5x4-skates-1.jpg",
+                                        "assets/products/pl-true-catalyst-5x4-skates-2.jpg",
+                                        "assets/products/pl-true-catalyst-5x4-skates-3.jpg"
+                                    ],
+                         "description":  "Полевые коньки True Catalyst 5X4 в полнотах Regular и Wide.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "3R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "8R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "8W",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "8.5R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "8.5W",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "9R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "9W",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "9.5R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "9.5W",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "10R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "10W",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "3R",
+                                       "8R",
+                                       "8W",
+                                       "8.5R",
+                                       "8.5W",
+                                       "9R",
+                                       "9W",
+                                       "9.5R",
+                                       "9.5W",
+                                       "10R",
+                                       "10W"
+                                   ],
+                         "colors":  [
+                                        "Чёрные"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-ccm-ft8-pro-skates",
+                         "section":  "Полевые",
+                         "brand":  "CCM",
+                         "model":  "JetSpeed FT8 PRO",
+                         "category":  "Коньки",
+                         "level":  "INT / SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  11,
+                         "badge":  "Новинка",
+                         "active":  true,
+                         "image":  "assets/products/pl-ccm-ft8-pro-skates-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-ccm-ft8-pro-skates-0.jpg",
+                                        "assets/products/pl-ccm-ft8-pro-skates-1.jpg",
+                                        "assets/products/pl-ccm-ft8-pro-skates-2.jpg",
+                                        "assets/products/pl-ccm-ft8-pro-skates-3.jpg"
+                                    ],
+                         "description":  "Новейшие профессиональные коньки CCM JetSpeed FT8 PRO в наличии в полнотах Regular и Wide.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "5.5 REG",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "5.5 WIDE",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "6 REG",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "6 WIDE",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "6.5 REG",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "6.5 WIDE",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "8 REG",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "8 WIDE",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "8.5 REG",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "8.5 WIDE",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "9 REG",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "5.5 REG",
+                                       "5.5 WIDE",
+                                       "6 REG",
+                                       "6 WIDE",
+                                       "6.5 REG",
+                                       "6.5 WIDE",
+                                       "8 REG",
+                                       "8 WIDE",
+                                       "8.5 REG",
+                                       "8.5 WIDE",
+                                       "9 REG"
+                                   ],
+                         "colors":  [
+                                        "Чёрные"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-ccm-xf-pro-skates",
+                         "section":  "Полевые",
+                         "brand":  "CCM",
+                         "model":  "Tacks XF PRO",
+                         "category":  "Коньки",
+                         "level":  "SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  1,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "assets/products/pl-ccm-xf-pro-skates-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-ccm-xf-pro-skates-0.jpg",
+                                        "assets/products/pl-ccm-xf-pro-skates-1.jpg",
+                                        "assets/products/pl-ccm-xf-pro-skates-2.jpg",
+                                        "assets/products/pl-ccm-xf-pro-skates-3.jpg"
+                                    ],
+                         "description":  "Профессиональные коньки CCM Tacks XF PRO.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "10 REG",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "10 REG"
+                                   ],
+                         "colors":  [
+                                        "Чёрные"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-bauer-supreme-m40-skates",
+                         "section":  "Полевые",
+                         "brand":  "Bauer",
+                         "model":  "Supreme M40",
+                         "category":  "Коньки",
+                         "level":  "JR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  1,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "a",
+                         "images":  "assets/products/pl-bauer-supreme-m40-skates-0.jpg",
+                         "description":  "Юниорские коньки Bauer Supreme M40.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "JR D",
+                                              "size":  "2D",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "2D"
+                                   ],
+                         "colors":  [
+                                        "Чёрные"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-bauer-m50-pro-yth-skates",
+                         "section":  "Полевые",
+                         "brand":  "Bauer",
+                         "model":  "Supreme M50 PRO YTH",
+                         "category":  "Коньки",
+                         "level":  "YTH PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/pl-bauer-m50-pro-yth-skates-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-bauer-m50-pro-yth-skates-0.jpg",
+                                        "assets/products/pl-bauer-m50-pro-yth-skates-1.jpg",
+                                        "assets/products/pl-bauer-m50-pro-yth-skates-2.jpg",
+                                        "assets/products/pl-bauer-m50-pro-yth-skates-3.jpg"
+                                    ],
+                         "description":  "Детские профессиональные коньки Bauer Supreme M50 PRO YTH.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "YTH",
+                                              "size":  "13 YTH",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "YTH",
+                                              "size":  "13.5 YTH",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "13 YTH",
+                                       "13.5 YTH"
+                                   ],
+                         "colors":  [
+                                        "Чёрные"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-bauer-vapor-3x-skates",
+                         "section":  "Полевые",
+                         "brand":  "Bauer",
+                         "model":  "Vapor 3X INT",
+                         "category":  "Коньки",
+                         "level":  "INT",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "a",
+                         "images":  "assets/products/pl-bauer-vapor-3x-skates-0.jpg",
+                         "description":  "Переходные коньки Bauer Vapor 3X INT в полнотах FIT2 и FIT3.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "INT FIT2",
+                                              "size":  "5 FIT2",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "INT FIT3",
+                                              "size":  "5.5 FIT3",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "5 FIT2",
+                                       "5.5 FIT3"
+                                   ],
+                         "colors":  [
+                                        "Чёрные"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-ccm-920-combo-helmet",
+                         "section":  "Полевые",
+                         "brand":  "CCM",
+                         "model":  "Tacks 920 Combo",
+                         "category":  "Шлемы",
+                         "level":  "SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "assets/products/pl-ccm-920-combo-helmet-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-ccm-920-combo-helmet-0.jpg",
+                                        "assets/products/pl-ccm-920-combo-helmet-1.jpg",
+                                        "assets/products/pl-ccm-920-combo-helmet-2.jpg",
+                                        "assets/products/pl-ccm-920-combo-helmet-3.jpg"
+                                    ],
+                         "description":  "Топовый хоккейный шлем CCM Tacks 920 Combo с маской в белом цвете.",
+                         "variants":  [
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "Combo",
+                                              "size":  "SR M",
+                                              "qty":  2
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "SR M"
+                                   ],
+                         "colors":  [
+                                        "Белый"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-bauer-reakt-helmets",
+                         "section":  "Полевые",
+                         "brand":  "Bauer",
+                         "model":  "Re-Akt 70 / 90 / 155",
+                         "category":  "Шлемы",
+                         "level":  "SR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  5,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/pl-bauer-reakt-helmets-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-bauer-reakt-helmets-0.jpg",
+                                        "assets/products/pl-bauer-reakt-helmets-1.jpg",
+                                        "assets/products/pl-bauer-reakt-helmets-2.jpg"
+                                    ],
+                         "description":  "Популярные шлемы Bauer Re-Akt 70, Re-Akt 90 и Re-Akt 155 в белом цвете.",
+                         "variants":  [
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "Re-Akt 70 SR S",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "Re-Akt 70 SR M",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "Re-Akt 90 SR S",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "Re-Akt 90 SR M",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "SR PRO",
+                                              "size":  "Re-Akt 155 SR M",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "Re-Akt 70 SR S",
+                                       "Re-Akt 70 SR M",
+                                       "Re-Akt 90 SR S",
+                                       "Re-Akt 90 SR M",
+                                       "Re-Akt 155 SR M"
+                                   ],
+                         "colors":  [
+                                        "Белый"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-cf100-combo-helmet",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "Covert CF100 Combo",
+                         "category":  "Шлемы",
+                         "level":  "SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  3,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-cf100-combo-helmet-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-cf100-combo-helmet-0.jpg",
+                                        "assets/products/pl-warrior-cf100-combo-helmet-1.jpg",
+                                        "assets/products/pl-warrior-cf100-combo-helmet-2.jpg",
+                                        "assets/products/pl-warrior-cf100-combo-helmet-3.jpg"
+                                    ],
+                         "description":  "Топовый профессиональный шлем с термоформируемыми вставками спереди и сзади для индивидуальной посадки.",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "",
+                                              "extra":  "Combo",
+                                              "size":  "SR S",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "",
+                                              "extra":  "Combo",
+                                              "size":  "SR M",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "SR S",
+                                       "SR M"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-ccm-tacks-310-combo-helmet",
+                         "section":  "Полевые",
+                         "brand":  "CCM",
+                         "model":  "Tacks 310 Combo",
+                         "category":  "Шлемы",
+                         "level":  "SR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  1,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/pl-ccm-tacks-310-combo-helmet-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-ccm-tacks-310-combo-helmet-0.jpg",
+                                        "assets/products/pl-ccm-tacks-310-combo-helmet-1.jpg",
+                                        "assets/products/pl-ccm-tacks-310-combo-helmet-2.jpg",
+                                        "assets/products/pl-ccm-tacks-310-combo-helmet-3.jpg"
+                                    ],
+                         "description":  "Хоккейный шлем CCM Tacks 310 Combo с решёткой.",
+                         "variants":  [
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "Combo",
+                                              "size":  "SR M",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "SR M"
+                                   ],
+                         "colors":  [
+                                        "Белый"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-lx3-pro-nhl-gloves",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "Alpha LX3 PRO NHL",
+                         "category":  "Перчатки (Краги)",
+                         "level":  "SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  6,
+                         "badge":  "NHL",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-lx3-pro-nhl-gloves-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-lx3-pro-nhl-gloves-0.jpg",
+                                        "assets/products/pl-warrior-lx3-pro-nhl-gloves-1.jpg",
+                                        "assets/products/pl-warrior-lx3-pro-nhl-gloves-2.jpg",
+                                        "assets/products/pl-warrior-lx3-pro-nhl-gloves-3.jpg"
+                                    ],
+                         "description":  "Профессиональные краги Warrior Alpha LX3 PRO NHL в ярких командных расцветках.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрно/красный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "13\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Зелёный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "13\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрно/серый",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "13\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Зелёно/красный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "13\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Зелёно/красный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "14\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Красно/чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "13\"",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "13\"",
+                                       "14\""
+                                   ],
+                         "colors":  [
+                                        "Чёрно/красный",
+                                        "Зелёный",
+                                        "Чёрно/серый",
+                                        "Зелёно/красный",
+                                        "Красно/чёрный"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-qr7-pro-gloves",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "Covert QR7 PRO",
+                         "category":  "Перчатки (Краги)",
+                         "level":  "SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  4,
+                         "badge":  "Новинка",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-qr7-pro-gloves-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-qr7-pro-gloves-0.jpg",
+                                        "assets/products/pl-warrior-qr7-pro-gloves-1.jpg",
+                                        "assets/products/pl-warrior-qr7-pro-gloves-2.jpg",
+                                        "assets/products/pl-warrior-qr7-pro-gloves-3.jpg"
+                                    ],
+                         "description":  "Профессиональные хоккейные перчатки Warrior Covert QR7 PRO.",
+                         "variants":  [
+                                          {
+                                              "color":  "Красный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "13\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Синий",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "13\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "14\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Синий",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "14\"",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "13\"",
+                                       "14\""
+                                   ],
+                         "colors":  [
+                                        "Красный",
+                                        "Синий",
+                                        "Чёрный"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-qr7-pro-yth-gloves",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "Covert QR7 PRO YTH",
+                         "category":  "Перчатки (Краги)",
+                         "level":  "YTH",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-qr7-pro-yth-gloves-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-qr7-pro-yth-gloves-0.jpg",
+                                        "assets/products/pl-warrior-qr7-pro-yth-gloves-1.jpg"
+                                    ],
+                         "description":  "Детские краги Warrior Covert QR7 PRO YTH (размер 9\").",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "YTH",
+                                              "size":  "9\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Синий",
+                                              "hand":  "",
+                                              "extra":  "YTH",
+                                              "size":  "9\"",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "9\""
+                                   ],
+                         "colors":  [
+                                        "Чёрный",
+                                        "Синий"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-qr6-pro-gloves",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "Covert QR6 PRO",
+                         "category":  "Перчатки (Краги)",
+                         "level":  "SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  1,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-qr6-pro-gloves-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-qr6-pro-gloves-0.jpg",
+                                        "assets/products/pl-warrior-qr6-pro-gloves-1.jpg",
+                                        "assets/products/pl-warrior-qr6-pro-gloves-2.jpg",
+                                        "assets/products/pl-warrior-qr6-pro-gloves-3.jpg"
+                                    ],
+                         "description":  "Профессиональные хоккейные перчатки Warrior Covert QR6 PRO.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрно/красный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "14\"",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "14\""
+                                   ],
+                         "colors":  [
+                                        "Чёрно/красный"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-lx2-pro-gloves",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "Alpha LX2 PRO",
+                         "category":  "Перчатки (Краги)",
+                         "level":  "SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  1,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-lx2-pro-gloves-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-lx2-pro-gloves-0.jpg",
+                                        "assets/products/pl-warrior-lx2-pro-gloves-1.jpg",
+                                        "assets/products/pl-warrior-lx2-pro-gloves-2.jpg",
+                                        "assets/products/pl-warrior-lx2-pro-gloves-3.jpg"
+                                    ],
+                         "description":  "Профессиональные краги Warrior Alpha LX2 PRO.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрно/красный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "14\"",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "14\""
+                                   ],
+                         "colors":  [
+                                        "Чёрно/красный"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-alpha-pro-new-shins",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "ALPHA PRO NEW (2026)",
+                         "category":  "Щитки",
+                         "level":  "SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "Новинка 2026",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-alpha-pro-new-shins-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-alpha-pro-new-shins-0.jpg",
+                                        "assets/products/pl-warrior-alpha-pro-new-shins-1.jpg",
+                                        "assets/products/pl-warrior-alpha-pro-new-shins-2.jpg"
+                                    ],
+                         "description":  "Новые полевые щитки Warrior ALPHA PRO NEW — модель 2026 года!",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "13\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "14\"",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "13\"",
+                                       "14\""
+                                   ],
+                         "colors":  [
+                                        "Чёрные"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-alpha-pro-shins",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "ALPHA PRO (полевые)",
+                         "category":  "Щитки",
+                         "level":  "JR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  1,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-alpha-pro-shins-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-alpha-pro-shins-0.jpg",
+                                        "assets/products/pl-warrior-alpha-pro-shins-1.jpg",
+                                        "assets/products/pl-warrior-alpha-pro-shins-2.jpg",
+                                        "assets/products/pl-warrior-alpha-pro-shins-3.jpg"
+                                    ],
+                         "description":  "Юниорские полевые щитки Warrior ALPHA PRO.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "11\"",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "11\""
+                                   ],
+                         "colors":  [
+                                        "Чёрные"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-ccm-ft6-pro-shins",
+                         "section":  "Полевые",
+                         "brand":  "CCM",
+                         "model":  "JetSpeed FT6 PRO",
+                         "category":  "Щитки",
+                         "level":  "JR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  1,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "a",
+                         "images":  "assets/products/pl-ccm-ft6-pro-shins-0.jpg",
+                         "description":  "Лёгкие профессиональные полевые щитки CCM JetSpeed FT6 PRO.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрно/красные",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "12\"",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "12\""
+                                   ],
+                         "colors":  [
+                                        "Чёрно/красные"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-bauer-mach-shoulders",
+                         "section":  "Полевые",
+                         "brand":  "Bauer",
+                         "model":  "Supreme MACH (полевой)",
+                         "category":  "Нагрудники",
+                         "level":  "SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "assets/products/pl-bauer-mach-shoulders-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-bauer-mach-shoulders-0.jpg",
+                                        "assets/products/pl-bauer-mach-shoulders-1.jpg",
+                                        "assets/products/pl-bauer-mach-shoulders-2.jpg"
+                                    ],
+                         "description":  "Профессиональный полевой нагрудник Bauer Supreme MACH.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR M",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR L",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "SR M",
+                                       "SR L"
+                                   ],
+                         "colors":  [
+                                        "Чёрный"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-alpha-pro-new-shoulders",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "ALPHA PRO NEW (2026)",
+                         "category":  "Нагрудники",
+                         "level":  "JR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  1,
+                         "badge":  "Новинка 2026",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-alpha-pro-new-shoulders-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-alpha-pro-new-shoulders-0.jpg",
+                                        "assets/products/pl-warrior-alpha-pro-new-shoulders-1.jpg",
+                                        "assets/products/pl-warrior-alpha-pro-new-shoulders-2.jpg"
+                                    ],
+                         "description":  "Новый полевой нагрудник Warrior ALPHA PRO NEW — модель 2026 года!",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "JR L",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "JR L"
+                                   ],
+                         "colors":  [
+                                        "Чёрный"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-bauer-mach-elbows",
+                         "section":  "Полевые",
+                         "brand":  "Bauer",
+                         "model":  "Supreme MACH",
+                         "category":  "Налокотники",
+                         "level":  "JR / INT / SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  12,
+                         "badge":  "Хит",
+                         "active":  true,
+                         "image":  "a",
+                         "images":  "assets/products/pl-bauer-mach-elbows-0.jpg",
+                         "description":  "Профессиональные налокотники Bauer Supreme MACH — все размеры от JR S до SR XL!",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "JR S",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "JR M",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "INT",
+                                              "size":  "INT M",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "INT",
+                                              "size":  "INT L",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR M",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR L",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR XL",
+                                              "qty":  2
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "JR S",
+                                       "JR M",
+                                       "INT M",
+                                       "INT L",
+                                       "SR M",
+                                       "SR L",
+                                       "SR XL"
+                                   ],
+                         "colors":  [
+                                        "Чёрные"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-alpha-pro-new-elbows",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "ALPHA PRO NEW (2026)",
+                         "category":  "Налокотники",
+                         "level":  "JR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  1,
+                         "badge":  "Новинка 2026",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-alpha-pro-new-elbows-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-alpha-pro-new-elbows-0.jpg",
+                                        "assets/products/pl-warrior-alpha-pro-new-elbows-1.jpg",
+                                        "assets/products/pl-warrior-alpha-pro-new-elbows-2.jpg"
+                                    ],
+                         "description":  "Новые налокотники Warrior ALPHA PRO NEW — модель 2026 года.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "JR L",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "JR L"
+                                   ],
+                         "colors":  [
+                                        "Чёрные"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-alpha-pro-elbows",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "ALPHA PRO",
+                         "category":  "Налокотники",
+                         "level":  "JR / SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  5,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "a",
+                         "images":  "assets/products/pl-warrior-alpha-pro-elbows-0.jpg",
+                         "description":  "Профессиональные налокотники Warrior ALPHA PRO.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "JR M",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR S",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR M",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "JR M",
+                                       "SR S",
+                                       "SR M"
+                                   ],
+                         "colors":  [
+                                        "Чёрные"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-true-catalyst-9x4-pants",
+                         "section":  "Полевые",
+                         "brand":  "True",
+                         "model":  "Catalyst 9X4 (полевые)",
+                         "category":  "Трусы",
+                         "level":  "JR / SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  7,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "assets/products/pl-true-catalyst-9x4-pants-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-true-catalyst-9x4-pants-0.jpg",
+                                        "assets/products/pl-true-catalyst-9x4-pants-1.jpg",
+                                        "assets/products/pl-true-catalyst-9x4-pants-2.jpg",
+                                        "assets/products/pl-true-catalyst-9x4-pants-3.jpg"
+                                    ],
+                         "description":  "Топовые полевые хоккейные трусы True Catalyst 9X4 в чёрном, синем и красном цветах.",
+                         "variants":  [
+                                          {
+                                              "color":  "Синий",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "JR S",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Красный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "JR S",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "JR M",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Синий",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "JR M",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Красный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "JR M",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "JR L",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR S",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "JR S",
+                                       "JR M",
+                                       "JR L",
+                                       "SR S"
+                                   ],
+                         "colors":  [
+                                        "Синий",
+                                        "Красный",
+                                        "Чёрный"
                                     ]
                      }
                  ],

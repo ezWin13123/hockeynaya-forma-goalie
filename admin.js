@@ -16,10 +16,11 @@ let pollTimer = null;
 const CATEGORIES = [
   {
     name: "Вратарские клюшки",
-    icon: "🏒",
+    icon: "🥅",
     hasHand: true,
     handOptions: ["L", "R"],
-    sizeLabel: "Длина",
+    sizeOptions: ['20"', '21"', '22"', '23"', '24"', '25"', '26"', '27"'],
+    sizeLabel: "Размер (20–27)",
     sizePlaceholder: '24"',
     extraLabel: "Уровень",
     extraPlaceholder: "PRO / SR",
@@ -27,27 +28,39 @@ const CATEGORIES = [
     defaultVariant: { hand: "L", size: '24"', extra: "SR", color: "Стандарт", qty: 1 }
   },
   {
+    name: "Игровые клюшки",
+    icon: "🏒",
+    hasHand: true,
+    handOptions: ["L", "R"],
+    sizeLabel: "Загиб",
+    sizePlaceholder: "P29 / P28 / W28 / W03",
+    extraLabel: "Флекс",
+    extraPlaceholder: "40 / 55 / 65 / 75 / 85",
+    modelPlaceholder: "FT8 PRO / Trigger 10 PRO / QR7 PRO",
+    defaultVariant: { hand: "L", size: "P29", extra: "75", color: "Стандарт", qty: 1 }
+  },
+  {
     name: "Коньки",
     icon: "⛸️",
     hasHand: false,
     handOptions: [],
     sizeLabel: "Размер",
-    sizePlaceholder: "8.5 FIT2 / 9R",
+    sizePlaceholder: "8.5 FIT2 / 9R / 6 REG",
     extraLabel: "Полнота",
-    extraPlaceholder: "FIT2 / R / W / D / EE",
-    modelPlaceholder: "Catalyst 7X4 / Elite S24",
+    extraPlaceholder: "Regular / Wide / FIT2 / D / EE",
+    modelPlaceholder: "Catalyst 7X4 / FT8 PRO / Elite S24",
     defaultVariant: { hand: "", size: "8.5 FIT2", extra: "FIT2", color: "Чёрные", qty: 1 }
   },
   {
     name: "Щитки",
-    icon: "🥅",
+    icon: "🛡️",
     hasHand: false,
     handOptions: [],
     sizeLabel: "Размер",
-    sizePlaceholder: "33+1.5 / 28+1",
+    sizePlaceholder: '33+1.5 / 28+1 / 13"',
     extraLabel: "Уровень",
     extraPlaceholder: "SR / INT / JR / YTH",
-    modelPlaceholder: "Alpha S50 / G7 RTL",
+    modelPlaceholder: "Alpha S50 / G7 RTL / ALPHA PRO",
     defaultVariant: { hand: "", size: "34+1.5", extra: "SR", color: "Белые", qty: 1 }
   },
   {
@@ -63,6 +76,18 @@ const CATEGORIES = [
     defaultVariant: { hand: "Regular", size: "SR", extra: "PRO", color: "Белые", qty: 1 }
   },
   {
+    name: "Перчатки (Краги)",
+    icon: "🧤",
+    hasHand: false,
+    handOptions: [],
+    sizeLabel: "Размер",
+    sizePlaceholder: '13" / 14" / 9"',
+    extraLabel: "Уровень",
+    extraPlaceholder: "SR / JR / YTH",
+    modelPlaceholder: "Alpha LX3 PRO / Covert QR7 PRO",
+    defaultVariant: { hand: "", size: '14"', extra: "SR", color: "Чёрно/красный", qty: 1 }
+  },
+  {
     name: "Шлемы",
     icon: "⛑️",
     hasHand: false,
@@ -70,21 +95,21 @@ const CATEGORIES = [
     sizeLabel: "Размер",
     sizePlaceholder: "SR M / SR S/M / JR",
     extraLabel: "Серия",
-    extraPlaceholder: "CARBON / SR / JR",
-    modelPlaceholder: "W10 / RF2+ Carbon",
+    extraPlaceholder: "Combo / CARBON / SR",
+    modelPlaceholder: "Wall W10 / CCM 920 / Re-Akt 155",
     defaultVariant: { hand: "", size: "SR M", extra: "SR", color: "Белый", qty: 1 }
   },
   {
     name: "Нагрудники",
-    icon: "🛡️",
+    icon: "🦺",
     hasHand: false,
     handOptions: [],
     sizeLabel: "Размер",
-    sizePlaceholder: "SR M / INT L/XL / JR S/M",
+    sizePlaceholder: "SR M / INT L/XL / JR L",
     extraLabel: "Уровень",
     extraPlaceholder: "SR / INT / JR",
-    modelPlaceholder: "RX5 PRO / EF 7.9",
-    defaultVariant: { hand: "", size: "SR M", extra: "SR", color: "Чёрно/серый", qty: 1 }
+    modelPlaceholder: "RX5 PRO / Bauer MACH / ALPHA PRO",
+    defaultVariant: { hand: "", size: "SR M", extra: "SR", color: "Чёрный", qty: 1 }
   },
   {
     name: "Трусы",
@@ -92,23 +117,23 @@ const CATEGORIES = [
     hasHand: false,
     handOptions: [],
     sizeLabel: "Размер",
-    sizePlaceholder: "SR L / INT M/L / JR S/M",
+    sizePlaceholder: "SR L / INT M/L / JR M",
     extraLabel: "Уровень",
     extraPlaceholder: "SR / INT / JR",
-    modelPlaceholder: "RX5 PRO / PRO SR / F9",
+    modelPlaceholder: "RX5 PRO / Catalyst 9X4 / Bauer PRO",
     defaultVariant: { hand: "", size: "SR L", extra: "SR", color: "Чёрные", qty: 1 }
   },
   {
-    name: "Игровые клюшки",
-    icon: "🏒",
-    hasHand: true,
-    handOptions: ["L", "R"],
-    sizeLabel: "Загиб",
-    sizePlaceholder: "P29 / P28 / P92",
-    extraLabel: "Флекс",
-    extraPlaceholder: "75 / 85 / 77",
-    modelPlaceholder: "FT9 PRO / Hyperlite 2",
-    defaultVariant: { hand: "L", size: "P29", extra: "75", color: "Стандарт", qty: 1 }
+    name: "Налокотники",
+    icon: "💪",
+    hasHand: false,
+    handOptions: [],
+    sizeLabel: "Размер",
+    sizePlaceholder: "JR M / INT L / SR M",
+    extraLabel: "Уровень",
+    extraPlaceholder: "SR / INT / JR",
+    modelPlaceholder: "Supreme MACH / ALPHA PRO NEW",
+    defaultVariant: { hand: "", size: "SR M", extra: "SR", color: "Чёрные", qty: 1 }
   },
   {
     name: "Аксессуары",
@@ -645,15 +670,23 @@ window.openProductModal = function (prodId = null) {
 
       <div class="form-row-2">
         <div class="form-group">
+          <label class="form-label">Раздел (Амплуа) *</label>
+          <select id="prSection" class="select-light full-width">
+            <option value="Вратари" ${(p.section || "Вратари") === "Вратари" ? "selected" : ""}>🥅 Вратари</option>
+            <option value="Полевые" ${p.section === "Полевые" ? "selected" : ""}>🏒 Полевые</option>
+          </select>
+        </div>
+        <div class="form-group">
           <label class="form-label">Бренд</label>
           <select id="prBrand" class="select-light full-width">
             ${BRANDS.map((b) => `<option value="${b}" ${p.brand === b ? "selected" : ""}>${b}</option>`).join("")}
           </select>
         </div>
-        <div class="form-group">
-          <label class="form-label">Модель *</label>
-          <input id="prModel" class="input-light full-width" required value="${p.model}" placeholder="${cfg.modelPlaceholder}" />
-        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Модель *</label>
+        <input id="prModel" class="input-light full-width" required value="${p.model}" placeholder="${cfg.modelPlaceholder}" />
       </div>
 
       <div class="form-row-2">
@@ -755,6 +788,7 @@ window.openProductModal = function (prodId = null) {
     const finalImages = editingImages.length ? editingImages : (manualImg ? [manualImg] : ["assets/logo.jpg"]);
 
     const payload = {
+      section: document.getElementById("prSection").value,
       brand: document.getElementById("prBrand").value,
       model: document.getElementById("prModel").value.trim(),
       category: selectedCategory,
@@ -822,7 +856,11 @@ function renderVariantsEditor() {
         <select class="select-light" onchange="editingVariants[${i}].hand = this.value">
           ${cfg.handOptions.map((h) => `<option value="${h}" ${v.hand === h ? "selected" : ""}>${h}</option>`).join("")}
         </select>
-        <input class="input-light" value="${v.size || ""}" placeholder="${cfg.sizePlaceholder}" onchange="editingVariants[${i}].size = this.value" />
+        ${cfg.sizeOptions
+          ? `<select class="select-light" onchange="editingVariants[${i}].size = this.value">
+              ${cfg.sizeOptions.map((sz) => `<option value='${sz}' ${v.size === sz ? "selected" : ""}>${sz}</option>`).join("")}
+             </select>`
+          : `<input class="input-light" value="${v.size || ""}" placeholder="${cfg.sizePlaceholder}" onchange="editingVariants[${i}].size = this.value" />`}
         <input class="input-light" value="${v.extra || ""}" placeholder="${cfg.extraPlaceholder}" onchange="editingVariants[${i}].extra = this.value" />
         <input class="input-light" value="${v.color || ""}" placeholder="Цвет" onchange="editingVariants[${i}].color = this.value" />
         <input type="number" min="0" class="input-light" value="${v.qty ?? 1}" placeholder="Шт" onchange="editingVariants[${i}].qty = Number(this.value)" />

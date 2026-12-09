@@ -380,10 +380,11 @@ class TelegramBotRunner:
                 admin_ids = parse_admin_chat_ids(settings)
                 is_admin = str(chat_id) in admin_ids
                 welcome = (
-                    "🥅 <b>Добро пожаловать в «Хоккейная Форма (вратари)»!</b>\n\n"
-                    "Вратарская экипировка всех фирм и размеров: Warrior, Bauer, True, CCM, Wall.\n"
-                    "Коньки, вратарские клюшки, щитки, руки, шлемы, нагрудники и трусы в наличии.\n\n"
-                    "📢 Канал: @hockeynaya_forma_goalie\n"
+                    "🥅 <b>Добро пожаловать в «Хоккейная Форма»!</b>\n\n"
+                    "Вратарская и полевая экипировка всех фирм и размеров: Warrior, Bauer, True, CCM, Wall.\n"
+                    "Клюшки (вратарские 20–27\" и игровые), коньки, щитки, руки, краги, шлемы, нагрудники, трусы и налокотники в наличии.\n\n"
+                    "🥅 Вратари: @hockeynaya_forma_goalie\n"
+                    "🏒 Полевые: @hockeynaya_forma\n"
                     "⭐ Отзывы: @reviews_hockeynaya_forma\n"
                     "📞 Контакты: +7 910 002-08-27 (Роман) · @Roman_hockeynaya_forma"
                 )
@@ -400,8 +401,11 @@ class TelegramBotRunner:
                 else:
                     payload["text"] += "\n\n<i>Укажите HTTPS URL приложения (например, Render) в настройках админки или переменной APP_URL.</i>"
                 kb.append([
-                    {"text": "📢 Канал", "url": "https://t.me/hockeynaya_forma_goalie"},
-                    {"text": "⭐ Отзывы", "url": "https://t.me/reviews_hockeynaya_forma"},
+                    {"text": "🥅 Вратари", "url": "https://t.me/hockeynaya_forma_goalie"},
+                    {"text": "🏒 Полевые", "url": "https://t.me/hockeynaya_forma"},
+                ])
+                kb.append([
+                    {"text": "⭐ Чат с отзывами", "url": "https://t.me/reviews_hockeynaya_forma"},
                 ])
                 payload["reply_markup"] = {"inline_keyboard": kb}
                 tg_api_call(token, "sendMessage", payload)
@@ -673,6 +677,7 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
             price_val = body.get("price")
             new_prod = {
                 "id": prod_id,
+                "section": body.get("section", "Вратари"),
                 "brand": body.get("brand", "Warrior"),
                 "model": body.get("model", "Новая модель"),
                 "category": body.get("category", "Вратарские клюшки"),

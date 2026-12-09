@@ -121,8 +121,11 @@ function showStoreToast(msg, withCartLink = false) {
 }
 
 const filterState = {
+  section: "ALL",
   hand: "ALL",
   category: "ALL",
+  goalieStickSize: "ALL",
+  flex: "ALL",
   brand: "ALL",
   age: "ALL",
   color: "ALL",
@@ -132,14 +135,16 @@ const filterState = {
 };
 
 const CATEGORY_META = {
-  "Вратарские клюшки": { icon: "🏒", sizeLabel: "Размер (длина)", extraLabel: "Уровень", hasHand: true },
-  "Коньки": { icon: "⛸️", sizeLabel: "Размер", extraLabel: "Полнота", hasHand: false },
-  "Щитки": { icon: "🥅", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
-  "Руки": { icon: "🧤", sizeLabel: "Размер", extraLabel: "Версия", hasHand: true },
-  "Шлемы": { icon: "⛑️", sizeLabel: "Размер", extraLabel: "Серия", hasHand: false },
-  "Нагрудники": { icon: "🛡️", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
-  "Трусы": { icon: "🩳", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
+  "Вратарские клюшки": { icon: "🥅", sizeLabel: "Размер (длина)", extraLabel: "Уровень", hasHand: true },
   "Игровые клюшки": { icon: "🏒", sizeLabel: "Загиб", extraLabel: "Флекс", hasHand: true },
+  "Коньки": { icon: "⛸️", sizeLabel: "Размер", extraLabel: "Полнота", hasHand: false },
+  "Щитки": { icon: "🛡️", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
+  "Руки": { icon: "🧤", sizeLabel: "Размер", extraLabel: "Версия", hasHand: true },
+  "Перчатки (Краги)": { icon: "🧤", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
+  "Шлемы": { icon: "⛑️", sizeLabel: "Размер", extraLabel: "Серия", hasHand: false },
+  "Нагрудники": { icon: "🦺", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
+  "Трусы": { icon: "🩳", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
+  "Налокотники": { icon: "💪", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
   "Аксессуары": { icon: "🎒", sizeLabel: "Размер", extraLabel: "Тип", hasHand: false }
 };
 
@@ -259,12 +264,25 @@ function populateBrandFilter() {
   });
 }
 
+function extractGoaliePaddleSize(sizeStr) {
+  const m = String(sizeStr || "").match(/^(\d{2})/);
+  return m ? m[1] : "";
+}
+
 function getMatchingVariants(product) {
   const variants = product.variants || [];
   if (!variants.length) return [];
   return variants.filter((v) => {
     if (filterState.inStockOnly && Number(v.qty) <= 0) return false;
     if (filterState.hand !== "ALL" && !matchesHandFilter(v.hand, filterState.hand)) return false;
+    if (filterState.goalieStickSize !== "ALL") {
+      if (product.category !== "Вратарские клюшки") return false;
+      if (extractGoaliePaddleSize(v.size) !== String(filterState.goalieStickSize)) return false;
+    }
+    if (filterState.flex !== "ALL") {
+      if (product.category !== "Игровые клюшки") return false;
+      if (String(v.extra || "").trim() !== String(filterState.flex)) return false;
+    }
     if (filterState.age !== "ALL" && !matchesAgeFilter(product, v, filterState.age)) return false;
     if (filterState.color !== "ALL" && v.color !== filterState.color) return false;
     return true;
@@ -274,8 +292,17 @@ function getMatchingVariants(product) {
 function getFilteredProducts() {
   let list = [...(storeData.products || [])];
 
+  if (filterState.section !== "ALL") {
+    list = list.filter((p) => (p.section || "Вратари") === filterState.section);
+  }
   if (filterState.category !== "ALL") {
     list = list.filter((p) => p.category === filterState.category);
+  }
+  if (filterState.goalieStickSize !== "ALL") {
+    list = list.filter((p) => p.category === "Вратарские клюшки");
+  }
+  if (filterState.flex !== "ALL") {
+    list = list.filter((p) => p.category === "Игровые клюшки");
   }
   if (filterState.brand !== "ALL") {
     list = list.filter((p) => (p.brand || "").toLowerCase() === filterState.brand.toLowerCase());
@@ -284,7 +311,7 @@ function getFilteredProducts() {
     const q = filterState.search.trim().toLowerCase();
     list = list.filter((p) => {
       const varStr = (p.variants || []).map((v) => `${v.size || ""} ${v.color || ""} ${v.hand || ""} ${v.extra || ""}`).join(" ");
-      const hay = `${p.brand} ${p.model} ${p.category} ${p.level || ""} ${varStr}`.toLowerCase();
+      const hay = `${p.brand} ${p.model} ${p.category} ${p.section || ""} ${p.level || ""} ${varStr}`.toLowerCase();
       return hay.includes(q);
     });
   }
@@ -293,6 +320,7 @@ function getFilteredProducts() {
     if (p.variants && p.variants.length) {
       return getMatchingVariants(p).length > 0;
     }
+    if (filterState.goalieStickSize !== "ALL" || filterState.flex !== "ALL") return false;
     if (filterState.age !== "ALL" && !`${p.level || ""} ${p.model || ""}`.toUpperCase().includes(filterState.age)) {
       return false;
     }
@@ -345,6 +373,10 @@ function renderCatalog() {
         ? `<span class="badge badge-stock">В наличии · ${availQty} шт.</span>`
         : `<span class="badge badge-out">Под заказ / бронь</span>`;
 
+      const flexes = prod.category === "Игровые клюшки"
+        ? Array.from(new Set(matched.map((v) => v.extra).filter(Boolean))).sort((a, b) => Number(a) - Number(b)).slice(0, 7)
+        : [];
+
       let specsHtml = "";
       if (hands.length) {
         specsHtml += `<div><strong>Хват:</strong> ${hands.join(" / ")}</div>`;
@@ -352,14 +384,18 @@ function renderCatalog() {
       if (sizes.length) {
         specsHtml += `<div><strong>${meta.sizeLabel}:</strong> ${sizes.join(", ")}${matched.length > 6 ? "…" : ""}</div>`;
       }
-      if (colors.length) {
+      if (flexes.length) {
+        specsHtml += `<div><strong>Флекс:</strong> ${flexes.join(", ")}</div>`;
+      } else if (colors.length) {
         specsHtml += `<div><strong>Цвет:</strong> ${colors.join(", ")}</div>`;
       } else if (prod.level) {
         specsHtml += `<div><strong>Уровень:</strong> ${prod.level}</div>`;
       }
 
+      const secLabel = prod.section === "Полевые" ? "Полевые" : "Вратари";
+
       return `
-        <article class="stick-card" style="animation-delay:${Math.min(idx * 30, 300)}ms" onclick="openOrderModal('${prod.id}')">
+        <article class="stick-card" style="animation-delay:${Math.min(idx * 25, 250)}ms" onclick="openOrderModal('${prod.id}')">
           <div class="card-stage">
             <img src="${prod.image || "assets/logo.jpg"}" alt="${prod.brand} ${prod.model}" loading="lazy" />
             <div class="card-badges">
@@ -369,7 +405,7 @@ function renderCatalog() {
             <span class="card-quick-hint">Смотреть фото и наличие</span>
           </div>
           <div class="card-body">
-            <div class="card-brand">${prod.brand} · ${prod.category}</div>
+            <div class="card-brand">${prod.brand} · ${secLabel} · ${prod.category}</div>
             <h3 class="card-title">${prod.model}</h3>
             <div class="card-specs-list">
               ${specsHtml}
@@ -1026,13 +1062,58 @@ window.openLegalModal = function (type) {
 };
 
 // Event bindings
+document.querySelectorAll("#sectionFilters .sec-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#sectionFilters .sec-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    filterState.section = btn.dataset.sec;
+    renderCatalog();
+  });
+});
+
 document.querySelectorAll("#categoryFilters .cat-tab").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     filterState.category = btn.dataset.cat;
+    if (filterState.category !== "Вратарские клюшки" && filterState.category !== "ALL") {
+      filterState.goalieStickSize = "ALL";
+      document.querySelectorAll("#goalieSizeFilters .filter-chip").forEach((c) => c.classList.toggle("active", c.dataset.gsize === "ALL"));
+    }
+    if (filterState.category !== "Игровые клюшки" && filterState.category !== "ALL") {
+      filterState.flex = "ALL";
+      const fs = document.getElementById("flexSelect");
+      if (fs) fs.value = "ALL";
+    }
     renderCatalog();
   });
+});
+
+document.querySelectorAll("#goalieSizeFilters .filter-chip").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#goalieSizeFilters .filter-chip").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    filterState.goalieStickSize = btn.dataset.gsize;
+    if (filterState.goalieStickSize !== "ALL") {
+      filterState.category = "Вратарские клюшки";
+      filterState.flex = "ALL";
+      const fs = document.getElementById("flexSelect");
+      if (fs) fs.value = "ALL";
+      document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.toggle("active", b.dataset.cat === "Вратарские клюшки"));
+    }
+    renderCatalog();
+  });
+});
+
+document.getElementById("flexSelect").addEventListener("change", (e) => {
+  filterState.flex = e.target.value;
+  if (filterState.flex !== "ALL") {
+    filterState.category = "Игровые клюшки";
+    filterState.goalieStickSize = "ALL";
+    document.querySelectorAll("#goalieSizeFilters .filter-chip").forEach((c) => c.classList.toggle("active", c.dataset.gsize === "ALL"));
+    document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.toggle("active", b.dataset.cat === "Игровые клюшки"));
+  }
+  renderCatalog();
 });
 
 document.querySelectorAll("#handFilters .seg-btn").forEach((btn) => {
@@ -1074,8 +1155,11 @@ document.getElementById("sortSelect").addEventListener("change", (e) => {
 });
 
 document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+  filterState.section = "ALL";
   filterState.hand = "ALL";
   filterState.category = "ALL";
+  filterState.goalieStickSize = "ALL";
+  filterState.flex = "ALL";
   filterState.brand = "ALL";
   filterState.age = "ALL";
   filterState.color = "ALL";
@@ -1086,8 +1170,12 @@ document.getElementById("resetFiltersBtn").addEventListener("click", () => {
   document.getElementById("searchInput").value = "";
   document.getElementById("sortSelect").value = "default";
   document.getElementById("colorSelect").value = "ALL";
+  const fs = document.getElementById("flexSelect");
+  if (fs) fs.value = "ALL";
   document.getElementById("inStockOnly").checked = true;
+  document.querySelectorAll("#sectionFilters .sec-btn").forEach((b) => b.classList.toggle("active", b.dataset.sec === "ALL"));
   document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.toggle("active", b.dataset.cat === "ALL"));
+  document.querySelectorAll("#goalieSizeFilters .filter-chip").forEach((b) => b.classList.toggle("active", b.dataset.gsize === "ALL"));
   document.querySelectorAll("#handFilters .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.hand === "ALL"));
   document.querySelectorAll("#brandFilters .brand-item").forEach((b) => b.classList.toggle("active", b.dataset.brand === "ALL"));
   document.querySelectorAll("#ageFilters .filter-chip").forEach((b) => b.classList.toggle("active", b.dataset.age === "ALL"));

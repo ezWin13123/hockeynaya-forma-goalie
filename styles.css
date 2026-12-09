@@ -427,6 +427,38 @@ button, input, select, textarea {
   font-size: 0.86rem;
 }
 
+/* Section Switcher (Вратари / Полевые) */
+.section-switcher {
+  display: inline-flex;
+  gap: 8px;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.sec-btn {
+  padding: 9px 20px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+
+.sec-btn:hover { color: #ffffff; }
+
+.sec-btn.active {
+  background: linear-gradient(135deg, #00a2ff 0%, #0082d4 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(0, 149, 232, 0.35);
+}
+
 /* Catalog Section */
 .catalog-section { padding: 44px 0 76px; }
 
