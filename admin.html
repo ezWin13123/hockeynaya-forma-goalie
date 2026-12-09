@@ -118,8 +118,10 @@
     .inline-price {
       width: 100px;
       padding: 6px 8px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: 8px;
+      background: #0d121c;
+      color: #ffffff;
       font-weight: 700;
       font-size: 0.88rem;
     }
@@ -128,12 +130,13 @@
       width: 28px;
       height: 28px;
       border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      background: #161f2e;
+      color: #ffffff;
       font-weight: 800;
       cursor: pointer;
     }
-    .step-btn:hover { border-color: var(--red); color: var(--red); }
+    .step-btn:hover { border-color: var(--accent-bright); background: var(--accent); color: #ffffff; }
     .orders-list { display: grid; gap: 12px; }
     .order-card {
       background: var(--white);
@@ -166,18 +169,19 @@
       padding: 9px 10px;
       border-radius: 10px;
       border: 1.5px solid var(--border);
-      background: var(--bg);
+      background: #0d121c;
+      color: var(--ink-2);
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       text-align: left;
       transition: all 0.15s;
     }
-    .cat-pick-btn:hover { border-color: var(--ink); }
+    .cat-pick-btn:hover { border-color: var(--accent-bright); color: #ffffff; }
     .cat-pick-btn.active {
-      background: #fef2f2;
-      border-color: var(--red);
-      color: var(--red);
+      background: rgba(0, 149, 232, 0.2);
+      border-color: var(--accent-bright);
+      color: #ffffff;
     }
     .variant-row {
       display: grid;
@@ -187,9 +191,9 @@
     }
     .perm-badge {
       display: inline-block;
-      background: #ecfdf5;
-      color: #059669;
-      border: 1px solid #a7f3d0;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
       border-radius: 999px;
       padding: 3px 10px;
       font-size: 0.76rem;

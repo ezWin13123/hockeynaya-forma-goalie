@@ -5,8 +5,8 @@ if (tg) {
   try {
     tg.ready();
     tg.expand();
-    if (tg.setHeaderColor) tg.setHeaderColor("#0f1217");
-    if (tg.setBackgroundColor) tg.setBackgroundColor("#f6f7f9");
+    if (tg.setHeaderColor) tg.setHeaderColor("#090c12");
+    if (tg.setBackgroundColor) tg.setBackgroundColor("#090c12");
     if (isTgWebApp) document.body.classList.add("is-tg-webapp");
   } catch (e) {
     console.warn("Telegram WebApp init warning:", e);
@@ -79,28 +79,7 @@ if (tg?.BackButton) {
   });
 }
 
-// Inject admin button in header ONLY for verified Telegram admin (1788563985)
-async function checkTgAdminButton() {
-  if (!tg?.initData) return;
-  try {
-    const res = await fetch("/api/auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ initData: tg.initData })
-    });
-    if (res.ok) {
-      const actions = document.getElementById("headerActions");
-      if (actions && !document.getElementById("headerAdminBtn")) {
-        const a = document.createElement("a");
-        a.id = "headerAdminBtn";
-        a.href = "/admin";
-        a.className = "btn btn-outline btn-sm";
-        a.textContent = "⚙️ Админ";
-        actions.prepend(a);
-      }
-    }
-  } catch (_) {}
-}
+// Admin access is exclusively via Telegram bot menu button (/start and /admin)
 
 let storeData = {
   settings: {},
@@ -416,10 +395,10 @@ function renderReviews() {
           <strong>${rev.author}</strong>
           <span style="color:#f59e0b;">★★★★★</span>
         </div>
-        <div style="font-size:0.78rem; color:#059669; font-weight:700;">● ${rev.dealType || "Отзыв покупателя"}</div>
-        <div style="font-size:0.82rem; color:#0284c7; font-weight:700;">${rev.item}</div>
-        <p style="font-size:0.9rem; color:#4b5563;">${rev.text}</p>
-        <div style="font-size:0.76rem; color:#9ca3af;">${rev.date}</div>
+        <div style="font-size:0.78rem; color:#10b981; font-weight:700;">● ${rev.dealType || "Отзыв покупателя"}</div>
+        <div style="font-size:0.82rem; color:#38bdf8; font-weight:700;">${rev.item}</div>
+        <p style="font-size:0.9rem; color:#cbd5e1;">${rev.text}</p>
+        <div style="font-size:0.76rem; color:#64748b;">${rev.date}</div>
       </article>
     `)
     .join("");
@@ -555,14 +534,14 @@ function renderOrderModal() {
         ${extraHtml}
         ${colorHtml}
 
-        ${product.description ? `<p style="font-size:0.88rem; color:#374151; margin:12px 0;">${product.description}</p>` : ""}
+        ${product.description ? `<p style="font-size:0.88rem; color:#cbd5e1; margin:12px 0;">${product.description}</p>` : ""}
 
-        <button type="button" id="modalHelpLink" style="background:none; border:none; color:#0284c7; font-size:0.84rem; font-weight:700; cursor:pointer; margin-bottom:14px;">
+        <button type="button" id="modalHelpLink" style="background:none; border:none; color:#38bdf8; font-size:0.84rem; font-weight:700; cursor:pointer; margin-bottom:14px;">
           🎯 Не уверены с размером? Помочь с подбором →
         </button>
 
-        <div style="border-top:1px solid #e5e7eb; padding-top:12px; font-size:0.84rem; color:#4b5563;">
-          <div style="font-weight:800; color:#111827; margin-bottom:6px;">Информация</div>
+        <div style="border-top:1px solid rgba(56,189,248,0.16); padding-top:12px; font-size:0.84rem; color:#94a3b8;">
+          <div style="font-weight:800; color:#f8fafc; margin-bottom:6px;">Информация</div>
           <div>Бренд: ${product.brand}</div>
           <div>Раздел: ${product.category}${product.level ? ` (${product.level})` : ""}</div>
           <div>Доставка: СДЭК / ТК по всей РФ · Живые фото перед отправкой</div>
@@ -588,7 +567,7 @@ function renderOrderModal() {
           🛒 Добавить в корзину
         </button>
 
-        <div style="border-top:1px solid #e5e7eb; padding-top:12px; margin-bottom:10px; font-size:0.78rem; font-weight:700; color:#6b7280; text-transform:uppercase;">
+        <div style="border-top:1px solid rgba(56,189,248,0.16); padding-top:12px; margin-bottom:10px; font-size:0.78rem; font-weight:700; color:#94a3b8; text-transform:uppercase;">
           Или быстрая заявка / запрос цены:
         </div>
 
@@ -733,7 +712,7 @@ function renderCartModal() {
           <div>
             <div style="font-weight:800; font-size:0.95rem;">${item.productName} <span style="font-weight:600; color:#6b7280; font-size:0.78rem;">(${item.category})</span></div>
             <div style="font-size:0.8rem; color:#6b7280;">${buildVariantSummary(item)}</div>
-            <div style="font-weight:800; color:#e31837; font-size:0.88rem; margin-top:2px;">
+            <div style="font-weight:800; color:#38bdf8; font-size:0.88rem; margin-top:2px;">
               ${item.price ? formatPrice(item.price * item.quantity) : "Цена по запросу"}
             </div>
           </div>
@@ -742,12 +721,12 @@ function renderCartModal() {
             <strong style="min-width:20px; text-align:center;">${item.quantity}</strong>
             <button type="button" class="qty-btn" onclick="updateCartQty(${idx}, 1)">+</button>
           </div>
-          <button type="button" class="qty-btn" style="color:#e31837;" onclick="removeCartItem(${idx})">×</button>
+          <button type="button" class="qty-btn" style="color:#f87171;" onclick="removeCartItem(${idx})">×</button>
         </div>
       `).join("")}
     </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; background:#f6f7f9; padding:12px 16px; border-radius:10px; margin-bottom:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; background:#0b0f17; border:1px solid rgba(56,189,248,0.18); padding:12px 16px; border-radius:10px; margin-bottom:16px;">
       <span style="font-weight:700;">📦 Живые фото и проверка перед отправкой</span>
       <span class="font-display" style="font-size:1.4rem;">Итого: ${totalSum ? formatPrice(totalSum) : "По запросу"}</span>
     </div>
@@ -841,7 +820,7 @@ async function submitCartOrder(e) {
     <div style="text-align:center; padding:28px 10px;">
       <div style="font-size:2.6rem; margin-bottom:10px;">✅</div>
       <h3 class="font-display" style="font-size:1.75rem; margin-bottom:8px;">Заявка ${data.order.id} отправлена!</h3>
-      <p style="color:#4b5563; margin-bottom:20px;">
+      <p style="color:#cbd5e1; margin-bottom:20px;">
         Все выбранные позиции отправлены менеджеру. Свяжемся с вами через <strong>${payload.contactMethod}</strong> (${payload.contactValue}) в ближайшее время!
       </p>
       <button class="btn btn-red" onclick="closeModalEl('cartModal')">Вернуться в каталог</button>
@@ -894,7 +873,7 @@ async function submitOrder(e) {
     <div style="text-align:center; padding:32px 10px;">
       <div style="font-size:2.8rem; margin-bottom:10px;">✅</div>
       <h3 class="font-display" style="font-size:1.85rem; margin-bottom:8px;">Заявка ${data.order.id} принята!</h3>
-      <p style="color:#4b5563; max-width:480px; margin:0 auto 20px;">
+      <p style="color:#cbd5e1; max-width:480px; margin:0 auto 20px;">
         Мы получили ваш запрос на <strong>${payload.productName}</strong> (${buildVariantSummary(payload)}).
         Свяжемся с вами через <strong>${payload.contactMethod}</strong> (${payload.contactValue}) в ближайшее время!
       </p>
@@ -1010,7 +989,7 @@ function renderHelpModal() {
         <div style="text-align:center; padding:24px 8px;">
           <div style="font-size:2.5rem; margin-bottom:8px;">✅</div>
           <h3 class="font-display" style="font-size:1.6rem; margin-bottom:8px;">Запрос ${data.order.id} отправлен!</h3>
-          <p style="color:#4b5563; margin-bottom:18px;">Роман свяжется с вами в ближайшее время и предложит подходящие варианты из наличия.</p>
+          <p style="color:#cbd5e1; margin-bottom:18px;">Роман свяжется с вами в ближайшее время и предложит подходящие варианты из наличия.</p>
           <button class="btn btn-red" onclick="closeModalEl('helpModal')">Закрыть</button>
         </div>
       `;
@@ -1028,17 +1007,17 @@ window.openLegalModal = function (type) {
   if (type === "offer") {
     body.innerHTML = `
       <h2 class="font-display" style="font-size:1.6rem; margin-bottom:12px;">Публичная оферта</h2>
-      <p style="font-size:0.88rem; color:#374151; margin-bottom:10px;">
+      <p style="font-size:0.88rem; color:#cbd5e1; margin-bottom:10px;">
         Настоящий каталог «Хоккейная Форма (вратари)» носит информационный характер. Оформление заявки не является публичной офертой по ст. 437 ГК РФ — точная стоимость, наличие и условия доставки подтверждаются менеджером при связи с клиентом.
       </p>
-      <p style="font-size:0.88rem; color:#374151;">
+      <p style="font-size:0.88rem; color:#cbd5e1;">
         Перед отправкой мы присылаем подробные фотографии выбранной экипировки. Отправка осуществляется транспортными компаниями (СДЭК и др.) по всей России.
       </p>
     `;
   } else {
     body.innerHTML = `
       <h2 class="font-display" style="font-size:1.6rem; margin-bottom:12px;">Политика конфиденциальности</h2>
-      <p style="font-size:0.88rem; color:#374151;">
+      <p style="font-size:0.88rem; color:#cbd5e1;">
         Мы используем указанные вами контактные данные (имя, Telegram/WhatsApp или телефон) исключительно для обработки вашей заявки, согласования размеров и доставки экипировки. Данные не передаются третьим лицам.
       </p>
     `;
@@ -1142,4 +1121,3 @@ document.getElementById("closeLegalBtn").addEventListener("click", () => closeMo
 
 updateCartBadge();
 loadStore();
-checkTgAdminButton();
