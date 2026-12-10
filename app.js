@@ -1706,21 +1706,55 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   renderCatalog();
 });
 
-document.getElementById("searchInput").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
+// Prevent Enter/Done on mobile keyboard from accidentally submitting forms early
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target?.tagName === "INPUT") {
     e.preventDefault();
     e.target.blur();
   }
 });
 
-// Close mobile keyboard immediately when tapping outside any input/textarea/select
-document.addEventListener("touchstart", (e) => {
-  const active = document.activeElement;
-  if (!active || !["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) return;
-  if (!e.target.closest("input, textarea, select, label")) {
-    active.blur();
-  }
-}, { passive: true });
+// Reliable mobile keyboard dismissal (tap outside + floating "Скрыть клавиатуру" button)
+(function setupKeyboardDismiss() {
+  const kbBtn = document.createElement("button");
+  kbBtn.id = "kbDismissBtn";
+  kbBtn.type = "button";
+  kbBtn.className = "kb-dismiss-btn";
+  kbBtn.textContent = "⌨️ Скрыть клавиатуру";
+  kbBtn.addEventListener("mousedown", (e) => { e.preventDefault(); });
+  kbBtn.addEventListener("click", () => {
+    if (document.activeElement) document.activeElement.blur();
+    kbBtn.classList.remove("show");
+  });
+  document.body.appendChild(kbBtn);
+
+  document.addEventListener("focusin", (e) => {
+    if (["INPUT", "TEXTAREA"].includes(e.target?.tagName) && e.target.type !== "checkbox") {
+      kbBtn.classList.add("show");
+    }
+  });
+  document.addEventListener("focusout", () => {
+    setTimeout(() => {
+      const a = document.activeElement;
+      if (!a || !["INPUT", "TEXTAREA"].includes(a.tagName)) {
+        kbBtn.classList.remove("show");
+      }
+    }, 120);
+  });
+
+  let touchY = 0;
+  document.addEventListener("touchstart", (e) => {
+    touchY = e.touches[0]?.clientY || 0;
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    const active = document.activeElement;
+    if (!active || !["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) return;
+    const moved = Math.abs((e.changedTouches[0]?.clientY || 0) - touchY);
+    if (moved < 10 && !e.target.closest("input, textarea, select, button")) {
+      active.blur();
+    }
+  }, { passive: true });
+})();
 
 document.getElementById("resetFiltersBtn").addEventListener("click", () => {
   filterState.section = "ALL";

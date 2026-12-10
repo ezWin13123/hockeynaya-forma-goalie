@@ -885,6 +885,14 @@ window.openProductModal = function (prodId = null) {
   renderQuickSizeBuilder();
   document.getElementById("productModal").classList.add("open");
 
+  // Prevent mobile keyboard "Done / Enter" button from accidentally submitting the product form
+  document.getElementById("productForm").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.tagName === "INPUT") {
+      e.preventDefault();
+      e.target.blur();
+    }
+  });
+
   document.getElementById("productForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const avail = editingVariants.filter((v) => Number(v.qty) > 0);
@@ -1129,14 +1137,52 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
   });
 });
 
-// Close mobile keyboard when tapping outside inputs
-document.addEventListener("touchstart", (e) => {
-  const active = document.activeElement;
-  if (!active || !["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) return;
-  if (!e.target.closest("input, textarea, select, label")) {
-    active.blur();
+// Reliable mobile keyboard dismissal (tap outside + floating "Готово" button)
+function setupKeyboardDismiss() {
+  let kbBtn = document.getElementById("kbDismissBtn");
+  if (!kbBtn) {
+    kbBtn = document.createElement("button");
+    kbBtn.id = "kbDismissBtn";
+    kbBtn.type = "button";
+    kbBtn.className = "kb-dismiss-btn";
+    kbBtn.textContent = "⌨️ Скрыть клавиатуру";
+    kbBtn.addEventListener("mousedown", (e) => { e.preventDefault(); });
+    kbBtn.addEventListener("click", () => {
+      if (document.activeElement) document.activeElement.blur();
+      kbBtn.classList.remove("show");
+    });
+    document.body.appendChild(kbBtn);
   }
-}, { passive: true });
+
+  document.addEventListener("focusin", (e) => {
+    if (["INPUT", "TEXTAREA"].includes(e.target?.tagName) && e.target.type !== "file" && e.target.type !== "checkbox") {
+      kbBtn.classList.add("show");
+    }
+  });
+  document.addEventListener("focusout", () => {
+    setTimeout(() => {
+      const a = document.activeElement;
+      if (!a || !["INPUT", "TEXTAREA"].includes(a.tagName)) {
+        kbBtn.classList.remove("show");
+      }
+    }, 120);
+  });
+
+  let touchY = 0;
+  document.addEventListener("touchstart", (e) => {
+    touchY = e.touches[0]?.clientY || 0;
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    const active = document.activeElement;
+    if (!active || !["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) return;
+    const moved = Math.abs((e.changedTouches[0]?.clientY || 0) - touchY);
+    if (moved < 10 && !e.target.closest("input, textarea, select, button")) {
+      active.blur();
+    }
+  }, { passive: true });
+}
+
+setupKeyboardDismiss();
 
 (async () => {
   if (sessionStorage.getItem("hfg_admin_token")) {
