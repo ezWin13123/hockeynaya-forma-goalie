@@ -982,80 +982,77 @@ function renderQuickSizeBuilder() {
   if (!box) return;
   const cfg = getCatConfig(selectedCategory);
   const sec = document.getElementById("prSection")?.value || "Вратари";
+  if (cfg.hasHand && !cfg.handOptions.includes(quickHand)) quickHand = cfg.handOptions[0];
   const presets = getQuickPresets(selectedCategory, sec);
   const isPlayerStick = selectedCategory === "Игровые клюшки";
 
   box.innerHTML = `
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:8px; align-items:end;">
-      <div>
-        <label class="form-label" style="margin-bottom:4px;">${isPlayerStick ? "Загиб *" : "Размер *"}</label>
-        <input id="addVarSize" list="varSizeHints" class="input-light full-width" style="padding:8px 10px;" placeholder="${esc(cfg.sizePlaceholder)}" />
-        <datalist id="varSizeHints">
-          ${(isPlayerStick ? ["P28", "P29", "P92", "W03", "W28"] : presets).map((sz) => `<option value='${esc(sz)}'></option>`).join("")}
-        </datalist>
+    <div style="font-size:0.78rem; color:#94a3b8; font-weight:700; margin-bottom:8px;">
+      👆 Нажмите 1 раз на размер — он сразу добавится ниже (повторный клик добавит +1 шт.)
+    </div>
+    ${cfg.hasHand ? `
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+        <span style="font-size:0.78rem; color:#cbd5e1; font-weight:700;">Хват:</span>
+        ${cfg.handOptions.map((h) => `
+          <button type="button" class="qsize-btn ${quickHand === h ? "active" : ""}" data-qhand="${h}">
+            ${h === "L" ? "Левый (L)" : h === "R" ? "Правый (R)" : h}
+          </button>
+        `).join("")}
       </div>
-      ${isPlayerStick ? `
-        <div>
-          <label class="form-label" style="margin-bottom:4px;">Флекс *</label>
-          <input id="addVarFlex" list="varFlexHints" class="input-light full-width" style="padding:8px 10px;" placeholder="75" />
-          <datalist id="varFlexHints">
-            ${["30","40","50","55","65","75","80","85","95"].map((f) => `<option value="${f}"></option>`).join("")}
-          </datalist>
-        </div>
-      ` : ""}
-      ${cfg.hasHand ? `
-        <div>
-          <label class="form-label" style="margin-bottom:4px;">Хват</label>
-          <select id="addVarHand" class="select-light full-width" style="padding:8px 10px;">
-            ${cfg.handOptions.map((h) => `<option value="${h}">${h === "L" ? "Левый (L)" : h === "R" ? "Правый (R)" : h}</option>`).join("")}
-          </select>
-        </div>
-      ` : ""}
-      <div>
-        <label class="form-label" style="margin-bottom:4px;">Цвет</label>
-        <input id="addVarColor" class="input-light full-width" style="padding:8px 10px;" placeholder="Стандарт" />
+    ` : ""}
+    ${isPlayerStick ? `
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+        <span style="font-size:0.78rem; color:#cbd5e1; font-weight:700;">Загиб:</span>
+        ${["P28", "P29", "P92", "W03", "W28"].map((c) => `
+          <button type="button" class="qsize-btn ${quickCurve === c ? "active" : ""}" data-qcurve="${c}">${c}</button>
+        `).join("")}
       </div>
-      <div>
-        <label class="form-label" style="margin-bottom:4px;">Кол-во (шт.)</label>
-        <input id="addVarQty" type="number" min="1" value="1" class="input-light full-width" style="padding:8px 10px;" />
+    ` : ""}
+    <div style="margin-bottom:10px;">
+      <span style="font-size:0.78rem; color:#cbd5e1; font-weight:700;">${isPlayerStick ? "Нажмите на флекс:" : "Нажмите на размер:"}</span>
+      <div class="quick-size-chips">
+        ${presets.map((sz) => {
+          const cnt = editingVariants
+            .filter((v) => (isPlayerStick ? (v.extra === sz && v.size === quickCurve) : v.size === sz) && (!cfg.hasHand || v.hand === quickHand))
+            .reduce((s, v) => s + Number(v.qty || 0), 0);
+          return `<button type="button" class="qsize-btn ${cnt > 0 ? "active" : ""}" data-qsize='${esc(sz)}'>${esc(sz)}${cnt > 0 ? ` (${cnt})` : ""}</button>`;
+        }).join("")}
       </div>
     </div>
-    <button type="button" class="btn btn-ice full-width" id="addSingleVarBtn" style="margin-top:10px; padding:9px 14px;">
-      + Добавить размер в список
-    </button>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding-top:8px; border-top:1px solid rgba(56,189,248,0.12);">
+      <input id="quickCustomSize" class="input-light" style="flex:1; min-width:130px; padding:7px 10px; font-size:0.82rem;" placeholder="Другой размер..." />
+      <input id="quickColorInput" class="input-light" style="flex:1; min-width:120px; padding:7px 10px; font-size:0.82rem;" placeholder="Цвет (по умолч. Стандарт)" />
+      <button type="button" class="btn btn-ice btn-sm" id="quickAddCustomBtn">+ Свой</button>
+    </div>
   `;
 
-  document.getElementById("addSingleVarBtn").addEventListener("click", () => {
-    const sizeVal = document.getElementById("addVarSize").value.trim();
-    if (!sizeVal) {
-      showToast(isPlayerStick ? "Укажите загиб (например P29)" : "Укажите размер");
-      document.getElementById("addVarSize").focus();
+  box.querySelectorAll("[data-qhand]").forEach((b) =>
+    b.addEventListener("click", () => {
+      quickHand = b.dataset.qhand;
+      renderQuickSizeBuilder();
+    })
+  );
+  box.querySelectorAll("[data-qcurve]").forEach((b) =>
+    b.addEventListener("click", () => {
+      quickCurve = b.dataset.qcurve;
+      renderQuickSizeBuilder();
+    })
+  );
+  box.querySelectorAll("[data-qsize]").forEach((b) =>
+    b.addEventListener("click", () => {
+      addOrIncrementVariant(b.dataset.qsize);
+      renderQuickSizeBuilder();
+    })
+  );
+  document.getElementById("quickAddCustomBtn").addEventListener("click", () => {
+    const val = document.getElementById("quickCustomSize").value.trim();
+    if (!val) {
+      showToast("Введите размер");
       return;
     }
-    const flexVal = isPlayerStick ? (document.getElementById("addVarFlex")?.value.trim() || "75") : "";
-    const handVal = cfg.hasHand ? (document.getElementById("addVarHand")?.value || cfg.handOptions[0]) : "";
-    const colorVal = document.getElementById("addVarColor").value.trim() || "Стандарт";
-    const qtyVal = Math.max(1, Number(document.getElementById("addVarQty").value || 1));
-
-    const existingVar = editingVariants.find(
-      (v) => v.size === sizeVal && (v.extra || "") === flexVal && (v.hand || "") === handVal && (v.color || "Стандарт") === colorVal
-    );
-    if (existingVar) {
-      existingVar.qty = Number(existingVar.qty || 0) + qtyVal;
-    } else {
-      editingVariants.push({
-        hand: handVal,
-        size: sizeVal,
-        extra: flexVal,
-        color: colorVal,
-        qty: qtyVal
-      });
-    }
-    document.getElementById("addVarSize").value = "";
-    if (document.getElementById("addVarFlex")) document.getElementById("addVarFlex").value = "";
-    document.getElementById("addVarQty").value = "1";
-    renderVariantsEditor();
-    showToast(`Добавлен размер: ${sizeVal}`);
+    addOrIncrementVariant(val);
+    document.getElementById("quickCustomSize").value = "";
+    renderQuickSizeBuilder();
   });
 }
 
@@ -1080,6 +1077,7 @@ window.stepEditingVariantQty = function (i, delta) {
   if (!editingVariants[i]) return;
   editingVariants[i].qty = Math.max(0, Number(editingVariants[i].qty || 0) + delta);
   renderVariantsEditor();
+  renderQuickSizeBuilder();
 };
 
 function renderVariantsEditor() {
@@ -1112,7 +1110,7 @@ function renderVariantsEditor() {
             <strong style="min-width:44px; text-align:center; color:${Number(v.qty) > 0 ? "#10b981" : "#f87171"};">${Number(v.qty || 0)} шт.</strong>
             <button type="button" class="step-btn" onclick="stepEditingVariantQty(${i}, 1)">+</button>
           </div>
-          <button type="button" class="step-btn" style="color:#f87171;" title="Удалить размер" onclick="editingVariants.splice(${i},1); renderVariantsEditor()">×</button>
+          <button type="button" class="step-btn" style="color:#f87171;" title="Удалить размер" onclick="editingVariants.splice(${i},1); renderVariantsEditor(); renderQuickSizeBuilder();">×</button>
         </div>
       </div>
     `;
