@@ -271,17 +271,123 @@ function matchesSkateWidth(variant, widthFilter) {
   return true;
 }
 
-function syncContextualFilters() {
+const SECTION_CATEGORIES = {
+  "Вратари": [
+    "ALL", "Вратарские клюшки", "Коньки", "Щитки", "Руки", "Шлемы", "Нагрудники", "Трусы", "Аксессуары"
+  ],
+  "Полевые": [
+    "ALL", "Игровые клюшки", "Коньки", "Щитки", "Перчатки (Краги)", "Шлемы", "Нагрудники", "Трусы", "Налокотники"
+  ]
+};
+
+const GOALIE_PAD_SIZES = [
+  { val: "24+0.5", label: "24+0.5 (YTH)" },
+  { val: "26+1", label: "26+1 (JR)" },
+  { val: "28+1", label: "28+1 (JR)" },
+  { val: "30+1", label: "30+1 (JR)" },
+  { val: "31+1", label: "31+1 (INT)" },
+  { val: "33+1.5", label: "33+1.5 (SR)" },
+  { val: "34+1.5", label: "34+1.5 (SR)" }
+];
+
+const PLAYER_PAD_SIZES = [
+  { val: '11"', label: '11" (JR)' },
+  { val: '12"', label: '12" (JR)' },
+  { val: '13"', label: '13" (SR)' },
+  { val: '14"', label: '14" (SR)' }
+];
+
+function syncSectionAndFilters() {
+  const sec = filterState.section;
+  const allowedCats = SECTION_CATEGORIES[sec] || null;
+
+  // 1. Show only categories belonging to selected section
+  document.querySelectorAll("#categoryFilters .cat-tab").forEach((btn) => {
+    const c = btn.dataset.cat;
+    const visible = !allowedCats || allowedCats.includes(c);
+    btn.style.display = visible ? "" : "none";
+  });
+
+  // Reset incompatible category if user switched sections
+  if (allowedCats && !allowedCats.includes(filterState.category)) {
+    filterState.category = "ALL";
+    document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) =>
+      b.classList.toggle("active", b.dataset.cat === "ALL")
+    );
+  }
+
+  // Reset incompatible sub-filters when switching sections
+  if (sec === "Полевые" && filterState.goalieStickSize !== "ALL") {
+    filterState.goalieStickSize = "ALL";
+    document.querySelectorAll("#goalieSizeFilters .filter-chip").forEach((c) =>
+      c.classList.toggle("active", c.dataset.gsize === "ALL")
+    );
+  }
+  if (sec === "Вратари" && filterState.flex !== "ALL") {
+    filterState.flex = "ALL";
+    const fs = document.getElementById("flexSelect");
+    if (fs) fs.value = "ALL";
+  }
+
+  // 2. Populate pad sizes matching the selected section
+  const padSel = document.getElementById("padSizeSelect");
+  if (padSel) {
+    const curPad = filterState.padSize;
+    let optsHtml = `<option value="ALL">Любой размер щитков</option>`;
+    if (sec === "Вратари") {
+      optsHtml += GOALIE_PAD_SIZES.map((o) => `<option value="${esc(o.val)}">${esc(o.label)}</option>`).join("");
+    } else if (sec === "Полевые") {
+      optsHtml += PLAYER_PAD_SIZES.map((o) => `<option value="${esc(o.val)}">${esc(o.label)}</option>`).join("");
+    } else {
+      optsHtml += `<optgroup label="Вратарские щитки">${GOALIE_PAD_SIZES.map((o) => `<option value="${esc(o.val)}">${esc(o.label)}</option>`).join("")}</optgroup>`;
+      optsHtml += `<optgroup label="Полевые щитки">${PLAYER_PAD_SIZES.map((o) => `<option value="${esc(o.val)}">${esc(o.label)}</option>`).join("")}</optgroup>`;
+    }
+    padSel.innerHTML = optsHtml;
+    const validVals = Array.from(padSel.options).map((o) => o.value);
+    if (validVals.includes(curPad)) {
+      padSel.value = curPad;
+    } else {
+      filterState.padSize = "ALL";
+      padSel.value = "ALL";
+    }
+  }
+
+  // 3. Show ONLY relevant sidebar filter blocks for current section + category
   const cat = filterState.category;
-  const showAll = cat === "ALL";
   const gBlock = document.getElementById("goalieStickSizeBlock");
   const fBlock = document.getElementById("playerFlexBlock");
   const sBlock = document.getElementById("skateSizeBlock");
   const pBlock = document.getElementById("padSizeBlock");
-  if (gBlock) gBlock.style.display = (showAll || cat === "Вратарские клюшки") ? "block" : "none";
-  if (fBlock) fBlock.style.display = (showAll || cat === "Игровые клюшки") ? "block" : "none";
-  if (sBlock) sBlock.style.display = (showAll || cat === "Коньки") ? "block" : "none";
-  if (pBlock) pBlock.style.display = (showAll || cat === "Щитки") ? "block" : "none";
+  const hBlock = document.getElementById("handFilterBlock");
+
+  const showGoalieStick = (sec !== "Полевые") && (cat === "ALL" || cat === "Вратарские клюшки");
+  const showPlayerFlex = (sec !== "Вратари") && (cat === "ALL" || cat === "Игровые клюшки");
+  const showSkates = (cat === "ALL" || cat === "Коньки");
+  const showPads = (cat === "ALL" || cat === "Щитки");
+  const showHand = (cat === "ALL" || cat === "Вратарские клюшки" || cat === "Игровые клюшки" || cat === "Руки");
+
+  if (gBlock) gBlock.style.display = showGoalieStick ? "block" : "none";
+  if (fBlock) fBlock.style.display = showPlayerFlex ? "block" : "none";
+  if (sBlock) sBlock.style.display = showSkates ? "block" : "none";
+  if (pBlock) pBlock.style.display = showPads ? "block" : "none";
+  if (hBlock) {
+    hBlock.style.display = showHand ? "block" : "none";
+    if (!showHand && filterState.hand !== "ALL") {
+      filterState.hand = "ALL";
+      document.querySelectorAll("#handFilters .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.hand === "ALL"));
+    }
+    const titleEl = hBlock.querySelector(".filter-block-title");
+    if (titleEl) {
+      titleEl.textContent = sec === "Полевые" ? "Хват клюшки" : (sec === "Вратари" ? "Хват (клюшки и руки)" : "Хват");
+    }
+  }
+
+  // 4. Refresh brands list for current section so e.g. Wall doesn't show under Полевые
+  populateBrandFilter();
+}
+
+function syncContextualFilters() {
+  syncSectionAndFilters();
 }
 
 async function loadStore() {
@@ -366,9 +472,18 @@ function populateColorFilter() {
 }
 
 function populateBrandFilter() {
-  const brands = Array.from(new Set((storeData.products || []).map((p) => p.brand).filter(Boolean))).sort();
+  const sec = filterState.section;
+  const pool = (storeData.products || []).filter((p) => {
+    if (sec === "FAV") return favorites.has(p.id);
+    if (sec !== "ALL") return (p.section || "Вратари") === sec;
+    return true;
+  });
+  const brands = Array.from(new Set(pool.map((p) => p.brand).filter(Boolean))).sort();
+  if (filterState.brand !== "ALL" && !brands.includes(filterState.brand)) {
+    filterState.brand = "ALL";
+  }
   const container = document.getElementById("brandFilters");
-  if (!container || !brands.length) return;
+  if (!container) return;
   container.innerHTML = `<button class="brand-item ${filterState.brand === "ALL" ? "active" : ""}" data-brand="ALL">Все</button>` +
     brands.map((b) => `<button class="brand-item ${filterState.brand === b ? "active" : ""}" data-brand="${esc(b)}">${esc(b)}</button>`).join("");
   container.querySelectorAll(".brand-item").forEach((btn) => {
@@ -1330,6 +1445,7 @@ document.querySelectorAll("#sectionFilters .sec-btn").forEach((btn) => {
     document.querySelectorAll("#sectionFilters .sec-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     filterState.section = btn.dataset.sec;
+    syncSectionAndFilters();
     renderCatalog();
   });
 });
@@ -1337,6 +1453,7 @@ document.querySelectorAll("#sectionFilters .sec-btn").forEach((btn) => {
 document.getElementById("headerFavBtn").addEventListener("click", () => {
   filterState.section = "FAV";
   document.querySelectorAll("#sectionFilters .sec-btn").forEach((b) => b.classList.toggle("active", b.dataset.sec === "FAV"));
+  syncSectionAndFilters();
   renderCatalog();
   document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
 });
