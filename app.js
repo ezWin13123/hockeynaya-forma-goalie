@@ -887,7 +887,6 @@ function renderOrderModal() {
   ` : "";
 
   const isFav = favorites.has(product.id);
-  const directTgUrl = buildDirectTgUrl();
 
   document.getElementById("modalBody").innerHTML = `
     <div class="breadcrumbs" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding-right:42px;">
@@ -954,10 +953,6 @@ function renderOrderModal() {
             <button type="button" class="qty-btn" id="modalQtyPlus" ${maxQty > 0 && activeOrder.quantity >= maxQty ? "disabled style='opacity:0.4;'" : ""}>+</button>
           </div>
         </div>
-
-        <a href="${esc(directTgUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-tg-direct full-width" style="margin-bottom:8px;">
-          💬 Уточнить цену в Telegram
-        </a>
 
         <button type="button" class="btn btn-red full-width" id="addToCartBtn" style="margin-bottom:14px;">
           🛒 Добавить в корзину

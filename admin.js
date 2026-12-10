@@ -818,11 +818,11 @@ window.openProductModal = function (prodId = null) {
       </div>
 
       <div class="form-group">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <label class="form-label" id="variantsLabel" style="margin:0;"></label>
-          <button type="button" class="btn btn-outline btn-sm" id="addVariantBtn">+ Добавить размер / вариант</button>
-        </div>
-        <div id="variantsContainer" style="max-height:240px; overflow-y:auto; padding-right:4px;"></div>
+        <label class="form-label" id="variantsLabel" style="font-size:0.86rem; color:#f8fafc; margin-bottom:8px;">
+          Размеры и количество в наличии
+        </label>
+        <div id="quickSizeBuilder" class="quick-size-box"></div>
+        <div id="variantsContainer" style="max-height:260px; overflow-y:auto; padding-right:2px;"></div>
       </div>
 
       <button type="submit" class="btn btn-red full-width">
@@ -843,11 +843,18 @@ window.openProductModal = function (prodId = null) {
       const newCfg = getCatConfig(selectedCategory);
       document.getElementById("prModel").placeholder = newCfg.modelPlaceholder;
       if (!existing) {
-        editingVariants = [{ ...newCfg.defaultVariant }];
+        editingVariants = [];
       }
+      quickHand = newCfg.hasHand ? newCfg.handOptions[0] : "";
+      quickCurve = "P29";
       updateCategoryLabels();
+      renderQuickSizeBuilder();
       renderVariantsEditor();
     });
+  });
+
+  document.getElementById("prSection").addEventListener("change", () => {
+    renderQuickSizeBuilder();
   });
 
   // Upload images (single clean listener!)
@@ -874,12 +881,7 @@ window.openProductModal = function (prodId = null) {
     showToast(`Загружено фото: ${files.length}`);
   });
 
-  document.getElementById("addVariantBtn").addEventListener("click", () => {
-    const c = getCatConfig(selectedCategory);
-    editingVariants.push({ ...c.defaultVariant });
-    renderVariantsEditor();
-  });
-
+  renderQuickSizeBuilder();
   document.getElementById("productModal").classList.add("open");
 
   document.getElementById("productForm").addEventListener("submit", async (e) => {
@@ -928,13 +930,126 @@ window.openProductModal = function (prodId = null) {
   });
 };
 
-function updateCategoryLabels() {
+let quickHand = "L";
+let quickCurve = "P29";
+
+function getQuickPresets(cat, section) {
+  if (cat === "Вратарские клюшки") return ['20"', '21"', '22"', '23"', '24"', '25"', '26"', '27"'];
+  if (cat === "Игровые клюшки") return ["30", "40", "50", "55", "65", "75", "80", "85", "95"];
+  if (cat === "Коньки") return ["2.5D", "3R", "4R", "5R", "6R", "7R", "8R", "8.5R", "9R", "9.5R", "10R", "8.5 FIT2", "9 FIT2", "10 FIT2"];
+  if (cat === "Щитки") {
+    return section === "Полевые"
+      ? ['11"', '12"', '13"', '14"']
+      : ["24+0.5", "26+1", "28+1", "30+1", "31+1", "33+1.5", "34+1.5"];
+  }
+  if (cat === "Руки") return ["YTH", "JR", "INT", "SR"];
+  if (cat === "Перчатки (Краги)") return ['9"', '11"', '12"', '13"', '14"', '15"'];
+  if (cat === "Шлемы") return ["JR", "SR S", "SR S/M", "SR M", "SR L"];
+  if (cat === "Нагрудники" || cat === "Трусы" || cat === "Налокотники") {
+    return ["JR S/M", "JR L/XL", "INT S/M", "INT M/L", "INT L/XL", "SR S", "SR M", "SR L", "SR XL"];
+  }
+  return ["Универсальный", "JR", "SR"];
+}
+
+function addOrIncrementVariant(sizeVal, extraVal = "") {
   const cfg = getCatConfig(selectedCategory);
+  const handVal = cfg.hasHand ? (quickHand || cfg.handOptions[0]) : "";
+  const colorVal = (document.getElementById("quickColorInput")?.value || "").trim() || "Стандарт";
+  const isPlayerStick = selectedCategory === "Игровые клюшки";
+  const finalSize = isPlayerStick ? quickCurve : sizeVal;
+  const finalExtra = isPlayerStick ? sizeVal : extraVal;
+
+  const found = editingVariants.find(
+    (v) => v.hand === handVal && v.size === finalSize && (v.extra || "") === finalExtra && (v.color || "Стандарт") === colorVal
+  );
+  if (found) {
+    found.qty = Number(found.qty || 0) + 1;
+  } else {
+    editingVariants.push({
+      hand: handVal,
+      size: finalSize,
+      extra: finalExtra,
+      color: colorVal,
+      qty: 1
+    });
+  }
+  renderVariantsEditor();
+}
+
+function renderQuickSizeBuilder() {
+  const box = document.getElementById("quickSizeBuilder");
+  if (!box) return;
+  const cfg = getCatConfig(selectedCategory);
+  const sec = document.getElementById("prSection")?.value || "Вратари";
+  if (cfg.hasHand && !cfg.handOptions.includes(quickHand)) quickHand = cfg.handOptions[0];
+  const presets = getQuickPresets(selectedCategory, sec);
+  const isPlayerStick = selectedCategory === "Игровые клюшки";
+
+  box.innerHTML = `
+    <div style="font-size:0.78rem; color:#94a3b8; font-weight:700; margin-bottom:8px;">
+      👆 Нажмите на нужный размер — он сразу добавится в список ниже (повторное нажатие прибавит +1 шт.)
+    </div>
+    ${cfg.hasHand ? `
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+        <span style="font-size:0.78rem; color:#cbd5e1; font-weight:700;">Хват:</span>
+        ${cfg.handOptions.map((h) => `
+          <button type="button" class="qsize-btn ${quickHand === h ? "active" : ""}" data-qhand="${h}">
+            ${h === "L" ? "Левый (L)" : h === "R" ? "Правый (R)" : h}
+          </button>
+        `).join("")}
+      </div>
+    ` : ""}
+    ${isPlayerStick ? `
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+        <span style="font-size:0.78rem; color:#cbd5e1; font-weight:700;">Загиб:</span>
+        ${["P28", "P29", "P92", "W03", "W28"].map((c) => `
+          <button type="button" class="qsize-btn ${quickCurve === c ? "active" : ""}" data-qcurve="${c}">${c}</button>
+        `).join("")}
+      </div>
+    ` : ""}
+    <div style="margin-bottom:10px;">
+      <span style="font-size:0.78rem; color:#cbd5e1; font-weight:700;">${isPlayerStick ? "Выберите флекс:" : "Выберите размер:"}</span>
+      <div class="quick-size-chips">
+        ${presets.map((sz) => `<button type="button" class="qsize-btn" data-qsize='${esc(sz)}'>+ ${esc(sz)}</button>`).join("")}
+      </div>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding-top:8px; border-top:1px solid rgba(56,189,248,0.12);">
+      <input id="quickCustomSize" class="input-light" style="flex:1; min-width:130px; padding:7px 10px; font-size:0.82rem;" placeholder="Свой размер (напр. 7.5W)..." />
+      <input id="quickColorInput" class="input-light" style="flex:1; min-width:120px; padding:7px 10px; font-size:0.82rem;" placeholder="Цвет (необязательно)" />
+      <button type="button" class="btn btn-ice btn-sm" id="quickAddCustomBtn">+ Добавить</button>
+    </div>
+  `;
+
+  box.querySelectorAll("[data-qhand]").forEach((b) =>
+    b.addEventListener("click", () => {
+      quickHand = b.dataset.qhand;
+      renderQuickSizeBuilder();
+    })
+  );
+  box.querySelectorAll("[data-qcurve]").forEach((b) =>
+    b.addEventListener("click", () => {
+      quickCurve = b.dataset.qcurve;
+      renderQuickSizeBuilder();
+    })
+  );
+  box.querySelectorAll("[data-qsize]").forEach((b) =>
+    b.addEventListener("click", () => addOrIncrementVariant(b.dataset.qsize))
+  );
+  document.getElementById("quickAddCustomBtn").addEventListener("click", () => {
+    const val = document.getElementById("quickCustomSize").value.trim();
+    if (!val) {
+      showToast("Введите размер");
+      return;
+    }
+    addOrIncrementVariant(val);
+    document.getElementById("quickCustomSize").value = "";
+  });
+}
+
+function updateCategoryLabels() {
   const lbl = document.getElementById("variantsLabel");
   if (!lbl) return;
-  lbl.textContent = cfg.hasHand
-    ? `Наличие: Хват / ${cfg.sizeLabel} / ${cfg.extraLabel} / Цвет / Шт.`
-    : `Наличие: ${cfg.sizeLabel} / ${cfg.extraLabel} / Цвет / Шт.`;
+  lbl.textContent = `2. Размеры и наличие (${selectedCategory})`;
 }
 
 function renderImagesEditor() {
@@ -942,45 +1057,46 @@ function renderImagesEditor() {
   if (!row) return;
   row.innerHTML = editingImages.map((img, i) => `
     <div style="position:relative; width:64px; height:64px; border:1px solid var(--border); border-radius:8px; padding:3px; background:#fff;">
-      <img src="${img}" style="width:100%; height:100%; object-fit:cover; border-radius:5px;" />
+      <img src="${esc(img)}" style="width:100%; height:100%; object-fit:cover; border-radius:5px;" />
       <button type="button" onclick="editingImages.splice(${i},1); document.getElementById('prImage').value=editingImages[0]||''; renderImagesEditor();" style="position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%; border:none; background:var(--red); color:#fff; font-size:12px; cursor:pointer;">×</button>
     </div>
   `).join("");
 }
 
+window.stepEditingVariantQty = function (i, delta) {
+  if (!editingVariants[i]) return;
+  editingVariants[i].qty = Math.max(0, Number(editingVariants[i].qty || 0) + delta);
+  renderVariantsEditor();
+};
+
 function renderVariantsEditor() {
   const c = document.getElementById("variantsContainer");
-  const cfg = getCatConfig(selectedCategory);
-
-  if (cfg.hasHand) {
-    c.innerHTML = editingVariants.map((v, i) => `
-      <div class="variant-row" style="grid-template-columns: 105px 100px 105px 1fr 72px 32px;">
-        <select class="select-light" onchange="editingVariants[${i}].hand = this.value">
-          ${cfg.handOptions.map((h) => `<option value="${h}" ${v.hand === h ? "selected" : ""}>${h}</option>`).join("")}
-        </select>
-        ${cfg.sizeOptions
-          ? `<select class="select-light" onchange="editingVariants[${i}].size = this.value">
-              ${cfg.sizeOptions.map((sz) => `<option value='${sz}' ${v.size === sz ? "selected" : ""}>${sz}</option>`).join("")}
-             </select>`
-          : `<input class="input-light" value="${v.size || ""}" placeholder="${cfg.sizePlaceholder}" onchange="editingVariants[${i}].size = this.value" />`}
-        <input class="input-light" value="${v.extra || ""}" placeholder="${cfg.extraPlaceholder}" onchange="editingVariants[${i}].extra = this.value" />
-        <input class="input-light" value="${v.color || ""}" placeholder="Цвет" onchange="editingVariants[${i}].color = this.value" />
-        <input type="number" min="0" class="input-light" value="${v.qty ?? 1}" placeholder="Шт" onchange="editingVariants[${i}].qty = Number(this.value)" />
-        <button type="button" class="step-btn" style="color:var(--red);" onclick="editingVariants.splice(${i},1); renderVariantsEditor()">×</button>
-      </div>
-    `).join("");
+  if (!editingVariants.length) {
+    c.innerHTML = `<div style="text-align:center; padding:14px; color:#64748b; font-size:0.84rem; border:1px dashed var(--border); border-radius:10px;">Нажмите на любой размер выше, чтобы добавить его в наличие</div>`;
     return;
   }
 
-  c.innerHTML = editingVariants.map((v, i) => `
-    <div class="variant-row" style="grid-template-columns: 120px 115px 1fr 72px 32px;">
-      <input class="input-light" value="${v.size || ""}" placeholder="${cfg.sizePlaceholder}" onchange="editingVariants[${i}].size = this.value" />
-      <input class="input-light" value="${v.extra || ""}" placeholder="${cfg.extraPlaceholder}" onchange="editingVariants[${i}].extra = this.value" />
-      <input class="input-light" value="${v.color || ""}" placeholder="Цвет" onchange="editingVariants[${i}].color = this.value" />
-      <input type="number" min="0" class="input-light" value="${v.qty ?? 1}" placeholder="Шт" onchange="editingVariants[${i}].qty = Number(this.value)" />
-      <button type="button" class="step-btn" style="color:var(--red);" onclick="editingVariants.splice(${i},1); renderVariantsEditor()">×</button>
-    </div>
-  `).join("");
+  c.innerHTML = editingVariants.map((v, i) => {
+    const labelParts = [];
+    if (v.size) labelParts.push(v.size);
+    if (v.extra && v.extra !== v.size) labelParts.push(selectedCategory === "Игровые клюшки" ? `${v.extra} flex` : v.extra);
+    if (v.hand) labelParts.push(v.hand === "L" ? "Левый (L)" : v.hand === "R" ? "Правый (R)" : v.hand);
+    const title = labelParts.join(" · ") || "Стандарт";
+    return `
+      <div class="v-card">
+        <div class="v-card-title">${esc(title)}</div>
+        <div class="v-card-controls">
+          <input class="input-light" style="width:120px; padding:5px 8px; font-size:0.8rem;" value="${esc(v.color || "Стандарт")}" placeholder="Цвет" onchange="editingVariants[${i}].color = this.value" />
+          <div class="stock-stepper">
+            <button type="button" class="step-btn" onclick="stepEditingVariantQty(${i}, -1)">−</button>
+            <strong style="min-width:44px; text-align:center; color:${Number(v.qty) > 0 ? "#10b981" : "#f87171"};">${Number(v.qty || 0)} шт.</strong>
+            <button type="button" class="step-btn" onclick="stepEditingVariantQty(${i}, 1)">+</button>
+          </div>
+          <button type="button" class="step-btn" style="color:#f87171;" title="Удалить размер" onclick="editingVariants.splice(${i},1); renderVariantsEditor()">×</button>
+        </div>
+      </div>
+    `;
+  }).join("");
 }
 
 document.getElementById("addProductBtn").addEventListener("click", () => openProductModal(null));

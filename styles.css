@@ -1237,11 +1237,13 @@ button, input, select, textarea {
 
 .store-toast.show { display: flex; }
 
+.mobile-filter-row { display: none; }
 .mobile-filter-toggle { display: none; }
 
 @media (max-width: 1024px) {
   .product-detail-grid, .hero-grid, .shop-layout { grid-template-columns: 1fr; }
-  .mobile-filter-toggle { display: inline-flex; }
+  .mobile-filter-row { display: flex; justify-content: flex-start; margin-bottom: -10px; }
+  .mobile-filter-toggle { display: inline-flex; width: auto; padding: 7px 14px; font-size: 0.8rem; border-radius: 9px; }
   .sidebar { position: static; max-height: none; overflow: visible; display: none; }
   .sidebar.open, .sidebar.mobile-open { display: flex; }
 }
@@ -1261,8 +1263,8 @@ button, input, select, textarea {
   .hero-ctas .btn { width: 100%; }
   .hero-metrics { gap: 18px; }
   .catalog-section { padding: 28px 0 48px; }
-  .cat-tabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
-  .cat-tab { white-space: nowrap; padding: 7px 14px; font-size: 0.82rem; }
+  .cat-tabs { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; overflow-x: visible; }
+  .cat-tab { white-space: nowrap; padding: 6px 11px; font-size: 0.76rem; border-radius: 9px; }
   .toolbar-right { width: 100%; }
   .toolbar-right .input-light, .toolbar-right .select-light { width: 100%; min-width: 0 !important; }
   .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
