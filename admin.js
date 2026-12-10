@@ -157,6 +157,15 @@ function getCatConfig(catName) {
 
 const formatPrice = (v) => (v ? new Intl.NumberFormat("ru-RU").format(Number(v)) + " ₽" : "По запросу");
 
+function esc(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function showToast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
@@ -356,16 +365,16 @@ function renderInventory() {
               <tr>
                 <td>
                   <div style="display:flex; align-items:center; gap:10px;">
-                    <img class="row-thumb" src="${p.image || "assets/logo.jpg"}" alt="" />
+                    <img class="row-thumb" src="${esc(p.image || "assets/logo.jpg")}" alt="" />
                     <div>
-                      <div style="font-weight:800;">${p.brand} ${p.model}</div>
-                      <div style="font-size:0.76rem; color:var(--muted);">${p.level || ""} ${p.badge ? "· " + p.badge : ""}</div>
+                      <div style="font-weight:800;">${esc(p.brand)} ${esc(p.model)}</div>
+                      <div style="font-size:0.76rem; color:var(--muted);">${esc(p.level || "")} ${p.badge ? "· " + esc(p.badge) : ""}</div>
                     </div>
                   </div>
                 </td>
-                <td><span style="font-weight:700; font-size:0.82rem;">${getCatConfig(p.category).icon} ${p.category}</span></td>
+                <td><span style="font-weight:700; font-size:0.82rem;">${getCatConfig(p.category).icon} ${esc(p.category)}</span></td>
                 <td style="font-size:0.78rem; color:var(--muted); max-width:230px;">
-                  ${varPreview || "Нет в наличии"}${availVars.length > 4 ? ` (+${availVars.length - 4})` : ""}
+                  ${esc(varPreview || "Нет в наличии")}${availVars.length > 4 ? ` (+${availVars.length - 4})` : ""}
                 </td>
                 <td>
                   <div style="display:flex; align-items:center; gap:4px;">
@@ -476,24 +485,24 @@ function renderOrders() {
           : (o.tgUser?.id ? `<a href="tg://user?id=${o.tgUser.id}" class="btn btn-ice btn-sm">Профиль TG ↗</a>` : "");
         const title = o.productName || o.stickName || "Заявка";
         return `
-          <div class="order-card status-${o.status}">
+          <div class="order-card status-${esc(o.status)}">
             <div>
               <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap;">
-                <strong style="font-size:1.05rem;">${o.id} — ${title}</strong>
-                <span style="font-size:0.78rem; color:var(--muted);">${(o.createdAt || "").replace("T", " ")}</span>
+                <strong style="font-size:1.05rem;">${esc(o.id)} — ${esc(title)}</strong>
+                <span style="font-size:0.78rem; color:var(--muted);">${esc((o.createdAt || "").replace("T", " "))}</span>
               </div>
               <div style="font-size:0.88rem; color:var(--ink-2); margin-bottom:6px;">
                 ${(o.items && o.items.length)
-                  ? o.items.map((it, i) => `<div>${i + 1}. <strong>${it.productName || it.stickName}</strong> (${it.category || ""}) — ${formatOrderItemLine(it)} · ${it.quantity} шт. (${formatPrice((it.price || 0) * (it.quantity || 1))})</div>`).join("") + `<div style="margin-top:4px;"><strong>Итого: ${formatPrice(o.price)}</strong></div>`
-                  : `${o.category ? `[${o.category}] ` : ""}${formatOrderItemLine(o)} · ${o.quantity || 1} шт. · <strong>${formatPrice((o.price || 0) * (o.quantity || 1))}</strong>`
+                  ? o.items.map((it, i) => `<div>${i + 1}. <strong>${esc(it.productName || it.stickName)}</strong> (${esc(it.category || "")}) — ${esc(formatOrderItemLine(it))} · ${Number(it.quantity || 1)} шт. (${formatPrice((it.price || 0) * (it.quantity || 1))})</div>`).join("") + `<div style="margin-top:4px;"><strong>Итого: ${formatPrice(o.price)}</strong></div>`
+                  : `${o.category ? `[${esc(o.category)}] ` : ""}${esc(formatOrderItemLine(o))} · ${Number(o.quantity || 1)} шт. · <strong>${formatPrice((o.price || 0) * (o.quantity || 1))}</strong>`
                 }
               </div>
               <div style="font-size:0.9rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span>👤 <strong>${o.clientName}</strong> · ${o.contactMethod}: <strong>${o.contactValue}</strong></span>
-                <button class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('${o.contactValue}'); showToast('Контакт скопирован')">Копировать</button>
+                <span>👤 <strong>${esc(o.clientName)}</strong> · ${esc(o.contactMethod)}: <strong>${esc(o.contactValue)}</strong></span>
+                <button class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('${esc(o.contactValue)}'); showToast('Контакт скопирован')">Копировать</button>
                 ${tgLink}
               </div>
-              ${o.comment ? `<div style="font-size:0.84rem; color:var(--muted); margin-top:6px;">💬 ${o.comment}</div>` : ""}
+              ${o.comment ? `<div style="font-size:0.84rem; color:var(--muted); margin-top:6px;">💬 ${esc(o.comment)}</div>` : ""}
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
               <select class="select-light" onchange="updateOrderStatus('${o.id}', this.value)">
@@ -583,7 +592,20 @@ function renderSettings() {
       </div>
 
       <div class="panel-card">
-        <h3>Добавить отзыв покупателя</h3>
+        <h3>💾 Резервная копия базы (Render)</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+          Сохраняйте копию всех товаров, цен и заявок файлом в Telegram или на устройство. После рестарта Render можно восстановить базу за 1 секунду.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+          <button type="button" class="btn btn-red btn-sm" id="backupTgBtn">📤 Бэкап в Telegram</button>
+          <button type="button" class="btn btn-outline btn-sm" id="downloadBackupBtn">⬇️ Скачать JSON</button>
+          <label class="btn btn-ice btn-sm" style="cursor:pointer;">
+            ⬆️ Восстановить из JSON
+            <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+
+        <h3 style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border);">Добавить отзыв покупателя</h3>
         <form id="reviewForm">
           <div class="form-group">
             <label class="form-label">Имя покупателя</label>
@@ -631,6 +653,58 @@ function renderSettings() {
     } else {
       showToast(`❌ ${data.error || (data.errors && data.errors[0]) || "Ошибка отправки"}`);
     }
+  });
+
+  document.getElementById("backupTgBtn").addEventListener("click", async () => {
+    const res = await adminFetch("/api/admin/backup", { method: "POST" });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      showToast(`💾 Бэкап отправлен в Telegram (${data.sentCount} из ${data.totalAdmins})`);
+    } else {
+      showToast(`❌ ${data.error || "Ошибка бэкапа"}`);
+    }
+  });
+
+  document.getElementById("downloadBackupBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({
+      settings: adminData.settings,
+      products: adminData.products,
+      reviews: adminData.reviews,
+      orders: adminData.orders
+    }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `hockeynaya-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    showToast("⬇️ Файл бэкапа скачан");
+  });
+
+  document.getElementById("restoreBackupInput").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!confirm("Восстановить базу товаров и заявок из выбранного JSON-файла?")) {
+      e.target.value = "";
+      return;
+    }
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const res = await adminFetch("/api/admin/restore", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed)
+      });
+      const out = await res.json();
+      if (res.ok && out.ok) {
+        showToast(`✅ Восстановлено: ${out.products} товаров, ${out.orders} заявок`);
+        loadAdminData(true);
+      } else {
+        showToast(`❌ ${out.error || "Ошибка восстановления"}`);
+      }
+    } catch (_) {
+      showToast("❌ Неверный JSON-файл");
+    }
+    e.target.value = "";
   });
 
   document.getElementById("reviewForm").addEventListener("submit", async (e) => {

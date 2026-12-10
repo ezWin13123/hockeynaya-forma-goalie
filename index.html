@@ -37,6 +37,7 @@
       </nav>
 
       <div class="header-actions" id="headerActions">
+        <button class="btn btn-outline btn-sm" id="headerFavBtn" title="Избранное">♡ <span id="favCountBadge">0</span></button>
         <button class="btn btn-ice btn-sm" id="headerHelpBtn">Подбор</button>
         <button class="btn btn-red btn-sm" id="openCartBtn">🛒 Корзина <span class="cart-badge" id="cartCountBadge">0</span></button>
       </div>
@@ -111,6 +112,7 @@
           <button class="sec-btn active" data-sec="ALL">Все разделы</button>
           <button class="sec-btn" data-sec="Вратари">🥅 Вратари</button>
           <button class="sec-btn" data-sec="Полевые">🏒 Полевые</button>
+          <button class="sec-btn" data-sec="FAV" id="secFavBtn">♡ Избранное (<span id="secFavCount">0</span>)</button>
         </div>
 
         <div class="category-tabs-bar">
@@ -181,6 +183,47 @@
                   <option value="80">80 Flex (SR)</option>
                   <option value="85">85 Flex (SR)</option>
                   <option value="95">95 Flex (SR)</option>
+                </select>
+              </div>
+
+              <div class="filter-block" id="skateSizeBlock">
+                <div class="filter-block-title">Размер коньков</div>
+                <select id="skateSizeSelect" class="select-light full-width" style="margin-bottom:8px;">
+                  <option value="ALL">Любой размер коньков</option>
+                  <option value="YTH">Детские YTH (13–13.5)</option>
+                  <option value="2-4.5">Юниорские JR (2–4.5)</option>
+                  <option value="5-6.5">Переходные INT (5–6.5)</option>
+                  <option value="7-8.5">Взрослые SR (7–8.5)</option>
+                  <option value="9-11">Взрослые SR (9–11)</option>
+                </select>
+                <select id="skateWidthSelect" class="select-light full-width">
+                  <option value="ALL">Полнота: любая</option>
+                  <option value="Regular">Regular / R / D</option>
+                  <option value="Wide">Wide / W / EE</option>
+                  <option value="FIT2">FIT2</option>
+                  <option value="FIT3">FIT3</option>
+                </select>
+              </div>
+
+              <div class="filter-block" id="padSizeBlock">
+                <div class="filter-block-title">Размер щитков</div>
+                <select id="padSizeSelect" class="select-light full-width">
+                  <option value="ALL">Любой размер щитков</option>
+                  <optgroup label="Вратарские щитки">
+                    <option value="24+0.5">24+0.5 (YTH)</option>
+                    <option value="26+1">26+1 (JR)</option>
+                    <option value="28+1">28+1 (JR)</option>
+                    <option value="30+1">30+1 (JR)</option>
+                    <option value="31+1">31+1 (INT)</option>
+                    <option value="33+1.5">33+1.5 (SR)</option>
+                    <option value="34+1.5">34+1.5 (SR)</option>
+                  </optgroup>
+                  <optgroup label="Полевые щитки">
+                    <option value='11"'>11" (JR)</option>
+                    <option value='12"'>12" (JR)</option>
+                    <option value='13"'>13" (SR)</option>
+                    <option value='14"'>14" (SR)</option>
+                  </optgroup>
                 </select>
               </div>
 
@@ -388,6 +431,17 @@
     <button type="button" class="btn btn-red full-width" id="tgFloatingCartBtn">
       🛒 Корзина (<span id="tgFloatingCartCount">0</span>) · <span id="tgFloatingCartTotal">0 ₽</span>
     </button>
+  </div>
+
+  <!-- Fullscreen Photo Lightbox -->
+  <div class="lightbox-backdrop" id="photoLightbox">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Закрыть">×</button>
+    <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Предыдущее фото">‹</button>
+    <div class="lightbox-stage" id="lightboxStage">
+      <img id="lightboxImg" src="" alt="Просмотр фото" />
+      <div class="lightbox-counter" id="lightboxCounter">1 / 1</div>
+    </div>
+    <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Следующее фото">›</button>
   </div>
 
   <div class="store-toast" id="storeToast"></div>

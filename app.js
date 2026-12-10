@@ -13,6 +13,16 @@ if (tg) {
   }
 }
 
+// Strict HTML escaping to prevent XSS
+function esc(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function getTgUser() {
   const u = tg?.initDataUnsafe?.user;
   if (!u) return null;
@@ -50,7 +60,7 @@ function tgHaptic(type = "light") {
 
 function syncTgBackButton() {
   if (!tg?.BackButton) return;
-  const anyOpen = Boolean(document.querySelector(".modal-backdrop.open"));
+  const anyOpen = Boolean(document.querySelector(".modal-backdrop.open, .lightbox-backdrop.open"));
   if (anyOpen) tg.BackButton.show();
   else tg.BackButton.hide();
 }
@@ -64,11 +74,25 @@ function openModalEl(id) {
 function closeModalEl(id) {
   const el = document.getElementById(id);
   if (el) el.classList.remove("open");
+  if (id === "orderModal") {
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("product")) {
+        url.searchParams.delete("product");
+        history.replaceState(null, "", url.pathname + url.search);
+      }
+    } catch (_) {}
+  }
   syncTgBackButton();
 }
 
 if (tg?.BackButton) {
   tg.BackButton.onClick(() => {
+    const lb = document.getElementById("photoLightbox");
+    if (lb && lb.classList.contains("open")) {
+      closeLightbox();
+      return;
+    }
     for (const id of ["legalModal", "helpModal", "cartModal", "orderModal"]) {
       const el = document.getElementById(id);
       if (el && el.classList.contains("open")) {
@@ -88,6 +112,41 @@ let storeData = {
 };
 
 let cart = JSON.parse(localStorage.getItem("hfg_cart") || "[]");
+let favorites = new Set(JSON.parse(localStorage.getItem("hfg_favorites") || "[]"));
+
+function saveFavorites() {
+  localStorage.setItem("hfg_favorites", JSON.stringify(Array.from(favorites)));
+  updateFavBadges();
+}
+
+function updateFavBadges() {
+  const count = favorites.size;
+  const hb = document.getElementById("favCountBadge");
+  const sb = document.getElementById("secFavCount");
+  if (hb) hb.textContent = count;
+  if (sb) sb.textContent = count;
+}
+
+window.toggleFavorite = function (prodId, ev) {
+  if (ev) ev.stopPropagation();
+  if (favorites.has(prodId)) {
+    favorites.delete(prodId);
+    showStoreToast("Удалено из избранного");
+  } else {
+    favorites.add(prodId);
+    tgHaptic("light");
+    showStoreToast("♡ Добавлено в избранное");
+  }
+  saveFavorites();
+  renderCatalog();
+  if (activeOrder && activeOrder.product?.id === prodId) {
+    const btn = document.getElementById("modalFavBtn");
+    if (btn) {
+      btn.classList.toggle("active", favorites.has(prodId));
+      btn.textContent = favorites.has(prodId) ? "♥ В избранном" : "♡ В избранное";
+    }
+  }
+};
 
 function saveCart() {
   localStorage.setItem("hfg_cart", JSON.stringify(cart));
@@ -113,8 +172,8 @@ function showStoreToast(msg, withCartLink = false) {
   const el = document.getElementById("storeToast");
   if (!el) return;
   el.innerHTML = withCartLink
-    ? `<span>${msg}</span><button type="button" class="btn btn-red btn-sm" onclick="openCartModal()">Открыть корзину</button>`
-    : `<span>${msg}</span>`;
+    ? `<span>${esc(msg)}</span><button type="button" class="btn btn-red btn-sm" onclick="openCartModal()">Открыть корзину</button>`
+    : `<span>${esc(msg)}</span>`;
   el.classList.add("show");
   clearTimeout(window._toastTimer);
   window._toastTimer = setTimeout(() => el.classList.remove("show"), 4000);
@@ -126,6 +185,9 @@ const filterState = {
   category: "ALL",
   goalieStickSize: "ALL",
   flex: "ALL",
+  skateSize: "ALL",
+  skateWidth: "ALL",
+  padSize: "ALL",
   brand: "ALL",
   age: "ALL",
   color: "ALL",
@@ -179,6 +241,49 @@ function matchesAgeFilter(product, variant, selectedAge) {
   return hay.includes(selectedAge);
 }
 
+function extractGoaliePaddleSize(sizeStr) {
+  const m = String(sizeStr || "").match(/^(\d{2})/);
+  return m ? m[1] : "";
+}
+
+function matchesSkateSize(sizeStr, range) {
+  if (range === "ALL") return true;
+  const s = String(sizeStr || "").toUpperCase();
+  if (range === "YTH") return s.includes("YTH") || /^13(\.5)?\b/.test(s);
+  const m = s.match(/^(\d+(?:\.\d+)?)/);
+  if (!m) return false;
+  const num = parseFloat(m[1]);
+  if (s.includes("YTH")) return false;
+  if (range === "2-4.5") return num >= 1 && num <= 4.5;
+  if (range === "5-6.5") return num >= 5 && num <= 6.5;
+  if (range === "7-8.5") return num >= 7 && num <= 8.5;
+  if (range === "9-11") return num >= 9 && num <= 12;
+  return true;
+}
+
+function matchesSkateWidth(variant, widthFilter) {
+  if (widthFilter === "ALL") return true;
+  const hay = `${variant.size || ""} ${variant.extra || ""}`.toUpperCase();
+  if (widthFilter === "Regular") return /\b(REG|REGULAR|R|D)\b/.test(hay) || /\dR\b/.test(hay) || /\dD\b/.test(hay);
+  if (widthFilter === "Wide") return /\b(WIDE|W|EE)\b/.test(hay) || /\dW\b/.test(hay) || /\dEE\b/.test(hay);
+  if (widthFilter === "FIT2") return hay.includes("FIT2");
+  if (widthFilter === "FIT3") return hay.includes("FIT3");
+  return true;
+}
+
+function syncContextualFilters() {
+  const cat = filterState.category;
+  const showAll = cat === "ALL";
+  const gBlock = document.getElementById("goalieStickSizeBlock");
+  const fBlock = document.getElementById("playerFlexBlock");
+  const sBlock = document.getElementById("skateSizeBlock");
+  const pBlock = document.getElementById("padSizeBlock");
+  if (gBlock) gBlock.style.display = (showAll || cat === "Вратарские клюшки") ? "block" : "none";
+  if (fBlock) fBlock.style.display = (showAll || cat === "Игровые клюшки") ? "block" : "none";
+  if (sBlock) sBlock.style.display = (showAll || cat === "Коньки") ? "block" : "none";
+  if (pBlock) pBlock.style.display = (showAll || cat === "Щитки") ? "block" : "none";
+}
+
 async function loadStore() {
   try {
     const res = await fetch("/api/store");
@@ -186,11 +291,23 @@ async function loadStore() {
     applyStoreSettings();
     populateColorFilter();
     populateBrandFilter();
+    syncContextualFilters();
     renderCatalog();
     renderReviews();
+    checkDeepLinkProduct();
   } catch (err) {
     console.error("Failed to load store:", err);
   }
+}
+
+function checkDeepLinkProduct() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const pid = params.get("product");
+    if (pid && (storeData.products || []).some((p) => p.id === pid)) {
+      openOrderModal(pid);
+    }
+  } catch (_) {}
 }
 
 function applyStoreSettings() {
@@ -245,7 +362,7 @@ function populateColorFilter() {
   });
   const select = document.getElementById("colorSelect");
   select.innerHTML = `<option value="ALL">Любой цвет</option>` +
-    Array.from(colors).sort().map((c) => `<option value="${c}">${c}</option>`).join("");
+    Array.from(colors).sort().map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
 }
 
 function populateBrandFilter() {
@@ -253,7 +370,7 @@ function populateBrandFilter() {
   const container = document.getElementById("brandFilters");
   if (!container || !brands.length) return;
   container.innerHTML = `<button class="brand-item ${filterState.brand === "ALL" ? "active" : ""}" data-brand="ALL">Все</button>` +
-    brands.map((b) => `<button class="brand-item ${filterState.brand === b ? "active" : ""}" data-brand="${b}">${b}</button>`).join("");
+    brands.map((b) => `<button class="brand-item ${filterState.brand === b ? "active" : ""}" data-brand="${esc(b)}">${esc(b)}</button>`).join("");
   container.querySelectorAll(".brand-item").forEach((btn) => {
     btn.addEventListener("click", () => {
       container.querySelectorAll(".brand-item").forEach((b) => b.classList.remove("active"));
@@ -262,11 +379,6 @@ function populateBrandFilter() {
       renderCatalog();
     });
   });
-}
-
-function extractGoaliePaddleSize(sizeStr) {
-  const m = String(sizeStr || "").match(/^(\d{2})/);
-  return m ? m[1] : "";
 }
 
 function getMatchingVariants(product) {
@@ -283,6 +395,18 @@ function getMatchingVariants(product) {
       if (product.category !== "Игровые клюшки") return false;
       if (String(v.extra || "").trim() !== String(filterState.flex)) return false;
     }
+    if (filterState.skateSize !== "ALL") {
+      if (product.category !== "Коньки") return false;
+      if (!matchesSkateSize(v.size, filterState.skateSize)) return false;
+    }
+    if (filterState.skateWidth !== "ALL") {
+      if (product.category !== "Коньки") return false;
+      if (!matchesSkateWidth(v, filterState.skateWidth)) return false;
+    }
+    if (filterState.padSize !== "ALL") {
+      if (product.category !== "Щитки") return false;
+      if (String(v.size || "").trim() !== String(filterState.padSize)) return false;
+    }
     if (filterState.age !== "ALL" && !matchesAgeFilter(product, v, filterState.age)) return false;
     if (filterState.color !== "ALL" && v.color !== filterState.color) return false;
     return true;
@@ -292,7 +416,9 @@ function getMatchingVariants(product) {
 function getFilteredProducts() {
   let list = [...(storeData.products || [])];
 
-  if (filterState.section !== "ALL") {
+  if (filterState.section === "FAV") {
+    list = list.filter((p) => favorites.has(p.id));
+  } else if (filterState.section !== "ALL") {
     list = list.filter((p) => (p.section || "Вратари") === filterState.section);
   }
   if (filterState.category !== "ALL") {
@@ -303,6 +429,12 @@ function getFilteredProducts() {
   }
   if (filterState.flex !== "ALL") {
     list = list.filter((p) => p.category === "Игровые клюшки");
+  }
+  if (filterState.skateSize !== "ALL" || filterState.skateWidth !== "ALL") {
+    list = list.filter((p) => p.category === "Коньки");
+  }
+  if (filterState.padSize !== "ALL") {
+    list = list.filter((p) => p.category === "Щитки");
   }
   if (filterState.brand !== "ALL") {
     list = list.filter((p) => (p.brand || "").toLowerCase() === filterState.brand.toLowerCase());
@@ -320,7 +452,9 @@ function getFilteredProducts() {
     if (p.variants && p.variants.length) {
       return getMatchingVariants(p).length > 0;
     }
-    if (filterState.goalieStickSize !== "ALL" || filterState.flex !== "ALL") return false;
+    if (filterState.goalieStickSize !== "ALL" || filterState.flex !== "ALL" || filterState.skateSize !== "ALL" || filterState.skateWidth !== "ALL" || filterState.padSize !== "ALL") {
+      return false;
+    }
     if (filterState.age !== "ALL" && !`${p.level || ""} ${p.model || ""}`.toUpperCase().includes(filterState.age)) {
       return false;
     }
@@ -344,7 +478,10 @@ function renderCatalog() {
   document.getElementById("catalogCount").textContent = `Найдено: ${products.length}`;
 
   if (!products.length) {
-    grid.innerHTML = `<div class="empty-state">По выбранным параметрам ничего не найдено. Попробуйте сбросить фильтры или нажмите «Помочь с подбором».</div>`;
+    const emptyMsg = filterState.section === "FAV"
+      ? "В избранном пока пусто. Нажимайте ♡ на понравившейся экипировке, чтобы сохранить её здесь."
+      : "По выбранным параметрам ничего не найдено. Попробуйте сбросить фильтры или нажмите «Помочь с подбором».";
+    grid.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
     return;
   }
 
@@ -365,54 +502,59 @@ function renderCatalog() {
       const colors = matched.length
         ? Array.from(new Set(matched.map((v) => v.color).filter((c) => c && c !== "Стандарт"))).slice(0, 4)
         : (prod.colors || []).filter((c) => c && c !== "Стандарт").slice(0, 4);
-
-      const badgeHtml = prod.badge
-        ? `<span class="badge badge-red">${prod.badge}</span>`
-        : `<span></span>`;
-      const stockHtml = availQty > 0
-        ? `<span class="badge badge-stock">В наличии · ${availQty} шт.</span>`
-        : `<span class="badge badge-out">Под заказ / бронь</span>`;
-
       const flexes = prod.category === "Игровые клюшки"
         ? Array.from(new Set(matched.map((v) => v.extra).filter(Boolean))).sort((a, b) => Number(a) - Number(b)).slice(0, 7)
         : [];
 
+      const badgeHtml = prod.badge
+        ? `<span class="badge badge-red">${esc(prod.badge)}</span>`
+        : `<span></span>`;
+      const stockHtml = availQty === 1
+        ? `<span class="badge badge-last">🔥 Осталась 1 шт.</span>`
+        : availQty > 1
+          ? `<span class="badge badge-stock">В наличии · ${availQty} шт.</span>`
+          : `<span class="badge badge-out">Под заказ / бронь</span>`;
+
       let specsHtml = "";
       if (hands.length) {
-        specsHtml += `<div><strong>Хват:</strong> ${hands.join(" / ")}</div>`;
+        specsHtml += `<div><strong>Хват:</strong> ${esc(hands.join(" / "))}</div>`;
       }
       if (sizes.length) {
-        specsHtml += `<div><strong>${meta.sizeLabel}:</strong> ${sizes.join(", ")}${matched.length > 6 ? "…" : ""}</div>`;
+        specsHtml += `<div><strong>${esc(meta.sizeLabel)}:</strong> ${esc(sizes.join(", "))}${matched.length > 6 ? "…" : ""}</div>`;
       }
       if (flexes.length) {
-        specsHtml += `<div><strong>Флекс:</strong> ${flexes.join(", ")}</div>`;
+        specsHtml += `<div><strong>Флекс:</strong> ${esc(flexes.join(", "))}</div>`;
       } else if (colors.length) {
-        specsHtml += `<div><strong>Цвет:</strong> ${colors.join(", ")}</div>`;
+        specsHtml += `<div><strong>Цвет:</strong> ${esc(colors.join(", "))}</div>`;
       } else if (prod.level) {
-        specsHtml += `<div><strong>Уровень:</strong> ${prod.level}</div>`;
+        specsHtml += `<div><strong>Уровень:</strong> ${esc(prod.level)}</div>`;
       }
 
       const secLabel = prod.section === "Полевые" ? "Полевые" : "Вратари";
+      const isFav = favorites.has(prod.id);
 
       return `
-        <article class="stick-card" style="animation-delay:${Math.min(idx * 25, 250)}ms" onclick="openOrderModal('${prod.id}')">
+        <article class="stick-card" style="animation-delay:${Math.min(idx * 25, 250)}ms" onclick="openOrderModal('${esc(prod.id)}')">
           <div class="card-stage">
-            <img src="${prod.image || "assets/logo.jpg"}" alt="${prod.brand} ${prod.model}" loading="lazy" />
+            <img src="${esc(prod.image || "assets/logo.jpg")}" alt="${esc(prod.brand)} ${esc(prod.model)}" loading="lazy" />
             <div class="card-badges">
               ${badgeHtml}
               ${stockHtml}
             </div>
+            <button type="button" class="card-fav-btn ${isFav ? "active" : ""}" title="В избранное" onclick="toggleFavorite('${esc(prod.id)}', event)">
+              ${isFav ? "♥" : "♡"}
+            </button>
             <span class="card-quick-hint">Смотреть фото и наличие</span>
           </div>
           <div class="card-body">
-            <div class="card-brand">${prod.brand} · ${secLabel} · ${prod.category}</div>
-            <h3 class="card-title">${prod.model}</h3>
+            <div class="card-brand">${esc(prod.brand)} · ${secLabel} · ${esc(prod.category)}</div>
+            <h3 class="card-title">${esc(prod.model)}</h3>
             <div class="card-specs-list">
               ${specsHtml}
             </div>
             <div class="card-footer">
               <span class="price-tag">${formatPrice(prod.price)}</span>
-              <button type="button" class="btn btn-red btn-sm" onclick="event.stopPropagation(); openOrderModal('${prod.id}')">Выбрать</button>
+              <button type="button" class="btn btn-red btn-sm" onclick="event.stopPropagation(); openOrderModal('${esc(prod.id)}')">Выбрать</button>
             </div>
           </div>
         </article>
@@ -428,17 +570,76 @@ function renderReviews() {
     .map((rev) => `
       <article class="review-card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong>${rev.author}</strong>
-          <span style="color:#f59e0b;">★★★★★</span>
+          <strong>${esc(rev.author)}</strong>
+          <span style="color:#fbbf24;">★★★★★</span>
         </div>
-        <div style="font-size:0.78rem; color:#10b981; font-weight:700;">● ${rev.dealType || "Отзыв покупателя"}</div>
-        <div style="font-size:0.82rem; color:#38bdf8; font-weight:700;">${rev.item}</div>
-        <p style="font-size:0.9rem; color:#cbd5e1;">${rev.text}</p>
-        <div style="font-size:0.76rem; color:#64748b;">${rev.date}</div>
+        <div style="font-size:0.78rem; color:#10b981; font-weight:700;">● ${esc(rev.dealType || "Отзыв покупателя")}</div>
+        <div style="font-size:0.82rem; color:#38bdf8; font-weight:700;">${esc(rev.item)}</div>
+        <p style="font-size:0.9rem; color:#cbd5e1;">${esc(rev.text)}</p>
+        <div style="font-size:0.76rem; color:#64748b;">${esc(rev.date)}</div>
       </article>
     `)
     .join("");
 }
+
+// Fullscreen Lightbox with touch swipe
+let lightboxImages = [];
+let lightboxIndex = 0;
+
+function openLightbox(images, startIndex = 0) {
+  lightboxImages = images && images.length ? images : ["assets/logo.jpg"];
+  lightboxIndex = Math.max(0, Math.min(startIndex, lightboxImages.length - 1));
+  renderLightbox();
+  document.getElementById("photoLightbox").classList.add("open");
+  syncTgBackButton();
+}
+
+function closeLightbox() {
+  document.getElementById("photoLightbox").classList.remove("open");
+  syncTgBackButton();
+}
+
+function renderLightbox() {
+  const img = document.getElementById("lightboxImg");
+  const counter = document.getElementById("lightboxCounter");
+  const prev = document.getElementById("lightboxPrev");
+  const next = document.getElementById("lightboxNext");
+  img.src = lightboxImages[lightboxIndex];
+  counter.textContent = `${lightboxIndex + 1} / ${lightboxImages.length}`;
+  const multi = lightboxImages.length > 1;
+  prev.style.display = multi ? "inline-flex" : "none";
+  next.style.display = multi ? "inline-flex" : "none";
+}
+
+function stepLightbox(delta) {
+  if (!lightboxImages.length) return;
+  lightboxIndex = (lightboxIndex + delta + lightboxImages.length) % lightboxImages.length;
+  renderLightbox();
+}
+
+document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+document.getElementById("lightboxPrev").addEventListener("click", () => stepLightbox(-1));
+document.getElementById("lightboxNext").addEventListener("click", () => stepLightbox(1));
+document.getElementById("photoLightbox").addEventListener("click", (e) => {
+  if (e.target.id === "photoLightbox") closeLightbox();
+});
+
+let lbTouchStartX = 0;
+document.getElementById("lightboxStage").addEventListener("touchstart", (e) => {
+  lbTouchStartX = e.touches[0].clientX;
+}, { passive: true });
+document.getElementById("lightboxStage").addEventListener("touchend", (e) => {
+  const dx = e.changedTouches[0].clientX - lbTouchStartX;
+  if (Math.abs(dx) > 45) stepLightbox(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+document.addEventListener("keydown", (e) => {
+  const lb = document.getElementById("photoLightbox");
+  if (!lb || !lb.classList.contains("open")) return;
+  if (e.key === "Escape") closeLightbox();
+  if (e.key === "ArrowLeft") stepLightbox(-1);
+  if (e.key === "ArrowRight") stepLightbox(1);
+});
 
 // Product Detail & Order Modal
 let activeOrder = null;
@@ -470,10 +671,40 @@ window.openOrderModal = function (prodId) {
     contactMethod: "Telegram"
   };
 
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set("product", prodId);
+    history.replaceState(null, "", url.pathname + url.search);
+  } catch (_) {}
+
   renderOrderModal();
   openModalEl("orderModal");
   tgHaptic("light");
 };
+
+function shareActiveProduct() {
+  if (!activeOrder?.product) return;
+  const p = activeOrder.product;
+  const url = `${window.location.origin}${window.location.pathname}?product=${encodeURIComponent(p.id)}`;
+  const title = `${p.brand} ${p.model} — Хоккейная Форма`;
+  if (navigator.share) {
+    navigator.share({ title, url }).catch(() => {});
+    return;
+  }
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => showStoreToast("🔗 Ссылка на товар скопирована!"));
+  } else {
+    showStoreToast(url);
+  }
+}
+
+function buildDirectTgUrl() {
+  const { product, hand, size, extra, color } = activeOrder;
+  const mgr = (storeData.settings?.managerTelegram || "@Roman_hockeynaya_forma").replace(/^@/, "");
+  const params = buildVariantSummary({ hand, size, extra, color });
+  const text = `Здравствуйте! Интересует ${product.brand} ${product.model} (${params}). Подскажите цену и наличие?`;
+  return `https://t.me/${mgr}?text=${encodeURIComponent(text)}`;
+}
 
 function renderOrderModal() {
   const { product, variants, activeImageIndex, contactMethod } = activeOrder;
@@ -481,7 +712,6 @@ function renderOrderModal() {
   const images = (product.images && product.images.length) ? product.images : [product.image || "assets/logo.jpg"];
   const mainImg = images[activeImageIndex] || images[0];
 
-  // Cascade selection: hand -> size -> extra -> color
   const hands = Array.from(new Set(variants.map((v) => v.hand || "").filter(Boolean)));
   if (hands.length && !hands.includes(activeOrder.hand)) activeOrder.hand = hands[0];
   const byHand = hands.length ? variants.filter((v) => (v.hand || "") === activeOrder.hand) : variants;
@@ -499,6 +729,7 @@ function renderOrderModal() {
 
   const exactVariant = byExtra.find((v) => (v.color || "Стандарт") === activeOrder.color) || byExtra[0];
   const maxQty = exactVariant ? Number(exactVariant.qty || 0) : Number(product.stock || 0);
+  if (maxQty > 0 && activeOrder.quantity > maxQty) activeOrder.quantity = maxQty;
 
   const placeholders = {
     Telegram: "@username или телефон",
@@ -506,53 +737,63 @@ function renderOrderModal() {
     "Звонок": "+7 (999) 000-00-00"
   };
 
-  const stockBadge = maxQty > 0
-    ? `<div style="font-size:0.86rem; color:#059669; font-weight:700; margin-bottom:14px;">● В наличии: ${maxQty} шт. (для выбранной конфигурации)</div>`
-    : `<div style="font-size:0.86rem; color:#d97706; font-weight:700; margin-bottom:14px;">● Под заказ / бронирование</div>`;
+  const stockBadge = maxQty === 1
+    ? `<div style="font-size:0.86rem; color:#fb923c; font-weight:800; margin-bottom:14px;">🔥 Осталась последняя 1 шт. (для выбранной конфигурации)</div>`
+    : maxQty > 1
+      ? `<div style="font-size:0.86rem; color:#10b981; font-weight:700; margin-bottom:14px;">● В наличии: ${maxQty} шт. (для выбранной конфигурации)</div>`
+      : `<div style="font-size:0.86rem; color:#fbbf24; font-weight:700; margin-bottom:14px;">● Под заказ / бронирование</div>`;
 
   const handHtml = hands.length ? `
-    <div class="param-label">Хват: <strong>${formatHandLabel(activeOrder.hand)}</strong></div>
+    <div class="param-label">Хват: <strong>${esc(formatHandLabel(activeOrder.hand))}</strong></div>
     <div class="param-boxes">
-      ${hands.map((h) => `<button type="button" class="param-box ${h === activeOrder.hand ? "active" : ""}" data-ohand="${h}">${formatHandLabel(h)}</button>`).join("")}
+      ${hands.map((h) => `<button type="button" class="param-box ${h === activeOrder.hand ? "active" : ""}" data-ohand="${esc(h)}">${esc(formatHandLabel(h))}</button>`).join("")}
     </div>
   ` : "";
 
   const sizeHtml = sizes.length ? `
-    <div class="param-label">${meta.sizeLabel}: <strong>${activeOrder.size}</strong></div>
+    <div class="param-label">${esc(meta.sizeLabel)}: <strong>${esc(activeOrder.size)}</strong></div>
     <div class="param-boxes">
-      ${sizes.map((sz) => `<button type="button" class="param-box ${sz === activeOrder.size ? "active" : ""}" data-osize="${sz}">${sz}</button>`).join("")}
+      ${sizes.map((sz) => `<button type="button" class="param-box ${sz === activeOrder.size ? "active" : ""}" data-osize="${esc(sz)}">${esc(sz)}</button>`).join("")}
     </div>
   ` : "";
 
   const extraHtml = extras.length > 1 || (product.category === "Игровые клюшки" && extras.length) ? `
-    <div class="param-label">${meta.extraLabel}: <strong>${activeOrder.extra}</strong></div>
+    <div class="param-label">${esc(meta.extraLabel)}: <strong>${esc(activeOrder.extra)}</strong></div>
     <div class="param-boxes">
-      ${extras.map((ex) => `<button type="button" class="param-box ${ex === activeOrder.extra ? "active" : ""}" data-oextra="${ex}">${ex}</button>`).join("")}
+      ${extras.map((ex) => `<button type="button" class="param-box ${ex === activeOrder.extra ? "active" : ""}" data-oextra="${esc(ex)}">${esc(ex)}</button>`).join("")}
     </div>
   ` : "";
 
   const colorHtml = colors.length && !(colors.length === 1 && colors[0] === "Стандарт") ? `
-    <div class="param-label">Цвет / Версия: <strong>${activeOrder.color}</strong></div>
+    <div class="param-label">Цвет / Версия: <strong>${esc(activeOrder.color)}</strong></div>
     <div class="param-boxes">
-      ${colors.map((col) => `<button type="button" class="param-box ${col === activeOrder.color ? "active" : ""}" data-ocolor="${col}">${col}</button>`).join("")}
+      ${colors.map((col) => `<button type="button" class="param-box ${col === activeOrder.color ? "active" : ""}" data-ocolor="${esc(col)}">${esc(col)}</button>`).join("")}
     </div>
   ` : "";
 
+  const isFav = favorites.has(product.id);
+  const directTgUrl = buildDirectTgUrl();
+
   document.getElementById("modalBody").innerHTML = `
-    <div class="breadcrumbs">
-      Главная — ${product.category} — <strong>${product.brand} ${product.model}</strong>
+    <div class="breadcrumbs" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding-right:42px;">
+      <span>Главная — ${esc(product.category)} — <strong>${esc(product.brand)} ${esc(product.model)}</strong></span>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-outline btn-sm" id="modalFavBtn" onclick="toggleFavorite('${esc(product.id)}')">${isFav ? "♥ В избранном" : "♡ В избранное"}</button>
+        <button type="button" class="btn btn-outline btn-sm" id="modalShareBtn">🔗 Поделиться</button>
+      </div>
     </div>
 
     <div class="product-detail-grid">
       <div>
-        <div class="gallery-main">
-          <img id="galleryMainImg" src="${mainImg}" alt="${product.brand} ${product.model}" />
+        <div class="gallery-main" id="galleryMainBox" title="Нажмите для увеличения">
+          <img id="galleryMainImg" src="${esc(mainImg)}" alt="${esc(product.brand)} ${esc(product.model)}" />
         </div>
+        <div style="font-size:0.74rem; color:#64748b; text-align:center; margin-bottom:8px;">🔍 Нажмите на фото для просмотра во весь экран</div>
         ${images.length > 1 ? `
           <div class="gallery-thumbs">
             ${images.map((img, idx) => `
               <button type="button" class="gallery-thumb ${idx === activeImageIndex ? "active" : ""}" data-img-idx="${idx}">
-                <img src="${img}" alt="Фото ${idx + 1}" />
+                <img src="${esc(img)}" alt="Фото ${idx + 1}" />
               </button>
             `).join("")}
           </div>
@@ -560,9 +801,9 @@ function renderOrderModal() {
       </div>
 
       <div>
-        <span class="promo-pill" style="background:var(--ice);">${meta.icon} ${product.category}</span>
+        <span class="promo-pill">${meta.icon} ${esc(product.category)}</span>
         <h2 class="font-display" style="font-size:1.75rem; line-height:1.1; margin-bottom:8px;">
-          ${product.brand} ${product.model}
+          ${esc(product.brand)} ${esc(product.model)}
         </h2>
         ${stockBadge}
         ${handHtml}
@@ -570,7 +811,7 @@ function renderOrderModal() {
         ${extraHtml}
         ${colorHtml}
 
-        ${product.description ? `<p style="font-size:0.88rem; color:#cbd5e1; margin:12px 0;">${product.description}</p>` : ""}
+        ${product.description ? `<p style="font-size:0.88rem; color:#cbd5e1; margin:12px 0;">${esc(product.description)}</p>` : ""}
 
         <button type="button" id="modalHelpLink" style="background:none; border:none; color:#38bdf8; font-size:0.84rem; font-weight:700; cursor:pointer; margin-bottom:14px;">
           🎯 Не уверены с размером? Помочь с подбором →
@@ -578,33 +819,37 @@ function renderOrderModal() {
 
         <div style="border-top:1px solid rgba(56,189,248,0.16); padding-top:12px; font-size:0.84rem; color:#94a3b8;">
           <div style="font-weight:800; color:#f8fafc; margin-bottom:6px;">Информация</div>
-          <div>Бренд: ${product.brand}</div>
-          <div>Раздел: ${product.category}${product.level ? ` (${product.level})` : ""}</div>
+          <div>Бренд: ${esc(product.brand)}</div>
+          <div>Раздел: ${esc(product.category)}${product.level ? ` (${esc(product.level)})` : ""}</div>
           <div>Доставка: СДЭК / ТК по всей РФ · Живые фото перед отправкой</div>
         </div>
       </div>
 
       <div class="order-action-card">
         <div class="font-display" style="font-size:1.9rem; line-height:1.05; margin-bottom:6px;">${formatPrice(product.price)}</div>
-        <div style="font-size:0.82rem; color:#6b7280; margin-bottom:12px;">
+        <div style="font-size:0.82rem; color:#94a3b8; margin-bottom:12px;">
           📦 Отправка по всей РФ · Консультация с Романом
         </div>
 
         <div class="form-group">
-          <span class="form-label">Количество</span>
+          <span class="form-label">Количество${maxQty > 0 ? ` (макс. ${maxQty} шт.)` : ""}</span>
           <div class="qty-stepper">
             <button type="button" class="qty-btn" id="modalQtyMinus">−</button>
             <strong style="min-width:26px; text-align:center;">${activeOrder.quantity}</strong>
-            <button type="button" class="qty-btn" id="modalQtyPlus">+</button>
+            <button type="button" class="qty-btn" id="modalQtyPlus" ${maxQty > 0 && activeOrder.quantity >= maxQty ? "disabled style='opacity:0.4;'" : ""}>+</button>
           </div>
         </div>
+
+        <a href="${esc(directTgUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-tg-direct full-width" style="margin-bottom:8px;">
+          💬 Уточнить цену в Telegram
+        </a>
 
         <button type="button" class="btn btn-red full-width" id="addToCartBtn" style="margin-bottom:14px;">
           🛒 Добавить в корзину
         </button>
 
         <div style="border-top:1px solid rgba(56,189,248,0.16); padding-top:12px; margin-bottom:10px; font-size:0.78rem; font-weight:700; color:#94a3b8; text-transform:uppercase;">
-          Или быстрая заявка / запрос цены:
+          Или быстрая заявка на сайте:
         </div>
 
         <form id="orderForm">
@@ -617,12 +862,12 @@ function renderOrderModal() {
 
           <div class="form-group">
             <label class="form-label">Ваше имя *</label>
-            <input id="clientName" class="input-light full-width" required placeholder="Александр" value="${getTgPrefillName()}" />
+            <input id="clientName" class="input-light full-width" required placeholder="Александр" value="${esc(getTgPrefillName())}" />
           </div>
 
           <div class="form-group">
-            <label class="form-label">Контакт (${contactMethod}) *</label>
-            <input id="contactValue" class="input-light full-width" required placeholder="${placeholders[contactMethod]}" value="${getTgPrefillContact(contactMethod)}" />
+            <label class="form-label">Контакт (${esc(contactMethod)}) *</label>
+            <input id="contactValue" class="input-light full-width" required placeholder="${esc(placeholders[contactMethod])}" value="${esc(getTgPrefillContact(contactMethod))}" />
           </div>
 
           <div class="form-group">
@@ -639,6 +884,9 @@ function renderOrderModal() {
   `;
 
   const body = document.getElementById("modalBody");
+  document.getElementById("galleryMainBox").addEventListener("click", () => openLightbox(images, activeImageIndex));
+  document.getElementById("modalShareBtn").addEventListener("click", shareActiveProduct);
+
   body.querySelectorAll("[data-img-idx]").forEach((b) =>
     b.addEventListener("click", () => {
       activeOrder.activeImageIndex = Number(b.dataset.imgIdx);
@@ -662,9 +910,14 @@ function renderOrderModal() {
     if (activeOrder.quantity > 1) { activeOrder.quantity -= 1; renderOrderModal(); }
   });
   document.getElementById("modalQtyPlus").addEventListener("click", () => {
-    activeOrder.quantity += 1; renderOrderModal();
+    if (maxQty > 0 && activeOrder.quantity >= maxQty) {
+      showStoreToast(`В наличии только ${maxQty} шт.`);
+      return;
+    }
+    activeOrder.quantity += 1;
+    renderOrderModal();
   });
-  document.getElementById("addToCartBtn").addEventListener("click", addCurrentToCart);
+  document.getElementById("addToCartBtn").addEventListener("click", () => addCurrentToCart(maxQty));
   document.getElementById("orderForm").addEventListener("submit", submitOrder);
 }
 
@@ -677,14 +930,16 @@ function buildVariantSummary(item) {
   return parts.join(" · ") || "Стандарт";
 }
 
-function addCurrentToCart() {
+function addCurrentToCart(maxQty = 0) {
   const { product, hand, size, extra, color, quantity } = activeOrder;
   const img = (product.images && product.images[0]) || product.image || "assets/logo.jpg";
   const existing = cart.find(
     (c) => c.productId === product.id && c.hand === hand && c.size === size && c.extra === extra && c.color === color
   );
   if (existing) {
-    existing.quantity += quantity;
+    const nextQty = existing.quantity + quantity;
+    existing.quantity = maxQty > 0 ? Math.min(nextQty, maxQty) : nextQty;
+    existing.maxQty = maxQty;
   } else {
     cart.push({
       productId: product.id,
@@ -696,7 +951,8 @@ function addCurrentToCart() {
       size,
       extra,
       color,
-      quantity
+      quantity,
+      maxQty
     });
   }
   saveCart();
@@ -720,7 +976,7 @@ function renderCartModal() {
       <div style="text-align:center; padding:36px 16px;">
         <div style="font-size:2.4rem; margin-bottom:10px;">🛒</div>
         <h2 class="font-display" style="font-size:1.6rem; margin-bottom:6px;">Корзина пуста</h2>
-        <p style="color:#6b7280; margin-bottom:18px;">Выберите нужную экипировку и размеры в каталоге — можно добавить сразу несколько позиций и оформить одной заявкой.</p>
+        <p style="color:#94a3b8; margin-bottom:18px;">Выберите нужную экипировку и размеры в каталоге — можно добавить сразу несколько позиций и оформить одной заявкой.</p>
         <button class="btn btn-red" onclick="closeModalEl('cartModal')">Перейти в каталог</button>
       </div>
     `;
@@ -744,10 +1000,10 @@ function renderCartModal() {
     <div style="max-height:280px; overflow-y:auto; margin-bottom:16px;">
       ${cart.map((item, idx) => `
         <div class="cart-item-row">
-          <img class="cart-item-img" src="${item.image}" alt="" />
+          <img class="cart-item-img" src="${esc(item.image)}" alt="" />
           <div>
-            <div style="font-weight:800; font-size:0.95rem;">${item.productName} <span style="font-weight:600; color:#6b7280; font-size:0.78rem;">(${item.category})</span></div>
-            <div style="font-size:0.8rem; color:#6b7280;">${buildVariantSummary(item)}</div>
+            <div style="font-weight:800; font-size:0.95rem;">${esc(item.productName)} <span style="font-weight:600; color:#94a3b8; font-size:0.78rem;">(${esc(item.category)})</span></div>
+            <div style="font-size:0.8rem; color:#94a3b8;">${esc(buildVariantSummary(item))}</div>
             <div style="font-weight:800; color:#38bdf8; font-size:0.88rem; margin-top:2px;">
               ${item.price ? formatPrice(item.price * item.quantity) : "Цена по запросу"}
             </div>
@@ -778,11 +1034,11 @@ function renderCartModal() {
       <div class="form-row-2">
         <div class="form-group">
           <label class="form-label">Ваше имя *</label>
-          <input id="cartClientName" class="input-light full-width" required placeholder="Александр" value="${getTgPrefillName()}" />
+          <input id="cartClientName" class="input-light full-width" required placeholder="Александр" value="${esc(getTgPrefillName())}" />
         </div>
         <div class="form-group">
-          <label class="form-label">Контакт (${cartMethod}) *</label>
-          <input id="cartContactValue" class="input-light full-width" required placeholder="${placeholders[cartMethod]}" value="${getTgPrefillContact(cartMethod)}" />
+          <label class="form-label">Контакт (${esc(cartMethod)}) *</label>
+          <input id="cartContactValue" class="input-light full-width" required placeholder="${esc(placeholders[cartMethod])}" value="${esc(getTgPrefillContact(cartMethod))}" />
         </div>
       </div>
 
@@ -808,6 +1064,11 @@ function renderCartModal() {
 
 window.updateCartQty = function (idx, delta) {
   if (!cart[idx]) return;
+  const maxQ = Number(cart[idx].maxQty || 0);
+  if (delta > 0 && maxQ > 0 && cart[idx].quantity >= maxQ) {
+    showStoreToast(`Максимум в наличии: ${maxQ} шт.`);
+    return;
+  }
   cart[idx].quantity += delta;
   if (cart[idx].quantity <= 0) cart.splice(idx, 1);
   saveCart();
@@ -855,9 +1116,9 @@ async function submitCartOrder(e) {
   document.getElementById("cartModalBody").innerHTML = `
     <div style="text-align:center; padding:28px 10px;">
       <div style="font-size:2.6rem; margin-bottom:10px;">✅</div>
-      <h3 class="font-display" style="font-size:1.75rem; margin-bottom:8px;">Заявка ${data.order.id} отправлена!</h3>
+      <h3 class="font-display" style="font-size:1.75rem; margin-bottom:8px;">Заявка ${esc(data.order.id)} отправлена!</h3>
       <p style="color:#cbd5e1; margin-bottom:20px;">
-        Все выбранные позиции отправлены менеджеру. Свяжемся с вами через <strong>${payload.contactMethod}</strong> (${payload.contactValue}) в ближайшее время!
+        Все выбранные позиции отправлены менеджеру. Свяжемся с вами через <strong>${esc(payload.contactMethod)}</strong> (${esc(payload.contactValue)}) в ближайшее время!
       </p>
       <button class="btn btn-red" onclick="closeModalEl('cartModal')">Вернуться в каталог</button>
     </div>
@@ -908,10 +1169,10 @@ async function submitOrder(e) {
   document.getElementById("modalBody").innerHTML = `
     <div style="text-align:center; padding:32px 10px;">
       <div style="font-size:2.8rem; margin-bottom:10px;">✅</div>
-      <h3 class="font-display" style="font-size:1.85rem; margin-bottom:8px;">Заявка ${data.order.id} принята!</h3>
+      <h3 class="font-display" style="font-size:1.85rem; margin-bottom:8px;">Заявка ${esc(data.order.id)} принята!</h3>
       <p style="color:#cbd5e1; max-width:480px; margin:0 auto 20px;">
-        Мы получили ваш запрос на <strong>${payload.productName}</strong> (${buildVariantSummary(payload)}).
-        Свяжемся с вами через <strong>${payload.contactMethod}</strong> (${payload.contactValue}) в ближайшее время!
+        Мы получили ваш запрос на <strong>${esc(payload.productName)}</strong> (${esc(buildVariantSummary(payload))}).
+        Свяжемся с вами через <strong>${esc(payload.contactMethod)}</strong> (${esc(payload.contactValue)}) в ближайшее время!
       </p>
       <button class="btn btn-red" onclick="closeModalEl('orderModal')">Вернуться в каталог</button>
     </div>
@@ -936,21 +1197,23 @@ function renderHelpModal() {
 
   document.getElementById("helpModalBody").innerHTML = `
     <h2 class="font-display" style="font-size:1.7rem; margin-bottom:6px;">🎯 Помощь с подбором экипировки</h2>
-    <p style="color:#6b7280; font-size:0.88rem; margin-bottom:16px;">
-      Укажите, что именно ищете (коньки, щитки, клюшка, шлем, нагрудник и т.д.) и параметры вратаря — Роман подберёт лучшие варианты из наличия.
+    <p style="color:#94a3b8; font-size:0.88rem; margin-bottom:16px;">
+      Укажите, что именно ищете (коньки, щитки, клюшка, шлем, нагрудник и т.д.) и параметры игрока/вратаря — Роман подберёт лучшие варианты из наличия.
     </p>
     <form id="helpForm">
       <div class="form-group">
         <label class="form-label">Что нужно подобрать? *</label>
         <select id="helpCategory" class="select-light full-width">
-          <option value="Вратарская клюшка">Вратарская клюшка</option>
+          <option value="Вратарская клюшка">Вратарская клюшка (20–27")</option>
+          <option value="Игровая клюшка">Игровая клюшка</option>
           <option value="Коньки вратарские">Коньки вратарские</option>
+          <option value="Коньки полевые">Коньки полевые</option>
           <option value="Щитки вратарские">Щитки вратарские</option>
           <option value="Руки (ловушка + блин)">Руки (ловушка + блин)</option>
-          <option value="Шлем вратарский">Шлем вратарский</option>
-          <option value="Нагрудник / Трусы">Нагрудник / Трусы</option>
+          <option value="Перчатки (краги)">Перчатки (краги)</option>
+          <option value="Шлем">Шлем</option>
+          <option value="Нагрудник / Трусы / Налокотники">Нагрудник / Трусы / Налокотники</option>
           <option value="Комплект экипировки">Полный комплект экипировки</option>
-          <option value="Игровая клюшка">Игровая клюшка</option>
         </select>
       </div>
       <div class="form-row-2">
@@ -972,11 +1235,11 @@ function renderHelpModal() {
       <div class="form-row-2">
         <div class="form-group">
           <label class="form-label">Ваше имя *</label>
-          <input id="helpName" class="input-light full-width" required placeholder="Дмитрий" value="${getTgPrefillName()}" />
+          <input id="helpName" class="input-light full-width" required placeholder="Дмитрий" value="${esc(getTgPrefillName())}" />
         </div>
         <div class="form-group">
-          <label class="form-label">Контакт (${helpMethod}) *</label>
-          <input id="helpContact" class="input-light full-width" required placeholder="${placeholders[helpMethod]}" value="${getTgPrefillContact(helpMethod)}" />
+          <label class="form-label">Контакт (${esc(helpMethod)}) *</label>
+          <input id="helpContact" class="input-light full-width" required placeholder="${esc(placeholders[helpMethod])}" value="${esc(getTgPrefillContact(helpMethod))}" />
         </div>
       </div>
       <button type="submit" class="btn btn-red full-width" id="submitHelpBtn">Отправить запрос на подбор</button>
@@ -1024,7 +1287,7 @@ function renderHelpModal() {
       document.getElementById("helpModalBody").innerHTML = `
         <div style="text-align:center; padding:24px 8px;">
           <div style="font-size:2.5rem; margin-bottom:8px;">✅</div>
-          <h3 class="font-display" style="font-size:1.6rem; margin-bottom:8px;">Запрос ${data.order.id} отправлен!</h3>
+          <h3 class="font-display" style="font-size:1.6rem; margin-bottom:8px;">Запрос ${esc(data.order.id)} отправлен!</h3>
           <p style="color:#cbd5e1; margin-bottom:18px;">Роман свяжется с вами в ближайшее время и предложит подходящие варианты из наличия.</p>
           <button class="btn btn-red" onclick="closeModalEl('helpModal')">Закрыть</button>
         </div>
@@ -1044,7 +1307,7 @@ window.openLegalModal = function (type) {
     body.innerHTML = `
       <h2 class="font-display" style="font-size:1.6rem; margin-bottom:12px;">Публичная оферта</h2>
       <p style="font-size:0.88rem; color:#cbd5e1; margin-bottom:10px;">
-        Настоящий каталог «Хоккейная Форма (вратари)» носит информационный характер. Оформление заявки не является публичной офертой по ст. 437 ГК РФ — точная стоимость, наличие и условия доставки подтверждаются менеджером при связи с клиентом.
+        Настоящий каталог «Хоккейная Форма» носит информационный характер. Оформление заявки не является публичной офертой по ст. 437 ГК РФ — точная стоимость, наличие и условия доставки подтверждаются менеджером при связи с клиентом.
       </p>
       <p style="font-size:0.88rem; color:#cbd5e1;">
         Перед отправкой мы присылаем подробные фотографии выбранной экипировки. Отправка осуществляется транспортными компаниями (СДЭК и др.) по всей России.
@@ -1071,6 +1334,13 @@ document.querySelectorAll("#sectionFilters .sec-btn").forEach((btn) => {
   });
 });
 
+document.getElementById("headerFavBtn").addEventListener("click", () => {
+  filterState.section = "FAV";
+  document.querySelectorAll("#sectionFilters .sec-btn").forEach((b) => b.classList.toggle("active", b.dataset.sec === "FAV"));
+  renderCatalog();
+  document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+});
+
 document.querySelectorAll("#categoryFilters .cat-tab").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.remove("active"));
@@ -1082,9 +1352,19 @@ document.querySelectorAll("#categoryFilters .cat-tab").forEach((btn) => {
     }
     if (filterState.category !== "Игровые клюшки" && filterState.category !== "ALL") {
       filterState.flex = "ALL";
-      const fs = document.getElementById("flexSelect");
-      if (fs) fs.value = "ALL";
+      document.getElementById("flexSelect").value = "ALL";
     }
+    if (filterState.category !== "Коньки" && filterState.category !== "ALL") {
+      filterState.skateSize = "ALL";
+      filterState.skateWidth = "ALL";
+      document.getElementById("skateSizeSelect").value = "ALL";
+      document.getElementById("skateWidthSelect").value = "ALL";
+    }
+    if (filterState.category !== "Щитки" && filterState.category !== "ALL") {
+      filterState.padSize = "ALL";
+      document.getElementById("padSizeSelect").value = "ALL";
+    }
+    syncContextualFilters();
     renderCatalog();
   });
 });
@@ -1097,9 +1377,15 @@ document.querySelectorAll("#goalieSizeFilters .filter-chip").forEach((btn) => {
     if (filterState.goalieStickSize !== "ALL") {
       filterState.category = "Вратарские клюшки";
       filterState.flex = "ALL";
-      const fs = document.getElementById("flexSelect");
-      if (fs) fs.value = "ALL";
+      filterState.skateSize = "ALL";
+      filterState.skateWidth = "ALL";
+      filterState.padSize = "ALL";
+      document.getElementById("flexSelect").value = "ALL";
+      document.getElementById("skateSizeSelect").value = "ALL";
+      document.getElementById("skateWidthSelect").value = "ALL";
+      document.getElementById("padSizeSelect").value = "ALL";
       document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.toggle("active", b.dataset.cat === "Вратарские клюшки"));
+      syncContextualFilters();
     }
     renderCatalog();
   });
@@ -1112,6 +1398,37 @@ document.getElementById("flexSelect").addEventListener("change", (e) => {
     filterState.goalieStickSize = "ALL";
     document.querySelectorAll("#goalieSizeFilters .filter-chip").forEach((c) => c.classList.toggle("active", c.dataset.gsize === "ALL"));
     document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.toggle("active", b.dataset.cat === "Игровые клюшки"));
+    syncContextualFilters();
+  }
+  renderCatalog();
+});
+
+document.getElementById("skateSizeSelect").addEventListener("change", (e) => {
+  filterState.skateSize = e.target.value;
+  if (filterState.skateSize !== "ALL") {
+    filterState.category = "Коньки";
+    document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.toggle("active", b.dataset.cat === "Коньки"));
+    syncContextualFilters();
+  }
+  renderCatalog();
+});
+
+document.getElementById("skateWidthSelect").addEventListener("change", (e) => {
+  filterState.skateWidth = e.target.value;
+  if (filterState.skateWidth !== "ALL") {
+    filterState.category = "Коньки";
+    document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.toggle("active", b.dataset.cat === "Коньки"));
+    syncContextualFilters();
+  }
+  renderCatalog();
+});
+
+document.getElementById("padSizeSelect").addEventListener("change", (e) => {
+  filterState.padSize = e.target.value;
+  if (filterState.padSize !== "ALL") {
+    filterState.category = "Щитки";
+    document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.toggle("active", b.dataset.cat === "Щитки"));
+    syncContextualFilters();
   }
   renderCatalog();
 });
@@ -1160,6 +1477,9 @@ document.getElementById("resetFiltersBtn").addEventListener("click", () => {
   filterState.category = "ALL";
   filterState.goalieStickSize = "ALL";
   filterState.flex = "ALL";
+  filterState.skateSize = "ALL";
+  filterState.skateWidth = "ALL";
+  filterState.padSize = "ALL";
   filterState.brand = "ALL";
   filterState.age = "ALL";
   filterState.color = "ALL";
@@ -1170,8 +1490,10 @@ document.getElementById("resetFiltersBtn").addEventListener("click", () => {
   document.getElementById("searchInput").value = "";
   document.getElementById("sortSelect").value = "default";
   document.getElementById("colorSelect").value = "ALL";
-  const fs = document.getElementById("flexSelect");
-  if (fs) fs.value = "ALL";
+  document.getElementById("flexSelect").value = "ALL";
+  document.getElementById("skateSizeSelect").value = "ALL";
+  document.getElementById("skateWidthSelect").value = "ALL";
+  document.getElementById("padSizeSelect").value = "ALL";
   document.getElementById("inStockOnly").checked = true;
   document.querySelectorAll("#sectionFilters .sec-btn").forEach((b) => b.classList.toggle("active", b.dataset.sec === "ALL"));
   document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.toggle("active", b.dataset.cat === "ALL"));
@@ -1179,6 +1501,7 @@ document.getElementById("resetFiltersBtn").addEventListener("click", () => {
   document.querySelectorAll("#handFilters .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.hand === "ALL"));
   document.querySelectorAll("#brandFilters .brand-item").forEach((b) => b.classList.toggle("active", b.dataset.brand === "ALL"));
   document.querySelectorAll("#ageFilters .filter-chip").forEach((b) => b.classList.toggle("active", b.dataset.age === "ALL"));
+  syncContextualFilters();
   renderCatalog();
 });
 
@@ -1207,5 +1530,6 @@ document.getElementById("closeLegalBtn").addEventListener("click", () => closeMo
   }
 });
 
+updateFavBadges();
 updateCartBadge();
 loadStore();

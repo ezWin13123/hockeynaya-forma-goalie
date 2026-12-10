@@ -266,6 +266,94 @@ def tg_api_call(token, method, payload=None, timeout=10):
         return json.loads(resp.read().decode("utf-8"))
 
 
+def tg_send_document(token, chat_id, filename, file_bytes, caption="", timeout=15):
+    """Send a file (e.g. db.json backup) to Telegram using multipart/form-data (stdlib only)."""
+    boundary = f"----HFGBoundary{secrets.token_hex(12)}"
+    lines = []
+    for field, val in (("chat_id", str(chat_id)), ("caption", caption), ("parse_mode", "HTML")):
+        lines.append(f"--{boundary}\r\n".encode("utf-8"))
+        lines.append(f'Content-Disposition: form-data; name="{field}"\r\n\r\n'.encode("utf-8"))
+        lines.append(f"{val}\r\n".encode("utf-8"))
+    lines.append(f"--{boundary}\r\n".encode("utf-8"))
+    lines.append(f'Content-Disposition: form-data; name="document"; filename="{filename}"\r\n'.encode("utf-8"))
+    lines.append(b"Content-Type: application/json\r\n\r\n")
+    lines.append(file_bytes)
+    lines.append(f"\r\n--{boundary}--\r\n".encode("utf-8"))
+    body = b"".join(lines)
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{token}/sendDocument",
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def notify_client_order_status(settings, order, new_status):
+    """Send polite status update to customer in Telegram if they ordered via Mini App."""
+    tg_user = order.get("tgUser") or {}
+    client_tg_id = tg_user.get("id")
+    if not client_tg_id:
+        return False
+    token = get_bot_token(settings)
+    if not token:
+        return False
+    oid = html.escape(str(order.get("id", "")))
+    pname = html.escape(str(order.get("productName") or "экипировка"))
+    if new_status == "in_progress":
+        msg = (
+            f"⏳ <b>Ваша заявка {oid} взята в работу!</b>\n\n"
+            f"Товар: {pname}\n"
+            f"Менеджер Роман скоро свяжется с вами с живыми фото и точной информацией.\n"
+            f"Связь напрямую: @Roman_hockeynaya_forma"
+        )
+    elif new_status == "done":
+        msg = (
+            f"✅ <b>Заявка {oid} завершена!</b>\n\n"
+            f"Спасибо за обращение в «Хоккейная Форма»!\n"
+            f"Будем рады вашему отзыву в чате @reviews_hockeynaya_forma ⭐"
+        )
+    else:
+        return False
+    try:
+        tg_api_call(token, "sendMessage", {
+            "chat_id": client_tg_id,
+            "text": msg,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+        }, timeout=6)
+        return True
+    except Exception:
+        return False
+
+
+def send_db_backup_to_admins(settings, reason="Ручной бэкап"):
+    token = get_bot_token(settings)
+    chat_ids = parse_admin_chat_ids(settings)
+    if not token or not chat_ids:
+        return {"ok": False, "error": "Telegram не настроен"}
+    db = read_db()
+    raw_bytes = json.dumps(db, ensure_ascii=False, indent=2).encode("utf-8")
+    stamp = datetime.now().strftime("%Y-%m-%d_%H-%M")
+    fname = f"hockeynaya-backup-{stamp}.json"
+    caption = (
+        f"💾 <b>Резервная копия базы — Хоккейная Форма</b>\n"
+        f"📌 {html.escape(reason)}\n"
+        f"📦 Товаров: {len(db.get('products', []))} · 📋 Заявок: {len(db.get('orders', []))}\n"
+        f"<i>Можно восстановить в админ-панели в 1 клик.</i>"
+    )
+    sent = 0
+    errors = []
+    for cid in chat_ids:
+        try:
+            tg_send_document(token, cid, fname, raw_bytes, caption=caption)
+            sent += 1
+        except Exception as exc:
+            errors.append(f"{cid}: {exc}")
+    return {"ok": sent > 0, "sentCount": sent, "totalAdmins": len(chat_ids), "errors": errors}
+
+
 def format_item_params(item):
     parts = []
     if item.get("hand"):
@@ -609,6 +697,7 @@ class TelegramBotRunner:
                         break
                 if updated_order:
                     write_db(db)
+                    notify_client_order_status(settings, updated_order, new_status)
                     status_names = {"in_progress": "⏳ В работе", "done": "✅ Завершён"}
                     tg_api_call(token, "answerCallbackQuery", {
                         "callback_query_id": cq_id,
@@ -976,6 +1065,28 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
             if not self._require_admin():
                 return
 
+            if path == "/api/admin/backup":
+                db = read_db()
+                res = send_db_backup_to_admins(db.get("settings", {}), reason="Ручной бэкап из админ-панели")
+                return self._send_json(200 if res.get("ok") else 400, res)
+
+            if path == "/api/admin/restore":
+                body = self._read_json_body(max_bytes=4 * 1024 * 1024)
+                if not isinstance(body, dict) or not isinstance(body.get("products"), list):
+                    return self._send_json(400, {"error": "Некорректный файл бэкапа (нужен JSON с массивом products)"})
+                cur_db = read_db()
+                restored_settings = body.get("settings") or cur_db.get("settings") or {}
+                restored_settings["telegramChatId"] = ", ".join(parse_admin_chat_ids(restored_settings))
+                new_db = {
+                    "settings": restored_settings,
+                    "products": body.get("products", []),
+                    "reviews": body.get("reviews", cur_db.get("reviews", [])),
+                    "orders": body.get("orders", cur_db.get("orders", [])),
+                }
+                write_db(new_db)
+                BOT_RUNNER.notify_settings_changed()
+                return self._send_json(200, {"ok": True, "products": len(new_db["products"]), "orders": len(new_db["orders"])})
+
             if path == "/api/test-telegram":
                 db = read_db()
                 settings = db.get("settings", {})
@@ -1085,8 +1196,36 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
                         updated = {**prod, **body, "id": prod_id}
                         p_val = updated.get("price")
                         updated["price"] = int(p_val) if p_val not in (None, "", 0) else None
-                        updated["stock"] = max(0, int(updated.get("stock", 0)))
                         updated["oldPrice"] = int(updated["oldPrice"]) if updated.get("oldPrice") else None
+
+                        # Keep stock and variants strictly synchronized!
+                        if "variants" in body and isinstance(body["variants"], list):
+                            updated["stock"] = sum(max(0, int(v.get("qty") or 0)) for v in updated["variants"])
+                        elif "stock" in body:
+                            new_stock = max(0, int(body.get("stock") or 0))
+                            updated["stock"] = new_stock
+                            variants = updated.get("variants") or []
+                            if variants:
+                                if new_stock == 0:
+                                    for v in variants:
+                                        v["qty"] = 0
+                                else:
+                                    cur_sum = sum(max(0, int(v.get("qty") or 0)) for v in variants)
+                                    diff = new_stock - cur_sum
+                                    if diff > 0:
+                                        variants[0]["qty"] = max(0, int(variants[0].get("qty") or 0)) + diff
+                                    elif diff < 0:
+                                        rem = -diff
+                                        for v in variants:
+                                            q = max(0, int(v.get("qty") or 0))
+                                            take = min(q, rem)
+                                            v["qty"] = q - take
+                                            rem -= take
+                                            if rem <= 0:
+                                                break
+                        else:
+                            updated["stock"] = max(0, int(updated.get("stock", 0)))
+
                         db["products"][idx] = updated
                         write_db(db)
                         return self._send_json(200, {"product": updated})
@@ -1101,8 +1240,11 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
                 db = read_db()
                 for idx, order in enumerate(db.get("orders", [])):
                     if order["id"] == order_id:
+                        prev_status = order.get("status")
                         db["orders"][idx]["status"] = new_status
                         write_db(db)
+                        if new_status != prev_status:
+                            notify_client_order_status(db.get("settings", {}), db["orders"][idx], new_status)
                         return self._send_json(200, {"order": db["orders"][idx]})
                 return self._send_json(404, {"error": "Order not found"})
 
