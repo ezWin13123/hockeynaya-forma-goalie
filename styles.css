@@ -796,22 +796,58 @@ button, input, select, textarea {
 }
 .lightbox-backdrop.open { display: flex; }
 .lightbox-stage {
-  max-width: 92vw;
-  max-height: 86vh;
+  max-width: 94vw;
+  max-height: 90vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
 }
-.lightbox-stage img {
-  max-width: 90vw;
-  max-height: 78vh;
-  object-fit: contain;
+.lightbox-img-wrap {
+  width: 90vw;
+  max-width: 860px;
+  height: 74vh;
+  overflow: hidden;
   border-radius: 14px;
   background: #ffffff;
-  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: zoom-in;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
 }
+.lightbox-img-wrap.zoomed { cursor: grab; }
+.lightbox-img-wrap.zoomed:active { cursor: grabbing; }
+.lightbox-img-wrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+  transition: transform 0.12s ease-out;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.lightbox-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.lb-ctrl-btn {
+  min-width: 38px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: #161f2e;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.lb-ctrl-btn:hover { background: var(--accent); }
 .lightbox-counter {
   font-size: 0.84rem;
   font-weight: 800;
@@ -1265,8 +1301,9 @@ button, input, select, textarea {
   .catalog-section { padding: 28px 0 48px; }
   .cat-tabs { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; overflow-x: visible; }
   .cat-tab { white-space: nowrap; padding: 6px 11px; font-size: 0.76rem; border-radius: 9px; }
-  .toolbar-right { width: 100%; }
-  .toolbar-right .input-light, .toolbar-right .select-light { width: 100%; min-width: 0 !important; }
+  .toolbar-right { width: 100%; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; }
+  .toolbar-right .input-light { flex: 1; min-width: 0 !important; width: auto; }
+  .toolbar-right #catalogCount { display: none; }
   .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .card-stage { height: 148px; padding: 8px; margin: 8px 8px 0; }
   .card-badges { top: 6px; left: 6px; right: 6px; gap: 4px; flex-wrap: wrap; }

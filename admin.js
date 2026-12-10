@@ -818,11 +818,12 @@ window.openProductModal = function (prodId = null) {
       </div>
 
       <div class="form-group">
-        <label class="form-label" id="variantsLabel" style="font-size:0.86rem; color:#f8fafc; margin-bottom:8px;">
-          Размеры и количество в наличии
+        <label class="form-label" id="variantsLabel" style="font-size:0.88rem; color:#f8fafc; margin-bottom:8px;">
+          Размеры и наличие
         </label>
         <div id="quickSizeBuilder" class="quick-size-box"></div>
-        <div id="variantsContainer" style="max-height:260px; overflow-y:auto; padding-right:2px;"></div>
+        <div id="variantsCountHeader" style="font-size:0.8rem; color:#94a3b8; font-weight:700; margin-bottom:6px;"></div>
+        <div id="variantsContainer"></div>
       </div>
 
       <button type="submit" class="btn btn-red full-width">
@@ -981,68 +982,80 @@ function renderQuickSizeBuilder() {
   if (!box) return;
   const cfg = getCatConfig(selectedCategory);
   const sec = document.getElementById("prSection")?.value || "Вратари";
-  if (cfg.hasHand && !cfg.handOptions.includes(quickHand)) quickHand = cfg.handOptions[0];
   const presets = getQuickPresets(selectedCategory, sec);
   const isPlayerStick = selectedCategory === "Игровые клюшки";
 
   box.innerHTML = `
-    <div style="font-size:0.78rem; color:#94a3b8; font-weight:700; margin-bottom:8px;">
-      👆 Нажмите на нужный размер — он сразу добавится в список ниже (повторное нажатие прибавит +1 шт.)
-    </div>
-    ${cfg.hasHand ? `
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-        <span style="font-size:0.78rem; color:#cbd5e1; font-weight:700;">Хват:</span>
-        ${cfg.handOptions.map((h) => `
-          <button type="button" class="qsize-btn ${quickHand === h ? "active" : ""}" data-qhand="${h}">
-            ${h === "L" ? "Левый (L)" : h === "R" ? "Правый (R)" : h}
-          </button>
-        `).join("")}
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:8px; align-items:end;">
+      <div>
+        <label class="form-label" style="margin-bottom:4px;">${isPlayerStick ? "Загиб *" : "Размер *"}</label>
+        <input id="addVarSize" list="varSizeHints" class="input-light full-width" style="padding:8px 10px;" placeholder="${esc(cfg.sizePlaceholder)}" />
+        <datalist id="varSizeHints">
+          ${(isPlayerStick ? ["P28", "P29", "P92", "W03", "W28"] : presets).map((sz) => `<option value='${esc(sz)}'></option>`).join("")}
+        </datalist>
       </div>
-    ` : ""}
-    ${isPlayerStick ? `
-      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-        <span style="font-size:0.78rem; color:#cbd5e1; font-weight:700;">Загиб:</span>
-        ${["P28", "P29", "P92", "W03", "W28"].map((c) => `
-          <button type="button" class="qsize-btn ${quickCurve === c ? "active" : ""}" data-qcurve="${c}">${c}</button>
-        `).join("")}
+      ${isPlayerStick ? `
+        <div>
+          <label class="form-label" style="margin-bottom:4px;">Флекс *</label>
+          <input id="addVarFlex" list="varFlexHints" class="input-light full-width" style="padding:8px 10px;" placeholder="75" />
+          <datalist id="varFlexHints">
+            ${["30","40","50","55","65","75","80","85","95"].map((f) => `<option value="${f}"></option>`).join("")}
+          </datalist>
+        </div>
+      ` : ""}
+      ${cfg.hasHand ? `
+        <div>
+          <label class="form-label" style="margin-bottom:4px;">Хват</label>
+          <select id="addVarHand" class="select-light full-width" style="padding:8px 10px;">
+            ${cfg.handOptions.map((h) => `<option value="${h}">${h === "L" ? "Левый (L)" : h === "R" ? "Правый (R)" : h}</option>`).join("")}
+          </select>
+        </div>
+      ` : ""}
+      <div>
+        <label class="form-label" style="margin-bottom:4px;">Цвет</label>
+        <input id="addVarColor" class="input-light full-width" style="padding:8px 10px;" placeholder="Стандарт" />
       </div>
-    ` : ""}
-    <div style="margin-bottom:10px;">
-      <span style="font-size:0.78rem; color:#cbd5e1; font-weight:700;">${isPlayerStick ? "Выберите флекс:" : "Выберите размер:"}</span>
-      <div class="quick-size-chips">
-        ${presets.map((sz) => `<button type="button" class="qsize-btn" data-qsize='${esc(sz)}'>+ ${esc(sz)}</button>`).join("")}
+      <div>
+        <label class="form-label" style="margin-bottom:4px;">Кол-во (шт.)</label>
+        <input id="addVarQty" type="number" min="1" value="1" class="input-light full-width" style="padding:8px 10px;" />
       </div>
     </div>
-    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding-top:8px; border-top:1px solid rgba(56,189,248,0.12);">
-      <input id="quickCustomSize" class="input-light" style="flex:1; min-width:130px; padding:7px 10px; font-size:0.82rem;" placeholder="Свой размер (напр. 7.5W)..." />
-      <input id="quickColorInput" class="input-light" style="flex:1; min-width:120px; padding:7px 10px; font-size:0.82rem;" placeholder="Цвет (необязательно)" />
-      <button type="button" class="btn btn-ice btn-sm" id="quickAddCustomBtn">+ Добавить</button>
-    </div>
+    <button type="button" class="btn btn-ice full-width" id="addSingleVarBtn" style="margin-top:10px; padding:9px 14px;">
+      + Добавить размер в список
+    </button>
   `;
 
-  box.querySelectorAll("[data-qhand]").forEach((b) =>
-    b.addEventListener("click", () => {
-      quickHand = b.dataset.qhand;
-      renderQuickSizeBuilder();
-    })
-  );
-  box.querySelectorAll("[data-qcurve]").forEach((b) =>
-    b.addEventListener("click", () => {
-      quickCurve = b.dataset.qcurve;
-      renderQuickSizeBuilder();
-    })
-  );
-  box.querySelectorAll("[data-qsize]").forEach((b) =>
-    b.addEventListener("click", () => addOrIncrementVariant(b.dataset.qsize))
-  );
-  document.getElementById("quickAddCustomBtn").addEventListener("click", () => {
-    const val = document.getElementById("quickCustomSize").value.trim();
-    if (!val) {
-      showToast("Введите размер");
+  document.getElementById("addSingleVarBtn").addEventListener("click", () => {
+    const sizeVal = document.getElementById("addVarSize").value.trim();
+    if (!sizeVal) {
+      showToast(isPlayerStick ? "Укажите загиб (например P29)" : "Укажите размер");
+      document.getElementById("addVarSize").focus();
       return;
     }
-    addOrIncrementVariant(val);
-    document.getElementById("quickCustomSize").value = "";
+    const flexVal = isPlayerStick ? (document.getElementById("addVarFlex")?.value.trim() || "75") : "";
+    const handVal = cfg.hasHand ? (document.getElementById("addVarHand")?.value || cfg.handOptions[0]) : "";
+    const colorVal = document.getElementById("addVarColor").value.trim() || "Стандарт";
+    const qtyVal = Math.max(1, Number(document.getElementById("addVarQty").value || 1));
+
+    const existingVar = editingVariants.find(
+      (v) => v.size === sizeVal && (v.extra || "") === flexVal && (v.hand || "") === handVal && (v.color || "Стандарт") === colorVal
+    );
+    if (existingVar) {
+      existingVar.qty = Number(existingVar.qty || 0) + qtyVal;
+    } else {
+      editingVariants.push({
+        hand: handVal,
+        size: sizeVal,
+        extra: flexVal,
+        color: colorVal,
+        qty: qtyVal
+      });
+    }
+    document.getElementById("addVarSize").value = "";
+    if (document.getElementById("addVarFlex")) document.getElementById("addVarFlex").value = "";
+    document.getElementById("addVarQty").value = "1";
+    renderVariantsEditor();
+    showToast(`Добавлен размер: ${sizeVal}`);
   });
 }
 
@@ -1071,8 +1084,15 @@ window.stepEditingVariantQty = function (i, delta) {
 
 function renderVariantsEditor() {
   const c = document.getElementById("variantsContainer");
+  const hdr = document.getElementById("variantsCountHeader");
+  if (hdr) {
+    const totalUnits = editingVariants.reduce((s, v) => s + Number(v.qty || 0), 0);
+    hdr.textContent = editingVariants.length
+      ? `Добавлено размеров: ${editingVariants.length} (всего в наличии: ${totalUnits} шт.)`
+      : "Список размеров пока пуст";
+  }
   if (!editingVariants.length) {
-    c.innerHTML = `<div style="text-align:center; padding:14px; color:#64748b; font-size:0.84rem; border:1px dashed var(--border); border-radius:10px;">Нажмите на любой размер выше, чтобы добавить его в наличие</div>`;
+    c.innerHTML = `<div style="text-align:center; padding:14px; color:#64748b; font-size:0.84rem; border:1px dashed var(--border); border-radius:10px;">Укажите размер выше и нажмите «+ Добавить размер в список»</div>`;
     return;
   }
 

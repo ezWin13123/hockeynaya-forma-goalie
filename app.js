@@ -697,13 +697,45 @@ function renderReviews() {
     .join("");
 }
 
-// Fullscreen Lightbox with touch swipe
+// Fullscreen Lightbox with Zoom (+ / - / double-tap / pinch / wheel) & Pan
 let lightboxImages = [];
 let lightboxIndex = 0;
+let lbScale = 1;
+let lbPanX = 0;
+let lbPanY = 0;
+
+function applyLightboxTransform(instant = false) {
+  const img = document.getElementById("lightboxImg");
+  const wrap = document.getElementById("lightboxImgWrap");
+  const zVal = document.getElementById("lightboxZoomVal");
+  if (!img) return;
+  if (lbScale <= 1) {
+    lbScale = 1;
+    lbPanX = 0;
+    lbPanY = 0;
+  }
+  img.style.transition = instant ? "none" : "transform 0.14s ease-out";
+  img.style.transform = `translate3d(${lbPanX}px, ${lbPanY}px, 0) scale(${lbScale})`;
+  if (wrap) wrap.classList.toggle("zoomed", lbScale > 1);
+  if (zVal) zVal.textContent = `${Math.round(lbScale * 100)}%`;
+}
+
+function setLightboxZoom(nextScale) {
+  lbScale = Math.max(1, Math.min(4, Number(nextScale)));
+  if (lbScale <= 1.02) {
+    lbScale = 1;
+    lbPanX = 0;
+    lbPanY = 0;
+  }
+  applyLightboxTransform(false);
+}
 
 function openLightbox(images, startIndex = 0) {
   lightboxImages = images && images.length ? images : ["assets/logo.jpg"];
   lightboxIndex = Math.max(0, Math.min(startIndex, lightboxImages.length - 1));
+  lbScale = 1;
+  lbPanX = 0;
+  lbPanY = 0;
   renderLightbox();
   document.getElementById("photoLightbox").classList.add("open");
   syncTgBackButton();
@@ -724,6 +756,10 @@ function renderLightbox() {
   const multi = lightboxImages.length > 1;
   prev.style.display = multi ? "inline-flex" : "none";
   next.style.display = multi ? "inline-flex" : "none";
+  lbScale = 1;
+  lbPanX = 0;
+  lbPanY = 0;
+  applyLightboxTransform(true);
 }
 
 function stepLightbox(delta) {
@@ -735,17 +771,108 @@ function stepLightbox(delta) {
 document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
 document.getElementById("lightboxPrev").addEventListener("click", () => stepLightbox(-1));
 document.getElementById("lightboxNext").addEventListener("click", () => stepLightbox(1));
+document.getElementById("lbZoomIn").addEventListener("click", () => setLightboxZoom(lbScale + 0.6));
+document.getElementById("lbZoomOut").addEventListener("click", () => setLightboxZoom(lbScale - 0.6));
+document.getElementById("lbZoomReset").addEventListener("click", () => setLightboxZoom(1));
 document.getElementById("photoLightbox").addEventListener("click", (e) => {
   if (e.target.id === "photoLightbox") closeLightbox();
 });
 
-let lbTouchStartX = 0;
-document.getElementById("lightboxStage").addEventListener("touchstart", (e) => {
-  lbTouchStartX = e.touches[0].clientX;
+const lbWrap = document.getElementById("lightboxImgWrap");
+let lbDragging = false;
+let lbDragStartX = 0;
+let lbDragStartY = 0;
+let lbBasePanX = 0;
+let lbBasePanY = 0;
+let lbLastTap = 0;
+let lbPinchStartDist = 0;
+let lbPinchStartScale = 1;
+let lbSwipeStartX = 0;
+
+// Mouse wheel zoom on desktop
+lbWrap.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  setLightboxZoom(lbScale + (e.deltaY < 0 ? 0.35 : -0.35));
+}, { passive: false });
+
+// Double click to zoom on desktop
+lbWrap.addEventListener("dblclick", () => {
+  setLightboxZoom(lbScale > 1.2 ? 1 : 2.3);
+});
+
+// Mouse drag when zoomed
+lbWrap.addEventListener("mousedown", (e) => {
+  if (lbScale <= 1) return;
+  lbDragging = true;
+  lbDragStartX = e.clientX;
+  lbDragStartY = e.clientY;
+  lbBasePanX = lbPanX;
+  lbBasePanY = lbPanY;
+});
+window.addEventListener("mousemove", (e) => {
+  if (!lbDragging) return;
+  lbPanX = lbBasePanX + (e.clientX - lbDragStartX);
+  lbPanY = lbBasePanY + (e.clientY - lbDragStartY);
+  applyLightboxTransform(true);
+});
+window.addEventListener("mouseup", () => { lbDragging = false; });
+
+// Touch: pinch-to-zoom, pan when zoomed, double-tap zoom, swipe when 1x
+lbWrap.addEventListener("touchstart", (e) => {
+  if (e.touches.length === 2) {
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    lbPinchStartDist = Math.hypot(dx, dy);
+    lbPinchStartScale = lbScale;
+    lbDragging = false;
+    return;
+  }
+  if (e.touches.length === 1) {
+    const now = Date.now();
+    if (now - lbLastTap < 280) {
+      setLightboxZoom(lbScale > 1.2 ? 1 : 2.3);
+      lbLastTap = 0;
+      return;
+    }
+    lbLastTap = now;
+    lbSwipeStartX = e.touches[0].clientX;
+    if (lbScale > 1) {
+      lbDragging = true;
+      lbDragStartX = e.touches[0].clientX;
+      lbDragStartY = e.touches[0].clientY;
+      lbBasePanX = lbPanX;
+      lbBasePanY = lbPanY;
+    }
+  }
 }, { passive: true });
-document.getElementById("lightboxStage").addEventListener("touchend", (e) => {
-  const dx = e.changedTouches[0].clientX - lbTouchStartX;
-  if (Math.abs(dx) > 45) stepLightbox(dx < 0 ? 1 : -1);
+
+lbWrap.addEventListener("touchmove", (e) => {
+  if (e.touches.length === 2 && lbPinchStartDist > 0) {
+    e.preventDefault();
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    const dist = Math.hypot(dx, dy);
+    lbScale = Math.max(1, Math.min(4, lbPinchStartScale * (dist / lbPinchStartDist)));
+    applyLightboxTransform(true);
+    return;
+  }
+  if (e.touches.length === 1 && lbDragging && lbScale > 1) {
+    e.preventDefault();
+    lbPanX = lbBasePanX + (e.touches[0].clientX - lbDragStartX);
+    lbPanY = lbBasePanY + (e.touches[0].clientY - lbDragStartY);
+    applyLightboxTransform(true);
+  }
+}, { passive: false });
+
+lbWrap.addEventListener("touchend", (e) => {
+  if (e.touches.length < 2) lbPinchStartDist = 0;
+  if (e.touches.length === 0) {
+    if (lbScale <= 1 && !lbDragging && e.changedTouches.length === 1) {
+      const dx = e.changedTouches[0].clientX - lbSwipeStartX;
+      if (Math.abs(dx) > 50) stepLightbox(dx < 0 ? 1 : -1);
+    }
+    lbDragging = false;
+  }
 }, { passive: true });
 
 document.addEventListener("keydown", (e) => {
@@ -1578,11 +1705,6 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   renderCatalog();
 });
 
-document.getElementById("sortSelect").addEventListener("change", (e) => {
-  filterState.sort = e.target.value;
-  renderCatalog();
-});
-
 document.getElementById("resetFiltersBtn").addEventListener("click", () => {
   filterState.section = "ALL";
   filterState.hand = "ALL";
@@ -1597,10 +1719,8 @@ document.getElementById("resetFiltersBtn").addEventListener("click", () => {
   filterState.color = "ALL";
   filterState.inStockOnly = true;
   filterState.search = "";
-  filterState.sort = "default";
 
   document.getElementById("searchInput").value = "";
-  document.getElementById("sortSelect").value = "default";
   document.getElementById("colorSelect").value = "ALL";
   document.getElementById("flexSelect").value = "ALL";
   document.getElementById("skateSizeSelect").value = "ALL";

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Хоккейная Форма — Вратарская и полевая экипировка</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -132,23 +132,15 @@
           </div>
 
           <div class="toolbar-right">
-            <input type="text" id="searchInput" class="input-light" placeholder="Поиск модели, размера..." style="min-width:210px;" />
-            <select id="sortSelect" class="select-light">
-              <option value="default">По умолчанию</option>
-              <option value="stock-desc">Больше в наличии</option>
-              <option value="price-asc">Сначала дешевле</option>
-              <option value="price-desc">Сначала дороже</option>
-            </select>
+            <input type="text" id="searchInput" class="input-light" placeholder="Поиск модели, размера..." style="min-width:200px; flex:1;" />
+            <button type="button" class="btn btn-outline btn-sm mobile-filter-toggle" id="mobileFilterToggle">
+              ⚙️ Фильтры
+            </button>
             <span style="font-size:0.84rem; font-weight:700; color:var(--muted);" id="catalogCount">71 модель</span>
           </div>
         </div>
 
         <div class="shop-layout">
-          <div class="mobile-filter-row">
-            <button type="button" class="btn btn-outline btn-sm mobile-filter-toggle" id="mobileFilterToggle">
-              ⚙️ Фильтры
-            </button>
-          </div>
           <aside class="sidebar" id="filterSidebar">
             <div class="filter-card">
               <div class="filter-header">
@@ -435,13 +427,21 @@
     </button>
   </div>
 
-  <!-- Fullscreen Photo Lightbox -->
+  <!-- Fullscreen Photo Lightbox with Zoom & Pan -->
   <div class="lightbox-backdrop" id="photoLightbox">
     <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Закрыть">×</button>
     <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Предыдущее фото">‹</button>
     <div class="lightbox-stage" id="lightboxStage">
-      <img id="lightboxImg" src="" alt="Просмотр фото" />
-      <div class="lightbox-counter" id="lightboxCounter">1 / 1</div>
+      <div class="lightbox-img-wrap" id="lightboxImgWrap">
+        <img id="lightboxImg" src="" alt="Просмотр фото" draggable="false" />
+      </div>
+      <div class="lightbox-controls">
+        <button type="button" class="lb-ctrl-btn" id="lbZoomOut" title="Уменьшить">−</button>
+        <span class="lightbox-counter" id="lightboxZoomVal">100%</span>
+        <button type="button" class="lb-ctrl-btn" id="lbZoomIn" title="Приблизить">+</button>
+        <button type="button" class="lb-ctrl-btn" id="lbZoomReset" title="Сбросить">1:1</button>
+        <span class="lightbox-counter" id="lightboxCounter">1 / 1</span>
+      </div>
     </div>
     <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Следующее фото">›</button>
   </div>
