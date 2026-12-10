@@ -346,7 +346,7 @@
                          "stock":  1,
                          "badge":  "Топ",
                          "active":  true,
-                         "image":  "a",
+                         "image":  "assets/products/warrior-v4-rtl-stick-0.jpg",
                          "images":  [
                                         "assets/products/warrior-v4-rtl-stick-0.jpg"
                                     ],
@@ -382,7 +382,7 @@
                          "stock":  3,
                          "badge":  "Остатки",
                          "active":  true,
-                         "image":  "a",
+                         "image":  "assets/products/warrior-v4-stick-0.jpg",
                          "images":  [
                                         "assets/products/warrior-v4-stick-0.jpg"
                                     ],
@@ -1070,7 +1070,7 @@
                          "stock":  1,
                          "badge":  "Топ",
                          "active":  true,
-                         "image":  "a",
+                         "image":  "assets/products/warrior-g7-rtl-pads-0.jpg",
                          "images":  [
                                         "assets/products/warrior-g7-rtl-pads-0.jpg"
                                     ],
@@ -1350,7 +1350,7 @@
                          "stock":  1,
                          "badge":  "Новинка 2026",
                          "active":  true,
-                         "image":  "a",
+                         "image":  "assets/products/warrior-s30-gloves-0.jpg",
                          "images":  [
                                         "assets/products/warrior-s30-gloves-0.jpg"
                                     ],
@@ -1510,7 +1510,7 @@
                          "stock":  1,
                          "badge":  "Рекомендуем",
                          "active":  true,
-                         "image":  "a",
+                         "image":  "assets/products/warrior-rf2-plus-mask-0.jpg",
                          "images":  [
                                         "assets/products/warrior-rf2-plus-mask-0.jpg"
                                     ],
@@ -1832,7 +1832,7 @@
                          "stock":  3,
                          "badge":  "",
                          "active":  true,
-                         "image":  "a",
+                         "image":  "assets/products/warrior-rx5-pants-0.jpg",
                          "images":  [
                                         "assets/products/warrior-rx5-pants-0.jpg"
                                     ],
@@ -1876,7 +1876,7 @@
                          "stock":  1,
                          "badge":  "",
                          "active":  true,
-                         "image":  "a",
+                         "image":  "assets/products/warrior-rx4e-pants-0.jpg",
                          "images":  [
                                         "assets/products/warrior-rx4e-pants-0.jpg"
                                     ],
@@ -2051,8 +2051,10 @@
                          "stock":  13,
                          "badge":  "Снижение цены",
                          "active":  true,
-                         "image":  "a",
-                         "images":  "assets/products/pl-ccm-ft8-pro-stick-0.jpg",
+                         "image":  "assets/products/pl-ccm-ft8-pro-stick-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-ccm-ft8-pro-stick-0.jpg"
+                                    ],
                          "description":  "Топовая игровая клюшка CCM JetSpeed FT8 PRO. Декабрьское снижение цен! Разные загибы и флексы в наличии.",
                          "variants":  [
                                           {
@@ -2136,8 +2138,10 @@
                          "stock":  7,
                          "badge":  "Новинка",
                          "active":  true,
-                         "image":  "a",
-                         "images":  "assets/products/pl-ccm-trigger10-pro-stick-0.jpg",
+                         "image":  "assets/products/pl-ccm-trigger10-pro-stick-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-ccm-trigger10-pro-stick-0.jpg"
+                                    ],
                          "description":  "Профессиональная клюшка CCM Ribcor Trigger 10 PRO с низкой точкой прогиба. Последние остатки.",
                          "variants":  [
                                           {
@@ -2193,8 +2197,10 @@
                          "stock":  8,
                          "badge":  "Снижение цены",
                          "active":  true,
-                         "image":  "a",
-                         "images":  "assets/products/pl-ccm-trigger-ft7-sticks-0.jpg",
+                         "image":  "assets/products/pl-ccm-trigger-ft7-sticks-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-ccm-trigger-ft7-sticks-0.jpg"
+                                    ],
                          "description":  "Подборка топовых клюшек CCM Trigger 8 PRO, Trigger 9 PRO и JetSpeed FT7 PRO по сниженной цене.",
                          "variants":  [
                                           {
@@ -2272,8 +2278,10 @@
                          "stock":  13,
                          "badge":  "Остатки",
                          "active":  true,
-                         "image":  "a",
-                         "images":  "assets/products/pl-warrior-novium2-pro-stick-0.jpg",
+                         "image":  "assets/products/pl-warrior-novium2-pro-stick-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-novium2-pro-stick-0.jpg"
+                                    ],
                          "description":  "Профессиональная игровая клюшка Warrior Novium 2 PRO со средней точкой прогиба. Остатки в наличии.",
                          "variants":  [
                                           {
@@ -2582,8 +2590,10 @@
                          "stock":  16,
                          "badge":  "Топ",
                          "active":  true,
-                         "image":  "a",
-                         "images":  "assets/products/pl-warrior-alpha-lx3-pro-stick-0.jpg",
+                         "image":  "assets/products/pl-warrior-alpha-lx3-pro-stick-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-alpha-lx3-pro-stick-0.jpg"
+                                    ],
                          "description":  "Топовая игровая клюшка Warrior Alpha LX3 PRO — вся линейка от 40 до 95 флекса!",
                          "variants":  [
                                           {
@@ -2723,8 +2733,10 @@
                          "stock":  3,
                          "badge":  "Распродажа",
                          "active":  true,
-                         "image":  "a",
-                         "images":  "assets/products/pl-bauer-flylite-ag5nt-stick-0.jpg",
+                         "image":  "assets/products/pl-bauer-flylite-ag5nt-stick-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-bauer-flylite-ag5nt-stick-0.jpg"
+                                    ],
                          "description":  "Распродажа топовых юниорских клюшек Bauer Vapor FlyLite и Bauer AG5NT.",
                          "variants":  [
                                           {
@@ -3256,8 +3268,10 @@
                          "stock":  1,
                          "badge":  "",
                          "active":  true,
-                         "image":  "a",
-                         "images":  "assets/products/pl-bauer-supreme-m40-skates-0.jpg",
+                         "image":  "assets/products/pl-bauer-supreme-m40-skates-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-bauer-supreme-m40-skates-0.jpg"
+                                    ],
                          "description":  "Юниорские коньки Bauer Supreme M40.",
                          "variants":  [
                                           {
@@ -3337,8 +3351,10 @@
                          "stock":  2,
                          "badge":  "",
                          "active":  true,
-                         "image":  "a",
-                         "images":  "assets/products/pl-bauer-vapor-3x-skates-0.jpg",
+                         "image":  "assets/products/pl-bauer-vapor-3x-skates-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-bauer-vapor-3x-skates-0.jpg"
+                                    ],
                          "description":  "Переходные коньки Bauer Vapor 3X INT в полнотах FIT2 и FIT3.",
                          "variants":  [
                                           {
@@ -3924,8 +3940,10 @@
                          "stock":  1,
                          "badge":  "",
                          "active":  true,
-                         "image":  "a",
-                         "images":  "assets/products/pl-ccm-ft6-pro-shins-0.jpg",
+                         "image":  "assets/products/pl-ccm-ft6-pro-shins-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-ccm-ft6-pro-shins-0.jpg"
+                                    ],
                          "description":  "Лёгкие профессиональные полевые щитки CCM JetSpeed FT6 PRO.",
                          "variants":  [
                                           {
@@ -4042,8 +4060,10 @@
                          "stock":  12,
                          "badge":  "Хит",
                          "active":  true,
-                         "image":  "a",
-                         "images":  "assets/products/pl-bauer-mach-elbows-0.jpg",
+                         "image":  "assets/products/pl-bauer-mach-elbows-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-bauer-mach-elbows-0.jpg"
+                                    ],
                          "description":  "Профессиональные налокотники Bauer Supreme MACH — все размеры от JR S до SR XL!",
                          "variants":  [
                                           {
@@ -4162,8 +4182,10 @@
                          "stock":  5,
                          "badge":  "Топ",
                          "active":  true,
-                         "image":  "a",
-                         "images":  "assets/products/pl-warrior-alpha-pro-elbows-0.jpg",
+                         "image":  "assets/products/pl-warrior-alpha-pro-elbows-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-alpha-pro-elbows-0.jpg"
+                                    ],
                          "description":  "Профессиональные налокотники Warrior ALPHA PRO.",
                          "variants":  [
                                           {

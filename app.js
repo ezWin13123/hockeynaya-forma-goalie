@@ -951,7 +951,8 @@ function buildDirectTgUrl() {
 function renderOrderModal() {
   const { product, variants, activeImageIndex, contactMethod } = activeOrder;
   const meta = getCatMeta(product.category);
-  const images = (product.images && product.images.length) ? product.images : [product.image || "assets/logo.jpg"];
+  const rawImgs = Array.isArray(product.images) ? product.images : (product.images ? [product.images] : []);
+  const images = rawImgs.length ? rawImgs : [product.image || "assets/logo.jpg"];
   const mainImg = images[activeImageIndex] || images[0];
 
   const hands = Array.from(new Set(variants.map((v) => v.hand || "").filter(Boolean)));
@@ -1704,6 +1705,22 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   filterState.search = e.target.value;
   renderCatalog();
 });
+
+document.getElementById("searchInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    e.target.blur();
+  }
+});
+
+// Close mobile keyboard immediately when tapping outside any input/textarea/select
+document.addEventListener("touchstart", (e) => {
+  const active = document.activeElement;
+  if (!active || !["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) return;
+  if (!e.target.closest("input, textarea, select, label")) {
+    active.blur();
+  }
+}, { passive: true });
 
 document.getElementById("resetFiltersBtn").addEventListener("click", () => {
   filterState.section = "ALL";

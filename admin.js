@@ -1129,6 +1129,15 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
   });
 });
 
+// Close mobile keyboard when tapping outside inputs
+document.addEventListener("touchstart", (e) => {
+  const active = document.activeElement;
+  if (!active || !["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) return;
+  if (!e.target.closest("input, textarea, select, label")) {
+    active.blur();
+  }
+}, { passive: true });
+
 (async () => {
   if (sessionStorage.getItem("hfg_admin_token")) {
     enterAdmin();
