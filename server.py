@@ -291,7 +291,10 @@ def tg_send_document(token, chat_id, filename, file_bytes, caption="", timeout=1
 
 
 def notify_client_order_status(settings, order, new_status):
-    """Send polite status update to customer in Telegram if they ordered via Mini App."""
+    """Send polite status update to customer in Telegram AT MOST ONCE per status."""
+    notified = order.setdefault("notifiedStatuses", [])
+    if new_status in notified:
+        return False
     tg_user = order.get("tgUser") or {}
     client_tg_id = tg_user.get("id")
     if not client_tg_id:
@@ -323,6 +326,7 @@ def notify_client_order_status(settings, order, new_status):
             "parse_mode": "HTML",
             "disable_web_page_preview": True,
         }, timeout=6)
+        notified.append(new_status)
         return True
     except Exception:
         return False
@@ -463,10 +467,15 @@ def build_order_keyboard(order):
         rows.append([{"text": "💬 Написать в WhatsApp", "url": f"https://wa.me/{phone_digits}"}])
 
     oid = order.get("id", "")
-    rows.append([
-        {"text": "⏳ В работу", "callback_data": f"order_status:{oid}:in_progress"},
-        {"text": "✅ Завершить", "callback_data": f"order_status:{oid}:done"},
-    ])
+    status = order.get("status", "new")
+    action_row = []
+    if status == "new":
+        action_row.append({"text": "⏳ В работу", "callback_data": f"order_status:{oid}:in_progress"})
+        action_row.append({"text": "✅ Завершить", "callback_data": f"order_status:{oid}:done"})
+    elif status == "in_progress":
+        action_row.append({"text": "✅ Завершить", "callback_data": f"order_status:{oid}:done"})
+    if action_row:
+        rows.append(action_row)
     return {"inline_keyboard": rows}
 
 
@@ -747,19 +756,30 @@ class TelegramBotRunner:
                     return
                 db = read_db()
                 updated_order = None
+                already_same = False
                 for idx, order in enumerate(db.get("orders", [])):
                     if order.get("id") == order_id:
+                        if order.get("status") == new_status:
+                            already_same = True
+                            updated_order = db["orders"][idx]
+                            break
                         db["orders"][idx]["status"] = new_status
                         updated_order = db["orders"][idx]
                         break
                 if updated_order:
-                    write_db(db)
-                    notify_client_order_status(settings, updated_order, new_status)
                     status_names = {"in_progress": "⏳ В работе", "done": "✅ Завершён"}
-                    tg_api_call(token, "answerCallbackQuery", {
-                        "callback_query_id": cq_id,
-                        "text": f"Заказ {order_id}: {status_names.get(new_status, new_status)}",
-                    })
+                    if already_same:
+                        tg_api_call(token, "answerCallbackQuery", {
+                            "callback_query_id": cq_id,
+                            "text": f"Уже в статусе: {status_names.get(new_status, new_status)}",
+                        })
+                    else:
+                        notify_client_order_status(settings, updated_order, new_status)
+                        write_db(db)
+                        tg_api_call(token, "answerCallbackQuery", {
+                            "callback_query_id": cq_id,
+                            "text": f"Заказ {order_id}: {status_names.get(new_status, new_status)}",
+                        })
                     msg = cq.get("message") or {}
                     if msg.get("chat", {}).get("id") and msg.get("message_id"):
                         try:
@@ -1304,9 +1324,9 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
                     if order["id"] == order_id:
                         prev_status = order.get("status")
                         db["orders"][idx]["status"] = new_status
-                        write_db(db)
                         if new_status != prev_status:
                             notify_client_order_status(db.get("settings", {}), db["orders"][idx], new_status)
+                        write_db(db)
                         return self._send_json(200, {"order": db["orders"][idx]})
                 return self._send_json(404, {"error": "Order not found"})
 
