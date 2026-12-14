@@ -904,13 +904,7 @@ function shareActiveProduct() {
   }
 }
 
-function buildDirectTgUrl() {
-  const { product, hand, size, extra, color } = activeOrder;
-  const mgr = (storeData.settings?.managerTelegram || "@Roman_hockeynaya_forma").replace(/^@/, "");
-  const params = buildVariantSummary({ hand, size, extra, color });
-  const text = `Здравствуйте! Интересует ${product.brand} ${product.model} (${params}). Подскажите цену и наличие?`;
-  return `https://t.me/${mgr}?text=${encodeURIComponent(text)}`;
-}
+// Removed unused buildDirectTgUrl helper
 
 function renderOrderModal() {
   const { product, variants, activeImageIndex, contactMethod } = activeOrder;
@@ -1044,16 +1038,16 @@ function renderOrderModal() {
               <div class="form-row-2">
                 <div class="form-group">
                   <label class="form-label">Ваше имя *</label>
-                  <input id="clientName" class="input-light full-width" required placeholder="Александр" value="${esc(getTgPrefillName())}" />
+                  <input id="clientName" class="input-light full-width" required placeholder="Александр" value="${esc(activeOrder.draftName ?? getTgPrefillName())}" />
                 </div>
                 <div class="form-group">
                   <label class="form-label">Контакт (${esc(contactMethod)}) *</label>
-                  <input id="contactValue" class="input-light full-width" required placeholder="${esc(placeholders[contactMethod])}" value="${esc(getTgPrefillContact(contactMethod))}" />
+                  <input id="contactValue" class="input-light full-width" required placeholder="${esc(placeholders[contactMethod])}" value="${esc(activeOrder.draftContact || getTgPrefillContact(contactMethod))}" />
                 </div>
               </div>
               <div class="form-group">
                 <label class="form-label">Город доставки / комментарий</label>
-                <input id="orderComment" class="input-light full-width" placeholder="СДЭК в ваш город..." />
+                <input id="orderComment" class="input-light full-width" placeholder="СДЭК в ваш город..." value="${esc(activeOrder.draftComment || "")}" />
               </div>
               <button type="submit" class="btn btn-red full-width" id="submitOrderBtn">
                 Отправить заявку
@@ -1086,7 +1080,13 @@ function renderOrderModal() {
   body.querySelectorAll("[data-osize]").forEach((b) => b.addEventListener("click", () => { activeOrder.size = b.dataset.osize; renderOrderModal(); }));
   body.querySelectorAll("[data-oextra]").forEach((b) => b.addEventListener("click", () => { activeOrder.extra = b.dataset.oextra; renderOrderModal(); }));
   body.querySelectorAll("[data-ocolor]").forEach((b) => b.addEventListener("click", () => { activeOrder.color = b.dataset.ocolor; renderOrderModal(); }));
-  body.querySelectorAll("[data-omethod]").forEach((b) => b.addEventListener("click", () => { activeOrder.contactMethod = b.dataset.omethod; renderOrderModal(); }));
+  body.querySelectorAll("[data-omethod]").forEach((b) => b.addEventListener("click", () => {
+    activeOrder.draftName = document.getElementById("clientName")?.value || activeOrder.draftName || "";
+    activeOrder.draftContact = document.getElementById("contactValue")?.value || "";
+    activeOrder.draftComment = document.getElementById("orderComment")?.value || activeOrder.draftComment || "";
+    activeOrder.contactMethod = b.dataset.omethod;
+    renderOrderModal();
+  }));
 
   const helpLink = document.getElementById("modalHelpLink");
   if (helpLink) {
@@ -1129,7 +1129,7 @@ function buildVariantSummary(item) {
 
 function addCurrentToCart(maxQty = 0) {
   const { product, hand, size, extra, color, quantity } = activeOrder;
-  const img = (product.images && product.images[0]) || product.image || "assets/logo.jpg";
+  const img = (Array.isArray(product.images) && product.images[0]) || product.image || "assets/logo.jpg";
   const existing = cart.find(
     (c) => c.productId === product.id && c.hand === hand && c.size === size && c.extra === extra && c.color === color
   );
@@ -1159,6 +1159,7 @@ function addCurrentToCart(maxQty = 0) {
 }
 
 let cartMethod = "Telegram";
+let cartDraft = { name: null, contact: "", comment: "" };
 
 window.openCartModal = function () {
   renderCartModal();
@@ -1231,17 +1232,17 @@ function renderCartModal() {
       <div class="form-row-2">
         <div class="form-group">
           <label class="form-label">Ваше имя *</label>
-          <input id="cartClientName" class="input-light full-width" required placeholder="Александр" value="${esc(getTgPrefillName())}" />
+          <input id="cartClientName" class="input-light full-width" required placeholder="Александр" value="${esc(cartDraft.name ?? getTgPrefillName())}" />
         </div>
         <div class="form-group">
           <label class="form-label">Контакт (${esc(cartMethod)}) *</label>
-          <input id="cartContactValue" class="input-light full-width" required placeholder="${esc(placeholders[cartMethod])}" value="${esc(getTgPrefillContact(cartMethod))}" />
+          <input id="cartContactValue" class="input-light full-width" required placeholder="${esc(placeholders[cartMethod])}" value="${esc(cartDraft.contact || getTgPrefillContact(cartMethod))}" />
         </div>
       </div>
 
       <div class="form-group">
         <label class="form-label">Город доставки и комментарий</label>
-        <input id="cartComment" class="input-light full-width" placeholder="Например: доставка СДЭК в Москву, уточнить цену..." />
+        <input id="cartComment" class="input-light full-width" placeholder="Например: доставка СДЭК в Москву, уточнить цену..." value="${esc(cartDraft.comment || "")}" />
       </div>
 
       <button type="submit" class="btn btn-red full-width" id="submitCartBtn">
@@ -1252,6 +1253,9 @@ function renderCartModal() {
 
   body.querySelectorAll("[data-cmethod]").forEach((b) =>
     b.addEventListener("click", () => {
+      cartDraft.name = document.getElementById("cartClientName")?.value ?? cartDraft.name;
+      cartDraft.contact = document.getElementById("cartContactValue")?.value || "";
+      cartDraft.comment = document.getElementById("cartComment")?.value || "";
       cartMethod = b.dataset.cmethod;
       renderCartModal();
     })
@@ -1281,6 +1285,7 @@ window.removeCartItem = function (idx) {
 async function submitCartOrder(e) {
   e.preventDefault();
   const btn = document.getElementById("submitCartBtn");
+  const prevText = btn.textContent;
   btn.disabled = true;
   btn.textContent = "Отправка заявки...";
 
@@ -1294,32 +1299,41 @@ async function submitCartOrder(e) {
     initData: tg?.initData || ""
   };
 
-  const res = await fetch("/api/orders", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    tgHaptic("error");
-    alert(data.error || "Ошибка оформления заявки");
-    btn.disabled = false;
-    return;
-  }
+  try {
+    const res = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      tgHaptic("error");
+      alert(data.error || "Ошибка оформления заявки");
+      btn.disabled = false;
+      btn.textContent = prevText;
+      return;
+    }
 
-  tgHaptic("success");
-  cart = [];
-  saveCart();
-  document.getElementById("cartModalBody").innerHTML = `
-    <div style="text-align:center; padding:28px 10px;">
-      <div style="font-size:2.6rem; margin-bottom:10px;">✅</div>
-      <h3 class="font-display" style="font-size:1.75rem; margin-bottom:8px;">Заявка ${esc(data.order.id)} отправлена!</h3>
-      <p style="color:#cbd5e1; margin-bottom:20px;">
-        Все выбранные позиции отправлены менеджеру. Свяжемся с вами через <strong>${esc(payload.contactMethod)}</strong> (${esc(payload.contactValue)}) в ближайшее время!
-      </p>
-      <button class="btn btn-red" onclick="closeModalEl('cartModal')">Вернуться в каталог</button>
-    </div>
-  `;
+    tgHaptic("success");
+    cart = [];
+    cartDraft = { name: null, contact: "", comment: "" };
+    saveCart();
+    document.getElementById("cartModalBody").innerHTML = `
+      <div style="text-align:center; padding:28px 10px;">
+        <div style="font-size:2.6rem; margin-bottom:10px;">✅</div>
+        <h3 class="font-display" style="font-size:1.75rem; margin-bottom:8px;">Заявка ${esc(data.order.id)} отправлена!</h3>
+        <p style="color:#cbd5e1; margin-bottom:20px;">
+          Все выбранные позиции отправлены менеджеру. Свяжемся с вами через <strong>${esc(payload.contactMethod)}</strong> (${esc(payload.contactValue)}) в ближайшее время!
+        </p>
+        <button class="btn btn-red" onclick="closeModalEl('cartModal')">Вернуться в каталог</button>
+      </div>
+    `;
+  } catch (_) {
+    tgHaptic("error");
+    alert("Нет соединения с сервером. Проверьте интернет и попробуйте ещё раз.");
+    btn.disabled = false;
+    btn.textContent = prevText;
+  }
 }
 
 async function submitOrder(e) {
@@ -1347,33 +1361,40 @@ async function submitOrder(e) {
     initData: tg?.initData || ""
   };
 
-  const res = await fetch("/api/orders", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  const data = await res.json();
+  try {
+    const res = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
 
-  if (!res.ok) {
+    if (!res.ok) {
+      tgHaptic("error");
+      alert(data.error || "Ошибка отправки заявки");
+      btn.disabled = false;
+      btn.textContent = "Отправить заявку";
+      return;
+    }
+
+    tgHaptic("success");
+    document.getElementById("modalBody").innerHTML = `
+      <div style="text-align:center; padding:32px 10px;">
+        <div style="font-size:2.8rem; margin-bottom:10px;">✅</div>
+        <h3 class="font-display" style="font-size:1.85rem; margin-bottom:8px;">Заявка ${esc(data.order.id)} принята!</h3>
+        <p style="color:#cbd5e1; max-width:480px; margin:0 auto 20px;">
+          Мы получили ваш запрос на <strong>${esc(payload.productName)}</strong> (${esc(buildVariantSummary(payload))}).
+          Свяжемся с вами через <strong>${esc(payload.contactMethod)}</strong> (${esc(payload.contactValue)}) в ближайшее время!
+        </p>
+        <button class="btn btn-red" onclick="closeModalEl('orderModal')">Вернуться в каталог</button>
+      </div>
+    `;
+  } catch (_) {
     tgHaptic("error");
-    alert(data.error || "Ошибка отправки заявки");
+    alert("Нет соединения с сервером. Проверьте интернет и попробуйте ещё раз.");
     btn.disabled = false;
     btn.textContent = "Отправить заявку";
-    return;
   }
-
-  tgHaptic("success");
-  document.getElementById("modalBody").innerHTML = `
-    <div style="text-align:center; padding:32px 10px;">
-      <div style="font-size:2.8rem; margin-bottom:10px;">✅</div>
-      <h3 class="font-display" style="font-size:1.85rem; margin-bottom:8px;">Заявка ${esc(data.order.id)} принята!</h3>
-      <p style="color:#cbd5e1; max-width:480px; margin:0 auto 20px;">
-        Мы получили ваш запрос на <strong>${esc(payload.productName)}</strong> (${esc(buildVariantSummary(payload))}).
-        Свяжемся с вами через <strong>${esc(payload.contactMethod)}</strong> (${esc(payload.contactValue)}) в ближайшее время!
-      </p>
-      <button class="btn btn-red" onclick="closeModalEl('orderModal')">Вернуться в каталог</button>
-    </div>
-  `;
 }
 
 // Help / Sizing Consultation Modal
@@ -1460,37 +1481,43 @@ function renderHelpModal() {
     const h = document.getElementById("helpHeight").value.trim();
     const sp = document.getElementById("helpSpec").value.trim();
 
-    const res = await fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        productId: "consultation",
-        productName: `🎯 Подбор: ${cat}`,
-        category: "Консультация",
-        price: 0,
-        size: sp || "Подбор",
-        comment: `Рост/возраст: ${h || "не указан"} · Параметры: ${sp || "не указаны"}`,
-        quantity: 1,
-        contactMethod: helpMethod,
-        clientName: document.getElementById("helpName").value.trim(),
-        contactValue: document.getElementById("helpContact").value.trim(),
-        tgUser: getTgUser(),
-        initData: tg?.initData || ""
-      })
-    });
-    const data = await res.json();
-    if (res.ok) {
-      tgHaptic("success");
-      document.getElementById("helpModalBody").innerHTML = `
-        <div style="text-align:center; padding:24px 8px;">
-          <div style="font-size:2.5rem; margin-bottom:8px;">✅</div>
-          <h3 class="font-display" style="font-size:1.6rem; margin-bottom:8px;">Запрос ${esc(data.order.id)} отправлен!</h3>
-          <p style="color:#cbd5e1; margin-bottom:18px;">Роман свяжется с вами в ближайшее время и предложит подходящие варианты из наличия.</p>
-          <button class="btn btn-red" onclick="closeModalEl('helpModal')">Закрыть</button>
-        </div>
-      `;
-    } else {
-      alert(data.error || "Ошибка отправки");
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: "consultation",
+          productName: `🎯 Подбор: ${cat}`,
+          category: "Консультация",
+          price: 0,
+          size: sp || "Подбор",
+          comment: `Рост/возраст: ${h || "не указан"} · Параметры: ${sp || "не указаны"}`,
+          quantity: 1,
+          contactMethod: helpMethod,
+          clientName: document.getElementById("helpName").value.trim(),
+          contactValue: document.getElementById("helpContact").value.trim(),
+          tgUser: getTgUser(),
+          initData: tg?.initData || ""
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        tgHaptic("success");
+        document.getElementById("helpModalBody").innerHTML = `
+          <div style="text-align:center; padding:24px 8px;">
+            <div style="font-size:2.5rem; margin-bottom:8px;">✅</div>
+            <h3 class="font-display" style="font-size:1.6rem; margin-bottom:8px;">Запрос ${esc(data.order.id)} отправлен!</h3>
+            <p style="color:#cbd5e1; margin-bottom:18px;">Роман свяжется с вами в ближайшее время и предложит подходящие варианты из наличия.</p>
+            <button class="btn btn-red" onclick="closeModalEl('helpModal')">Закрыть</button>
+          </div>
+        `;
+      } else {
+        alert(data.error || "Ошибка отправки");
+        btn.disabled = false;
+        btn.textContent = "Отправить запрос на подбор";
+      }
+    } catch (_) {
+      alert("Нет соединения с сервером. Проверьте интернет и попробуйте ещё раз.");
       btn.disabled = false;
       btn.textContent = "Отправить запрос на подбор";
     }

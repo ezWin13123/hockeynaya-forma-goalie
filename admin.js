@@ -166,6 +166,59 @@ function esc(val) {
     .replace(/'/g, "&#39;");
 }
 
+function copyTextSafe(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast("Контакт скопирован")).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast("Контакт скопирован");
+  } catch (_) {
+    showToast(text);
+  }
+  document.body.removeChild(ta);
+}
+
+// Client-side image compression (turns huge 10MB iPhone photos into fast ~200KB JPEG)
+function compressImageFile(file, maxDim = 1400, quality = 0.85) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => resolve(ev.target.result);
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function showToast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
@@ -447,8 +500,13 @@ function renderInventory() {
 
   document.getElementById("invSearchInput").addEventListener("input", (e) => {
     invSearch = e.target.value;
+    const pos = e.target.selectionStart || invSearch.length;
     renderInventory();
-    document.getElementById("invSearchInput").focus();
+    const inp = document.getElementById("invSearchInput");
+    if (inp) {
+      inp.focus();
+      try { inp.setSelectionRange(pos, pos); } catch (_) {}
+    }
   });
   document.getElementById("invCatSelect").addEventListener("change", (e) => {
     invCategory = e.target.value;
@@ -536,7 +594,7 @@ function renderOrders() {
               </div>
               <div style="font-size:0.9rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span>👤 <strong>${esc(o.clientName)}</strong> · ${esc(o.contactMethod)}: <strong>${esc(o.contactValue)}</strong></span>
-                <button class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('${esc(o.contactValue)}'); showToast('Контакт скопирован')">Копировать</button>
+                <button class="btn btn-outline btn-sm" data-copy-contact="${esc(o.contactValue)}">Копировать</button>
                 ${tgLink}
               </div>
               ${o.comment ? `<div style="font-size:0.84rem; color:var(--muted); margin-top:6px;">💬 ${esc(o.comment)}</div>` : ""}
@@ -554,6 +612,10 @@ function renderOrders() {
       }).join("")}
     </div>
   `;
+
+  el.querySelectorAll("[data-copy-contact]").forEach((btn) => {
+    btn.addEventListener("click", () => copyTextSafe(btn.dataset.copyContact || ""));
+  });
 }
 
 window.updateOrderStatus = async function (id, status) {
@@ -912,35 +974,67 @@ window.openProductModal = function (prodId = null) {
     });
   });
 
-  document.getElementById("prSection").addEventListener("change", () => {
+  function syncModalCategoriesForSection() {
+    const sec = document.getElementById("prSection").value;
+    const allowed = sec === "Полевые"
+      ? ["Игровые клюшки", "Коньки", "Щитки", "Краги", "Шлемы", "Нагрудники", "Трусы", "Налокотники", "Аксессуары"]
+      : ["Вратарские клюшки", "Коньки", "Щитки", "Блин / Ловушка", "Шлемы", "Нагрудники", "Трусы", "Аксессуары"];
+    document.querySelectorAll("#catPickerGrid .cat-pick-btn").forEach((btn) => {
+      btn.style.display = allowed.includes(btn.dataset.pickCat) ? "" : "none";
+    });
+    if (!allowed.includes(selectedCategory)) {
+      selectedCategory = allowed[0];
+      document.querySelectorAll("#catPickerGrid .cat-pick-btn").forEach((b) =>
+        b.classList.toggle("active", b.dataset.pickCat === selectedCategory)
+      );
+      const newCfg = getCatConfig(selectedCategory);
+      document.getElementById("prModel").placeholder = newCfg.modelPlaceholder;
+      if (!existing) editingVariants = [];
+      updateCategoryLabels();
+      renderVariantsEditor();
+    }
     renderQuickSizeBuilder();
-  });
+  }
 
-  // Upload images (single clean listener!)
+  document.getElementById("prSection").addEventListener("change", syncModalCategoriesForSection);
+  syncModalCategoriesForSection();
+
+  // Upload images with automatic client-side compression and real error handling
   document.getElementById("prFileUpload").addEventListener("change", async (e) => {
     const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    showToast("⏳ Сжатие и загрузка фото...");
+    let okCount = 0;
+    let lastErr = "";
     for (const file of files) {
-      const dataUrl = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.readAsDataURL(file);
-      });
-      const res = await adminFetch("/api/upload", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename: file.name, data: dataUrl })
-      });
-      const out = await res.json();
-      if (res.ok && out.url) {
-        editingImages.push(out.url);
-        document.getElementById("prImage").value = editingImages[0];
+      try {
+        const dataUrl = await compressImageFile(file);
+        const res = await adminFetch("/api/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename: "photo.jpg", data: dataUrl })
+        });
+        const out = await res.json();
+        if (res.ok && out.url) {
+          editingImages.push(out.url);
+          document.getElementById("prImage").value = editingImages[0];
+          okCount++;
+        } else {
+          lastErr = out.error || `Ошибка ${res.status}`;
+        }
+      } catch (_) {
+        lastErr = "Нет связи с сервером";
       }
     }
+    e.target.value = "";
     renderImagesEditor();
-    showToast(`Загружено фото: ${files.length}`);
+    if (okCount > 0) {
+      showToast(`✅ Загружено фото: ${okCount}`);
+    } else {
+      showToast(`❌ Не удалось загрузить фото: ${lastErr || "проверьте формат"}`);
+    }
   });
 
-  renderQuickSizeBuilder();
   document.getElementById("productModal").classList.add("open");
 
   // Prevent mobile keyboard "Done / Enter" button from accidentally submitting the product form
@@ -953,6 +1047,11 @@ window.openProductModal = function (prodId = null) {
 
   document.getElementById("productForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (!existing && editingVariants.length === 0) {
+      showToast("👇 Нажмите хотя бы на 1 размер в Шаге 3!");
+      document.getElementById("quickSizeBuilder")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     const avail = editingVariants.filter((v) => Number(v.qty) > 0);
     const totalStock = avail.reduce((sum, v) => sum + Number(v.qty || 0), 0);
     const manualImg = document.getElementById("prImage").value.trim();
@@ -977,23 +1076,29 @@ window.openProductModal = function (prodId = null) {
       active: p.active !== false
     };
 
-    if (existing) {
-      await adminFetch(`/api/products/${existing.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      showToast("Изменения сохранены");
-    } else {
-      await adminFetch("/api/products", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      showToast(`Товар добавлен в «${selectedCategory}»`);
+    try {
+      const res = existing
+        ? await adminFetch(`/api/products/${existing.id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          })
+        : await adminFetch("/api/products", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        showToast(`❌ ${err.error || "Ошибка сохранения"}`);
+        return;
+      }
+      showToast(existing ? "✅ Изменения сохранены" : `✅ Товар добавлен в «${selectedCategory}»`);
+      document.getElementById("productModal").classList.remove("open");
+      loadAdminData(true);
+    } catch (_) {
+      showToast("❌ Нет соединения с сервером");
     }
-    document.getElementById("productModal").classList.remove("open");
-    loadAdminData(true);
   });
 };
 

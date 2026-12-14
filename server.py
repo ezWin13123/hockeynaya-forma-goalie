@@ -1060,7 +1060,12 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
                 db = read_db()
                 settings = db.get("settings", {})
                 orders = db.setdefault("orders", [])
-                order_id = f"ORD-{1001 + len(orders)}"
+                max_num = 1000
+                for existing_o in orders:
+                    m_id = re.match(r"^ORD-(\d+)$", str(existing_o.get("id", "")))
+                    if m_id:
+                        max_num = max(max_num, int(m_id.group(1)))
+                order_id = f"ORD-{max_num + 1}"
                 if items:
                     clean_items = []
                     for it in items:
