@@ -201,8 +201,8 @@ const CATEGORY_META = {
   "Игровые клюшки": { icon: "🏒", sizeLabel: "Загиб", extraLabel: "Флекс", hasHand: true },
   "Коньки": { icon: "⛸️", sizeLabel: "Размер", extraLabel: "Полнота", hasHand: false },
   "Щитки": { icon: "🛡️", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
-  "Руки": { icon: "🧤", sizeLabel: "Размер", extraLabel: "Версия", hasHand: true },
-  "Перчатки (Краги)": { icon: "🧤", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
+  "Блин / Ловушка": { icon: "🧤", sizeLabel: "Размер", extraLabel: "Версия", hasHand: true },
+  "Краги": { icon: "🧤", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
   "Шлемы": { icon: "⛑️", sizeLabel: "Размер", extraLabel: "Серия", hasHand: false },
   "Нагрудники": { icon: "🦺", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
   "Трусы": { icon: "🩳", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
@@ -273,10 +273,10 @@ function matchesSkateWidth(variant, widthFilter) {
 
 const SECTION_CATEGORIES = {
   "Вратари": [
-    "ALL", "Вратарские клюшки", "Коньки", "Щитки", "Руки", "Шлемы", "Нагрудники", "Трусы", "Аксессуары"
+    "ALL", "Вратарские клюшки", "Коньки", "Щитки", "Блин / Ловушка", "Шлемы", "Нагрудники", "Трусы", "Аксессуары"
   ],
   "Полевые": [
-    "ALL", "Игровые клюшки", "Коньки", "Щитки", "Перчатки (Краги)", "Шлемы", "Нагрудники", "Трусы", "Налокотники"
+    "ALL", "Игровые клюшки", "Коньки", "Щитки", "Краги", "Шлемы", "Нагрудники", "Трусы", "Налокотники"
   ]
 };
 
@@ -364,7 +364,7 @@ function syncSectionAndFilters() {
   const showPlayerFlex = (sec !== "Вратари") && (cat === "ALL" || cat === "Игровые клюшки");
   const showSkates = (cat === "ALL" || cat === "Коньки");
   const showPads = (cat === "ALL" || cat === "Щитки");
-  const showHand = (cat === "ALL" || cat === "Вратарские клюшки" || cat === "Игровые клюшки" || cat === "Руки");
+  const showHand = (cat === "ALL" || cat === "Вратарские клюшки" || cat === "Игровые клюшки" || cat === "Блин / Ловушка");
 
   if (gBlock) gBlock.style.display = showGoalieStick ? "block" : "none";
   if (fBlock) fBlock.style.display = showPlayerFlex ? "block" : "none";
@@ -378,7 +378,7 @@ function syncSectionAndFilters() {
     }
     const titleEl = hBlock.querySelector(".filter-block-title");
     if (titleEl) {
-      titleEl.textContent = sec === "Полевые" ? "Хват клюшки" : (sec === "Вратари" ? "Хват (клюшки и руки)" : "Хват");
+      titleEl.textContent = sec === "Полевые" ? "Хват клюшки" : (sec === "Вратари" ? "Хват (клюшки и блин/ловушка)" : "Хват");
     }
   }
 
@@ -1455,8 +1455,8 @@ function renderHelpModal() {
           <option value="Коньки вратарские">Коньки вратарские</option>
           <option value="Коньки полевые">Коньки полевые</option>
           <option value="Щитки вратарские">Щитки вратарские</option>
-          <option value="Руки (ловушка + блин)">Руки (ловушка + блин)</option>
-          <option value="Перчатки (краги)">Перчатки (краги)</option>
+          <option value="Блин / Ловушка">Блин / Ловушка</option>
+          <option value="Краги">Краги</option>
           <option value="Шлем">Шлем</option>
           <option value="Нагрудник / Трусы / Налокотники">Нагрудник / Трусы / Налокотники</option>
           <option value="Комплект экипировки">Полный комплект экипировки</option>

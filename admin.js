@@ -64,7 +64,7 @@ const CATEGORIES = [
     defaultVariant: { hand: "", size: "34+1.5", extra: "SR", color: "Белые", qty: 1 }
   },
   {
-    name: "Руки",
+    name: "Блин / Ловушка",
     icon: "🧤",
     hasHand: true,
     handOptions: ["Regular", "Full Right"],
@@ -76,7 +76,7 @@ const CATEGORIES = [
     defaultVariant: { hand: "Regular", size: "SR", extra: "PRO", color: "Белые", qty: 1 }
   },
   {
-    name: "Перчатки (Краги)",
+    name: "Краги",
     icon: "🧤",
     hasHand: false,
     handOptions: [],
@@ -1009,8 +1009,8 @@ function getQuickPresets(cat, section) {
       ? ['11"', '12"', '13"', '14"']
       : ["24+0.5", "26+1", "28+1", "30+1", "31+1", "33+1.5", "34+1.5"];
   }
-  if (cat === "Руки") return ["YTH", "JR", "INT", "SR"];
-  if (cat === "Перчатки (Краги)") return ['9"', '11"', '12"', '13"', '14"', '15"'];
+  if (cat === "Блин / Ловушка") return ["YTH", "JR", "INT", "SR"];
+  if (cat === "Краги") return ['9"', '11"', '12"', '13"', '14"', '15"'];
   if (cat === "Шлемы") return ["JR", "SR S", "SR S/M", "SR M", "SR L"];
   if (cat === "Нагрудники" || cat === "Трусы" || cat === "Налокотники") {
     return ["JR S/M", "JR L/XL", "INT S/M", "INT M/L", "INT L/XL", "SR S", "SR M", "SR L", "SR XL"];
