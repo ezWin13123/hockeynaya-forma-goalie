@@ -367,6 +367,18 @@ def format_item_params(item):
     return " | ".join(parts) if parts else "Стандарт"
 
 
+def extract_ru_phone(raw_contact):
+    """Extract normalized 11-digit Russian phone (7XXXXXXXXXX) if present."""
+    digits = re.sub(r"\D", "", str(raw_contact or ""))
+    if len(digits) == 11 and digits.startswith("8"):
+        digits = "7" + digits[1:]
+    elif len(digits) == 10 and digits.startswith("9"):
+        digits = "7" + digits
+    if len(digits) == 11 and digits.startswith("7"):
+        return digits
+    return ""
+
+
 def format_order_html(order):
     esc = html.escape
     items = order.get("items") or []
@@ -414,7 +426,13 @@ def format_order_html(order):
         )
 
     text += f"👤 <b>Клиент:</b> {esc(str(order.get('clientName', '')))}\n"
-    text += f"📞 <b>Способ связи:</b> {esc(str(order.get('contactMethod', '')))} — <code>{esc(str(order.get('contactValue', '')))}</code>\n"
+    raw_contact = str(order.get("contactValue", ""))
+    phone_digits = extract_ru_phone(raw_contact)
+    if phone_digits:
+        # Plain +7... format makes phone directly tappable to call in Telegram
+        text += f"📞 <b>Способ связи:</b> {esc(str(order.get('contactMethod', '')))} — +{phone_digits}\n"
+    else:
+        text += f"📞 <b>Способ связи:</b> {esc(str(order.get('contactMethod', '')))} — <code>{esc(raw_contact)}</code>\n"
 
     if tg_username:
         text += f"📱 <b>Telegram Mini App:</b> @{esc(tg_username)}\n"
@@ -434,11 +452,15 @@ def build_order_keyboard(order):
     tg_user = order.get("tgUser") or {}
     tg_username = (tg_user.get("username") or "").lstrip("@")
     tg_id = tg_user.get("id")
+    phone_digits = extract_ru_phone(order.get("contactValue", ""))
 
     if tg_username:
         rows.append([{"text": f"💬 Написать @{tg_username}", "url": f"https://t.me/{tg_username}"}])
     elif tg_id:
         rows.append([{"text": "💬 Открыть профиль клиента", "url": f"tg://user?id={tg_id}"}])
+
+    if phone_digits:
+        rows.append([{"text": "💬 Написать в WhatsApp", "url": f"https://wa.me/{phone_digits}"}])
 
     oid = order.get("id", "")
     rows.append([
@@ -524,6 +546,13 @@ class TelegramBotRunner:
         if not token:
             return
         try:
+            tg_api_call(token, "setMyCommands", {
+                "commands": [
+                    {"command": "start", "description": "Открыть магазин и меню"},
+                    {"command": "admin", "description": "Панель управления (для админа)"},
+                    {"command": "id", "description": "Узнать свой Telegram ID"},
+                ]
+            }, timeout=8)
             if webapp_url.startswith("https://"):
                 tg_api_call(token, "setChatMenuButton", {
                     "menu_button": {
@@ -538,6 +567,20 @@ class TelegramBotRunner:
                 }, timeout=8)
         except Exception:
             pass
+
+    def _build_persistent_keyboard(self, webapp_url, is_admin):
+        """Persistent bottom ReplyKeyboard so admin never loses the Admin Panel button."""
+        if not webapp_url.startswith("https://"):
+            return None
+        rows = [[{"text": "🥅 Открыть магазин", "web_app": {"url": webapp_url}}]]
+        if is_admin:
+            rows.append([{"text": "⚙️ Админ-панель", "web_app": {"url": f"{webapp_url}/admin"}}])
+        rows.append([{"text": "📞 Контакты и каналы"}])
+        return {
+            "keyboard": rows,
+            "resize_keyboard": True,
+            "is_persistent": True,
+        }
 
     def _handle_update(self, token, settings, upd):
         if "message" in upd:
@@ -633,6 +676,22 @@ class TelegramBotRunner:
                     })
                 return
 
+            if text == "📞 Контакты и каналы":
+                tg_api_call(token, "sendMessage", {
+                    "chat_id": chat_id,
+                    "parse_mode": "HTML",
+                    "text": (
+                        "📞 <b>Контакты «Хоккейная Форма»</b>\n\n"
+                        "👤 Менеджер: <b>Роман</b>\n"
+                        "📱 Телефон: +79100020827\n"
+                        "💬 Telegram: @Roman_hockeynaya_forma\n\n"
+                        "🥅 Канал (вратари): @hockeynaya_forma_goalie\n"
+                        "🏒 Канал (полевые): @hockeynaya_forma\n"
+                        "⭐ Отзывы: @reviews_hockeynaya_forma"
+                    ),
+                })
+                return
+
             if text.startswith("/start"):
                 webapp_url = (settings.get("webAppUrl") or APP_URL or "").strip()
                 admin_ids = parse_admin_chat_ids(settings)
@@ -644,28 +703,26 @@ class TelegramBotRunner:
                     "🥅 Вратари: @hockeynaya_forma_goalie\n"
                     "🏒 Полевые: @hockeynaya_forma\n"
                     "⭐ Отзывы: @reviews_hockeynaya_forma\n"
-                    "📞 Контакты: +7 910 002-08-27 (Роман) · @Roman_hockeynaya_forma"
+                    "📞 Контакты: +79100020827 (Роман) · @Roman_hockeynaya_forma"
                 )
                 payload = {
                     "chat_id": chat_id,
                     "text": welcome,
                     "parse_mode": "HTML",
                 }
-                kb = []
-                if webapp_url.startswith("https://"):
-                    kb.append([{"text": "🥅 Открыть магазин", "web_app": {"url": webapp_url}}])
-                    if is_admin:
-                        kb.append([{"text": "⚙️ Админ-панель", "web_app": {"url": f"{webapp_url}/admin"}}])
+                persistent_kb = self._build_persistent_keyboard(webapp_url, is_admin)
+                if persistent_kb:
+                    payload["reply_markup"] = persistent_kb
                 else:
-                    payload["text"] += "\n\n<i>Укажите HTTPS URL приложения (например, Render) в настройках админки или переменной APP_URL.</i>"
-                kb.append([
-                    {"text": "🥅 Вратари", "url": "https://t.me/hockeynaya_forma_goalie"},
-                    {"text": "🏒 Полевые", "url": "https://t.me/hockeynaya_forma"},
-                ])
-                kb.append([
-                    {"text": "⭐ Чат с отзывами", "url": "https://t.me/reviews_hockeynaya_forma"},
-                ])
-                payload["reply_markup"] = {"inline_keyboard": kb}
+                    kb = [
+                        [
+                            {"text": "🥅 Вратари", "url": "https://t.me/hockeynaya_forma_goalie"},
+                            {"text": "🏒 Полевые", "url": "https://t.me/hockeynaya_forma"},
+                        ],
+                        [{"text": "⭐ Чат с отзывами", "url": "https://t.me/reviews_hockeynaya_forma"}],
+                    ]
+                    payload["text"] += "\n\n<i>Укажите HTTPS URL приложения в настройках.</i>"
+                    payload["reply_markup"] = {"inline_keyboard": kb}
                 tg_api_call(token, "sendMessage", payload)
                 return
 

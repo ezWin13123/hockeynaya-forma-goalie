@@ -297,12 +297,9 @@ function renderStats() {
       <div class="val" style="color:var(--red);">${newOrders}</div>
     </div>
     <div class="stat-box">
-      <div class="label">Telegram-бот и защита</div>
-      <div class="val" style="font-size:1rem; margin-top:8px;">
-        <span style="color:var(--emerald);">● Бот + Anti-DDoS активны</span>
-        <div style="font-size:0.74rem; color:var(--muted); font-family:'Manrope',sans-serif; margin-top:3px;">
-          Заблокировано атак: ${adminData.security?.blockedTotal || 0} · Банов IP: ${adminData.security?.activeBans || 0}
-        </div>
+      <div class="label">Telegram-бот</div>
+      <div class="val" style="font-size:1.1rem; margin-top:10px;">
+        <span style="color:var(--emerald);">● Работает</span>
       </div>
     </div>
   `;
@@ -377,15 +374,12 @@ function renderInventory() {
                   ${esc(varPreview || "Нет в наличии")}${availVars.length > 4 ? ` (+${availVars.length - 4})` : ""}
                 </td>
                 <td>
-                  <div style="display:flex; align-items:center; gap:4px;">
-                    <input type="number" class="inline-price" value="${p.price || ""}" placeholder="По запросу" id="price-${p.id}" />
-                    <button class="step-btn" title="Сохранить цену" onclick="saveInlinePrice('${p.id}')">✓</button>
-                  </div>
+                  <input type="number" class="inline-price" value="${p.price || ""}" placeholder="По запросу" id="price-${p.id}" onchange="saveInlinePrice('${p.id}', this.value)" />
                 </td>
                 <td>
                   <div class="stock-stepper">
                     <button class="step-btn" onclick="changeStock('${p.id}', ${Math.max(0, Number(p.stock) - 1)})">−</button>
-                    <strong style="min-width:28px; text-align:center; color:${Number(p.stock) > 0 ? "var(--emerald)" : "var(--red)"};">${p.stock}</strong>
+                    <strong style="min-width:28px; text-align:center; color:${Number(p.stock) > 0 ? "var(--emerald)" : "#f87171"};">${p.stock}</strong>
                     <button class="step-btn" onclick="changeStock('${p.id}', ${Number(p.stock) + 1})">+</button>
                   </div>
                 </td>
@@ -395,16 +389,56 @@ function renderInventory() {
                   </button>
                 </td>
                 <td>
-                  <div style="display:flex; gap:6px;">
-                    <button class="btn btn-outline btn-sm" onclick="openProductModal('${p.id}')">Наличие / Ред.</button>
-                    <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="deleteProduct('${p.id}')">×</button>
-                  </div>
+                  <button class="btn btn-ice btn-sm" onclick="openProductModal('${p.id}')">✏️ Изменить</button>
                 </td>
               </tr>
             `;
           }).join("")}
         </tbody>
       </table>
+    </div>
+
+    <div class="mobile-inv-list">
+      ${products.map((p) => {
+        const availVars = (p.variants || []).filter((v) => Number(v.qty) > 0);
+        const varPreview = availVars.slice(0, 5).map((v) =>
+          `${v.hand ? v.hand + " " : ""}${v.size}: ${v.qty}`
+        ).join(" · ");
+        return `
+          <div class="inv-mobile-card">
+            <div class="inv-m-top">
+              <img class="inv-m-thumb" src="${esc(p.image || "assets/logo.jpg")}" alt="" />
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:0.74rem; color:var(--accent-bright); font-weight:800;">${getCatConfig(p.category).icon} ${esc(p.category)}</div>
+                <div style="font-weight:800; font-size:1.02rem; color:#ffffff;">${esc(p.brand)} ${esc(p.model)}</div>
+                <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">
+                  ${esc(varPreview || "Нет в наличии")}${availVars.length > 5 ? ` (+${availVars.length - 5})` : ""}
+                </div>
+              </div>
+            </div>
+            <div class="inv-m-controls">
+              <div>
+                <div style="font-size:0.72rem; color:var(--muted); font-weight:700; margin-bottom:4px;">Цена (₽) — сохраняется сама</div>
+                <input type="number" class="inline-price" style="width:136px;" value="${p.price || ""}" placeholder="По запросу" onchange="saveInlinePrice('${p.id}', this.value)" />
+              </div>
+              <div>
+                <div style="font-size:0.72rem; color:var(--muted); font-weight:700; margin-bottom:4px;">Всего в наличии</div>
+                <div class="stock-stepper">
+                  <button class="step-btn" onclick="changeStock('${p.id}', ${Math.max(0, Number(p.stock) - 1)})">−</button>
+                  <strong style="min-width:32px; text-align:center; font-size:1rem; color:${Number(p.stock) > 0 ? "var(--emerald)" : "#f87171"};">${p.stock}</strong>
+                  <button class="step-btn" onclick="changeStock('${p.id}', ${Number(p.stock) + 1})">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="inv-m-actions">
+              <button class="btn btn-ice" onclick="openProductModal('${p.id}')">✏️ Размеры / Ред.</button>
+              <button class="btn btn-outline" onclick="toggleActive('${p.id}', ${!p.active})">
+                ${p.active ? "👁 Виден (скрыть)" : "🙈 Скрыт (показать)"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("")}
     </div>
   `;
 
@@ -419,14 +453,14 @@ function renderInventory() {
   });
 }
 
-window.saveInlinePrice = async function (id) {
-  const val = document.getElementById(`price-${id}`).value;
+window.saveInlinePrice = async function (id, explicitVal = null) {
+  const val = explicitVal !== null ? explicitVal : (document.getElementById(`price-${id}`)?.value || "");
   await adminFetch(`/api/products/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ price: val ? Number(val) : null })
   });
-  showToast("Цена обновлена");
+  showToast("✅ Цена сохранена");
   loadAdminData(true);
 };
 
@@ -540,86 +574,93 @@ function renderSettings() {
   document.getElementById("tab-settings").innerHTML = `
     <div class="settings-grid">
       <div class="panel-card">
-        <h3>Telegram Mini App и уведомления</h3>
-        <div style="margin-bottom:12px;">
-          <span class="perm-badge">🛡️ Вечный админ: ID 1788563985 (защищён на сервере)</span>
-        </div>
-        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
-          Все заказы, запросы на подбор и смена статусов автоматически приходят в Telegram. Дополнительные админы могут узнать свой ID командой <code>/id</code> в боте.
+        <h3>Контакты магазина и уведомления</h3>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
+          Все новые заказы приходят прямо в Telegram. Здесь можно поменять контакты или проверить уведомления.
         </p>
         <form id="settingsForm">
-          <div class="form-group">
-            <label class="form-label">Telegram Bot Token</label>
-            <input id="tgToken" class="input-light full-width" value="${s.telegramBotToken || ""}" placeholder="123456789:ABC..." />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Telegram Admin Chat IDs (1788563985 добавлен всегда)</label>
-            <input id="tgChatId" class="input-light full-width" value="${s.telegramChatId || "1788563985"}" placeholder="1788563985, ..." />
-          </div>
-          <div class="form-group">
-            <label class="form-label">HTTPS URL Mini App (например, Render)</label>
-            <input id="tgWebAppUrl" class="input-light full-width" value="${s.webAppUrl || ""}" placeholder="https://your-app.onrender.com" />
-          </div>
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label">Имя менеджера</label>
-              <input id="setMgrName" class="input-light full-width" value="${s.managerName || "Роман"}" />
+              <input id="setMgrName" class="input-light full-width" value="${esc(s.managerName || "Роман")}" />
             </div>
             <div class="form-group">
               <label class="form-label">Телефон</label>
-              <input id="setMgrPhone" class="input-light full-width" value="${s.managerPhone || "+7 910 002-08-27"}" />
+              <input id="setMgrPhone" class="input-light full-width" value="${esc(s.managerPhone || "+7 910 002-08-27")}" />
             </div>
           </div>
           <div class="form-row-2">
             <div class="form-group">
-              <label class="form-label">Telegram менеджера</label>
-              <input id="setMgrTg" class="input-light full-width" value="${s.managerTelegram || "@Roman_hockeynaya_forma"}" />
+              <label class="form-label">Telegram для связи</label>
+              <input id="setMgrTg" class="input-light full-width" value="${esc(s.managerTelegram || "@Roman_hockeynaya_forma")}" />
             </div>
             <div class="form-group">
-              <label class="form-label">Подзаголовок в шапке</label>
-              <input id="setCity" class="input-light full-width" value="${s.city || ""}" />
+              <label class="form-label">Пароль для входа с компьютера</label>
+              <input id="setAdminPass" class="input-light full-width" value="${esc(s.adminPassword || "admin")}" />
             </div>
           </div>
-          <div class="form-group">
-            <label class="form-label">Пароль админ-панели (для входа из браузера)</label>
-            <input id="setAdminPass" class="input-light full-width" value="${s.adminPassword || "admin"}" />
-          </div>
+
+          <details class="extra-details">
+            <summary>🔧 Технические настройки (для разработчика) ▾</summary>
+            <div class="form-group">
+              <label class="form-label">Подзаголовок в шапке</label>
+              <input id="setCity" class="input-light full-width" value="${esc(s.city || "")}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Telegram Bot Token</label>
+              <input id="tgToken" class="input-light full-width" value="${esc(s.telegramBotToken || "")}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Telegram Admin Chat IDs (1788563985 закреплён навсегда)</label>
+              <input id="tgChatId" class="input-light full-width" value="${esc(s.telegramChatId || "1788563985")}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">HTTPS URL приложения</label>
+              <input id="tgWebAppUrl" class="input-light full-width" value="${esc(s.webAppUrl || "")}" placeholder="https://your-app.onrender.com" />
+            </div>
+            <div style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
+              🛡️ Защита от DDoS активна · Заблокировано запросов: ${adminData.security?.blockedTotal || 0} · Банов IP: ${adminData.security?.activeBans || 0}
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="downloadBackupBtn">⬇️ Скачать копию файла</button>
+              <label class="btn btn-ice btn-sm" style="cursor:pointer;">
+                ⬆️ Восстановить из файла
+                <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none;" />
+              </label>
+            </div>
+          </details>
+
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="submit" class="btn btn-red" style="flex:1;">Сохранить настройки</button>
-            <button type="button" class="btn btn-ice" id="testTgBtn">Проверить Telegram</button>
+            <button type="submit" class="btn btn-red" style="flex:1; min-height:44px;">Сохранить настройки</button>
+            <button type="button" class="btn btn-ice" id="testTgBtn" style="min-height:44px;">🔔 Проверить уведомления</button>
           </div>
         </form>
       </div>
 
       <div class="panel-card">
-        <h3>💾 Резервная копия базы (Render)</h3>
-        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
-          Сохраняйте копию всех товаров, цен и заявок файлом в Telegram или на устройство. После рестарта Render можно восстановить базу за 1 секунду.
+        <h3>💾 Сохранить копию базы</h3>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+          Нажмите кнопку — бот пришлёт резервную копию всех ваших товаров и заявок прямо вам в Telegram.
         </p>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
-          <button type="button" class="btn btn-red btn-sm" id="backupTgBtn">📤 Бэкап в Telegram</button>
-          <button type="button" class="btn btn-outline btn-sm" id="downloadBackupBtn">⬇️ Скачать JSON</button>
-          <label class="btn btn-ice btn-sm" style="cursor:pointer;">
-            ⬆️ Восстановить из JSON
-            <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none;" />
-          </label>
-        </div>
+        <button type="button" class="btn btn-ice full-width" id="backupTgBtn" style="min-height:44px; margin-bottom:18px;">
+          📤 Отправить копию базы в Telegram
+        </button>
 
-        <h3 style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border);">Добавить отзыв покупателя</h3>
+        <h3 style="margin-top:8px; padding-top:16px; border-top:1px solid var(--border);">⭐ Добавить отзыв покупателя</h3>
         <form id="reviewForm">
           <div class="form-group">
             <label class="form-label">Имя покупателя</label>
             <input id="revAuthor" class="input-light full-width" required placeholder="Дмитрий К." />
           </div>
           <div class="form-group">
-            <label class="form-label">Купленный товар</label>
+            <label class="form-label">Что купил</label>
             <input id="revItem" class="input-light full-width" required placeholder="Коньки True Catalyst 7X4" />
           </div>
           <div class="form-group">
             <label class="form-label">Текст отзыва</label>
-            <textarea id="revText" class="input-light full-width" rows="4" required placeholder="Отзыв из чата @reviews_hockeynaya_forma..."></textarea>
+            <textarea id="revText" class="input-light full-width" rows="3" required placeholder="Отзыв покупателя..."></textarea>
           </div>
-          <button type="submit" class="btn btn-dark full-width">Добавить отзыв</button>
+          <button type="submit" class="btn btn-dark full-width" style="min-height:44px;">Добавить отзыв</button>
         </form>
       </div>
     </div>
@@ -755,12 +796,30 @@ window.openProductModal = function (prodId = null) {
   editingImages = [...(p.images && p.images.length ? p.images : (p.image && p.image !== "assets/logo.jpg" ? [p.image] : []))];
 
   document.getElementById("productModalBody").innerHTML = `
-    <h3 class="font-display" style="font-size:1.5rem; margin-bottom:12px;">
-      ${existing ? "Редактировать: " + p.brand + " " + p.model : "Добавить новый товар"}
+    <h3 class="font-display" style="font-size:1.5rem; margin-bottom:8px;">
+      ${existing ? "Редактировать: " + esc(p.brand) + " " + esc(p.model) : "Добавить новый товар"}
     </h3>
     <form id="productForm">
+      <div class="step-section-title" style="margin-top:4px; border-top:none; padding-top:0;">Шаг 1. Что добавляем?</div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Для кого товар *</label>
+          <select id="prSection" class="select-light full-width">
+            <option value="Вратари" ${(p.section || "Вратари") === "Вратари" ? "selected" : ""}>🥅 Вратари</option>
+            <option value="Полевые" ${p.section === "Полевые" ? "selected" : ""}>🏒 Полевые</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Бренд *</label>
+          <select id="prBrand" class="select-light full-width">
+            ${BRANDS.map((b) => `<option value="${b}" ${p.brand === b ? "selected" : ""}>${b}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+
       <div class="form-group">
-        <label class="form-label">1. Выберите тип товара (категорию) *</label>
+        <label class="form-label">Категория *</label>
         <div class="cat-picker-grid" id="catPickerGrid">
           ${CATEGORIES.map((c) => `
             <button type="button" class="cat-pick-btn ${c.name === selectedCategory ? "active" : ""}" data-pick-cat="${c.name}">
@@ -770,65 +829,61 @@ window.openProductModal = function (prodId = null) {
         </div>
       </div>
 
-      <div class="form-row-2">
-        <div class="form-group">
-          <label class="form-label">Раздел (Амплуа) *</label>
-          <select id="prSection" class="select-light full-width">
-            <option value="Вратари" ${(p.section || "Вратари") === "Вратари" ? "selected" : ""}>🥅 Вратари</option>
-            <option value="Полевые" ${p.section === "Полевые" ? "selected" : ""}>🏒 Полевые</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Бренд</label>
-          <select id="prBrand" class="select-light full-width">
-            ${BRANDS.map((b) => `<option value="${b}" ${p.brand === b ? "selected" : ""}>${b}</option>`).join("")}
-          </select>
-        </div>
+      <div class="form-group">
+        <label class="form-label">Название модели *</label>
+        <input id="prModel" class="input-light full-width" required value="${esc(p.model)}" placeholder="${esc(cfg.modelPlaceholder)}" />
       </div>
+
+      <div class="step-section-title">Шаг 2. Фото и цена</div>
 
       <div class="form-group">
-        <label class="form-label">Модель *</label>
-        <input id="prModel" class="input-light full-width" required value="${p.model}" placeholder="${cfg.modelPlaceholder}" />
-      </div>
-
-      <div class="form-row-2">
-        <div class="form-group">
-          <label class="form-label">Цена (₽) — оставьте пустым для «По запросу»</label>
-          <input id="prPrice" type="number" class="input-light full-width" value="${p.price || ""}" placeholder="По запросу" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Уровень / Бейдж</label>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <input id="prLevel" class="input-light full-width" value="${p.level || ""}" placeholder="PRO / SR / JR" />
-            <input id="prBadge" class="input-light full-width" value="${p.badge || ""}" placeholder="Новинка / Топ" />
-          </div>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Описание товара</label>
-        <textarea id="prDesc" class="input-light full-width" rows="2" placeholder="Особенности модели, комплектация...">${p.description || ""}</textarea>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Фотографии (можно загрузить сразу несколько с телефона / ПК)</label>
-        <input id="prFileUpload" type="file" accept="image/*" multiple class="input-light full-width" style="padding:7px; margin-bottom:8px;" />
-        <div id="imagesPreviewRow" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;"></div>
-        <input id="prImage" class="input-light full-width" value="${editingImages[0] || ""}" placeholder="Или вставьте URL фото..." />
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" id="variantsLabel" style="font-size:0.88rem; color:#f8fafc; margin-bottom:8px;">
-          Размеры и наличие
+        <label class="photo-upload-btn" for="prFileUpload">
+          📷 Выбрать фото с телефона / компьютера
         </label>
+        <input id="prFileUpload" type="file" accept="image/*" multiple style="display:none;" />
+        <div id="imagesPreviewRow" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;"></div>
+        <input id="prImage" type="hidden" value="${esc(editingImages[0] || "")}" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Цена в рублях (можно оставить пустым — будет «По запросу»)</label>
+        <input id="prPrice" type="number" class="input-light full-width" value="${p.price || ""}" placeholder="Например: 25000" />
+      </div>
+
+      <div class="step-section-title" id="variantsLabel">Шаг 3. Размеры и наличие</div>
+      <div class="form-group">
         <div id="quickSizeBuilder" class="quick-size-box"></div>
-        <div id="variantsCountHeader" style="font-size:0.8rem; color:#94a3b8; font-weight:700; margin-bottom:6px;"></div>
+        <div id="variantsCountHeader" style="font-size:0.82rem; color:#94a3b8; font-weight:700; margin-bottom:6px;"></div>
         <div id="variantsContainer"></div>
       </div>
 
-      <button type="submit" class="btn btn-red full-width">
-        ${existing ? "Сохранить изменения" : "Добавить товар в каталог"}
+      <details class="extra-details" ${p.description || p.badge ? "open" : ""}>
+        <summary>+ Дополнительно (описание, наклейка «Новинка / Топ») ▾</summary>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Уровень</label>
+            <input id="prLevel" class="input-light full-width" value="${esc(p.level || "")}" placeholder="PRO / SR / JR" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Наклейка на фото</label>
+            <input id="prBadge" class="input-light full-width" value="${esc(p.badge || "")}" placeholder="Новинка / Топ / Хит" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Описание товара</label>
+          <textarea id="prDesc" class="input-light full-width" rows="2" placeholder="Особенности модели, комплектация...">${esc(p.description || "")}</textarea>
+        </div>
+      </details>
+
+      <button type="submit" class="btn btn-red full-width" style="min-height:48px; font-size:1rem;">
+        ${existing ? "💾 Сохранить изменения" : "✅ Добавить товар в магазин"}
       </button>
+
+      ${existing ? `
+        <button type="button" class="btn btn-outline full-width" style="margin-top:10px; color:#f87171; border-color:rgba(248,113,113,0.35); min-height:44px;" onclick="document.getElementById('productModal').classList.remove('open'); deleteProduct('${esc(existing.id)}')">
+          🗑 Удалить этот товар
+        </button>
+      ` : ""}
     </form>
   `;
 
@@ -1067,7 +1122,7 @@ function renderQuickSizeBuilder() {
 function updateCategoryLabels() {
   const lbl = document.getElementById("variantsLabel");
   if (!lbl) return;
-  lbl.textContent = `2. Размеры и наличие (${selectedCategory})`;
+  lbl.textContent = `Шаг 3. Размеры и наличие (${selectedCategory})`;
 }
 
 function renderImagesEditor() {
