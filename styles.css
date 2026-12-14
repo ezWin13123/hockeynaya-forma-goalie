@@ -1292,29 +1292,32 @@ button, input, select, textarea {
   .brand-sub { font-size: 0.66rem; }
   .header-actions { width: 100%; justify-content: space-between; }
   .header-actions .btn { flex: 1; padding: 8px 10px; font-size: 0.8rem; }
-  .hero { padding: 28px 0 36px; }
-  .hero h1 { font-size: 2.2rem; }
-  .hero-desc { font-size: 0.94rem; }
-  .hero-ctas { flex-direction: column; }
-  .hero-ctas .btn { width: 100%; }
-  .hero-metrics { gap: 18px; }
-  .catalog-section { padding: 28px 0 48px; }
+  .hero { padding: 18px 0 20px; }
+  .hero-kicker { margin-bottom: 8px; font-size: 0.7rem; padding: 4px 10px; }
+  .hero h1 { font-size: 1.85rem; margin-bottom: 8px; }
+  .hero-desc { font-size: 0.88rem; margin-bottom: 12px; }
+  .hero-why-pills, .hero-card, .hero-metrics { display: none; }
+  .hero-ctas { flex-direction: row; gap: 8px; margin-bottom: 0; }
+  .hero-ctas .btn { flex: 1; padding: 10px 12px; font-size: 0.84rem; }
+  .catalog-section { padding: 18px 0 44px; }
+  .section-switcher { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 5px; margin-bottom: 14px; }
+  .sec-btn { padding: 10px 8px; font-size: 0.84rem; text-align: center; }
   .cat-tabs { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; overflow-x: visible; }
-  .cat-tab { white-space: nowrap; padding: 6px 11px; font-size: 0.76rem; border-radius: 9px; }
+  .cat-tab { white-space: nowrap; padding: 7px 11px; font-size: 0.8rem; border-radius: 9px; }
   .toolbar-right { width: 100%; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; }
   .toolbar-right .input-light { flex: 1; min-width: 0 !important; width: auto; }
   .toolbar-right #catalogCount { display: none; }
   .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .card-stage { height: 148px; padding: 8px; margin: 8px 8px 0; }
+  .card-stage { height: 152px; padding: 8px; margin: 8px 8px 0; }
   .card-badges { top: 6px; left: 6px; right: 6px; gap: 4px; flex-wrap: wrap; }
-  .badge { padding: 3px 6px; font-size: 0.6rem; }
+  .badge { padding: 3px 6px; font-size: 0.62rem; }
   .card-body { padding: 10px 10px 12px; }
-  .card-brand { font-size: 0.65rem; }
-  .card-title { font-size: 1.05rem; margin: 2px 0 6px; line-height: 1.15; }
-  .card-specs-list { font-size: 0.72rem; margin-bottom: 10px; }
+  .card-brand { font-size: 0.68rem; }
+  .card-title { font-size: 1.08rem; margin: 2px 0 6px; line-height: 1.15; }
+  .card-specs-list { font-size: 0.78rem; color: #cbd5e1; margin-bottom: 10px; line-height: 1.4; }
   .card-footer { flex-direction: column; align-items: stretch; gap: 6px; padding-top: 8px; }
-  .price-tag { font-size: 1.12rem; }
-  .card-footer .btn-sm { width: 100%; padding: 7px 10px; font-size: 0.78rem; }
+  .price-tag { font-size: 1.15rem; }
+  .card-footer .btn-sm { width: 100%; min-height: 38px; padding: 8px 10px; font-size: 0.84rem; }
   .modal-backdrop { padding: 10px; }
   .modal, .modal.modal-wide { padding: 18px 16px; border-radius: 14px; max-height: 94vh; }
   .gallery-main { height: 240px; padding: 12px; }

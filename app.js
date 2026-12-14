@@ -423,9 +423,17 @@ function applyStoreSettings() {
   if (s.tagline) document.getElementById("heroTagline").textContent = s.tagline;
   if (s.managerName) document.getElementById("heroManagerName").textContent = s.managerName;
   if (s.managerPhone) {
-    document.getElementById("heroManagerPhone").textContent = s.managerPhone;
+    const cleanTel = s.managerPhone.replace(/[^\d+]/g, "");
+    const hp = document.getElementById("heroManagerPhone");
+    if (hp) {
+      hp.textContent = s.managerPhone;
+      if (hp.tagName === "A") hp.href = `tel:${cleanTel}`;
+    }
     const cp = document.getElementById("contactPhone");
-    if (cp) cp.textContent = s.managerPhone;
+    if (cp) {
+      cp.textContent = `📞 ${s.managerPhone}`;
+      if (cp.tagName === "A") cp.href = `tel:${cleanTel}`;
+    }
   }
   if (s.managerTelegram) {
     const uname = s.managerTelegram.replace(/^@/, "");

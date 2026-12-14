@@ -266,7 +266,10 @@ async function loadAdminData(initial = false) {
   knownOrderIds = new Set((data.orders || []).map((o) => o.id));
   adminData = data;
   renderStats();
-  renderCurrentTab();
+  // On background polling, only refresh Orders tab so Settings/Inventory forms never reset or collapse
+  if (initial || currentTab === "orders") {
+    renderCurrentTab();
+  }
 }
 
 function renderStats() {
