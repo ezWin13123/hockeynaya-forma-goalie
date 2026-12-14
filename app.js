@@ -112,41 +112,6 @@ let storeData = {
 };
 
 let cart = JSON.parse(localStorage.getItem("hfg_cart") || "[]");
-let favorites = new Set(JSON.parse(localStorage.getItem("hfg_favorites") || "[]"));
-
-function saveFavorites() {
-  localStorage.setItem("hfg_favorites", JSON.stringify(Array.from(favorites)));
-  updateFavBadges();
-}
-
-function updateFavBadges() {
-  const count = favorites.size;
-  const hb = document.getElementById("favCountBadge");
-  const sb = document.getElementById("secFavCount");
-  if (hb) hb.textContent = count;
-  if (sb) sb.textContent = count;
-}
-
-window.toggleFavorite = function (prodId, ev) {
-  if (ev) ev.stopPropagation();
-  if (favorites.has(prodId)) {
-    favorites.delete(prodId);
-    showStoreToast("Удалено из избранного");
-  } else {
-    favorites.add(prodId);
-    tgHaptic("light");
-    showStoreToast("♡ Добавлено в избранное");
-  }
-  saveFavorites();
-  renderCatalog();
-  if (activeOrder && activeOrder.product?.id === prodId) {
-    const btn = document.getElementById("modalFavBtn");
-    if (btn) {
-      btn.classList.toggle("active", favorites.has(prodId));
-      btn.textContent = favorites.has(prodId) ? "♥ В избранном" : "♡ В избранное";
-    }
-  }
-};
 
 function saveCart() {
   localStorage.setItem("hfg_cart", JSON.stringify(cart));
@@ -482,7 +447,6 @@ function populateColorFilter() {
 function populateBrandFilter() {
   const sec = filterState.section;
   const pool = (storeData.products || []).filter((p) => {
-    if (sec === "FAV") return favorites.has(p.id);
     if (sec !== "ALL") return (p.section || "Вратари") === sec;
     return true;
   });
@@ -539,9 +503,7 @@ function getMatchingVariants(product) {
 function getFilteredProducts() {
   let list = [...(storeData.products || [])];
 
-  if (filterState.section === "FAV") {
-    list = list.filter((p) => favorites.has(p.id));
-  } else if (filterState.section !== "ALL") {
+  if (filterState.section !== "ALL") {
     list = list.filter((p) => (p.section || "Вратари") === filterState.section);
   }
   if (filterState.category !== "ALL") {
@@ -601,10 +563,7 @@ function renderCatalog() {
   document.getElementById("catalogCount").textContent = `Найдено: ${products.length}`;
 
   if (!products.length) {
-    const emptyMsg = filterState.section === "FAV"
-      ? "В избранном пока пусто. Нажимайте ♡ на понравившейся экипировке, чтобы сохранить её здесь."
-      : "По выбранным параметрам ничего не найдено. Попробуйте сбросить фильтры или нажмите «Помочь с подбором».";
-    grid.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
+    grid.innerHTML = `<div class="empty-state">По выбранным параметрам ничего не найдено. Попробуйте сбросить фильтры или нажмите «Помочь с подбором».</div>`;
     return;
   }
 
@@ -654,7 +613,6 @@ function renderCatalog() {
       }
 
       const secLabel = prod.section === "Полевые" ? "Полевые" : "Вратари";
-      const isFav = favorites.has(prod.id);
 
       return `
         <article class="stick-card" style="animation-delay:${Math.min(idx * 25, 250)}ms" onclick="openOrderModal('${esc(prod.id)}')">
@@ -664,9 +622,6 @@ function renderCatalog() {
               ${badgeHtml}
               ${stockHtml}
             </div>
-            <button type="button" class="card-fav-btn ${isFav ? "active" : ""}" title="В избранное" onclick="toggleFavorite('${esc(prod.id)}', event)">
-              ${isFav ? "♥" : "♡"}
-            </button>
             <span class="card-quick-hint">Смотреть фото и наличие</span>
           </div>
           <div class="card-body">
@@ -918,7 +873,8 @@ window.openOrderModal = function (prodId) {
     color: first.color || "Стандарт",
     activeImageIndex: 0,
     quantity: 1,
-    contactMethod: "Telegram"
+    contactMethod: "Telegram",
+    showQuickOrder: false
   };
 
   try {
@@ -1022,15 +978,10 @@ function renderOrderModal() {
     </div>
   ` : "";
 
-  const isFav = favorites.has(product.id);
-
   document.getElementById("modalBody").innerHTML = `
-    <div class="breadcrumbs" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding-right:42px;">
-      <span>Главная — ${esc(product.category)} — <strong>${esc(product.brand)} ${esc(product.model)}</strong></span>
-      <div style="display:flex; gap:6px;">
-        <button type="button" class="btn btn-outline btn-sm" id="modalFavBtn" onclick="toggleFavorite('${esc(product.id)}')">${isFav ? "♥ В избранном" : "♡ В избранное"}</button>
-        <button type="button" class="btn btn-outline btn-sm" id="modalShareBtn">🔗 Поделиться</button>
-      </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; padding-right:42px;">
+      <span class="promo-pill" style="margin:0;">${meta.icon} ${esc(product.category)}</span>
+      <button type="button" class="btn btn-outline btn-sm" id="modalShareBtn" style="padding:5px 10px; font-size:0.78rem;">🔗 Поделиться</button>
     </div>
 
     <div class="product-detail-grid">
@@ -1038,7 +989,6 @@ function renderOrderModal() {
         <div class="gallery-main" id="galleryMainBox" title="Нажмите для увеличения">
           <img id="galleryMainImg" src="${esc(mainImg)}" alt="${esc(product.brand)} ${esc(product.model)}" />
         </div>
-        <div style="font-size:0.74rem; color:#64748b; text-align:center; margin-bottom:8px;">🔍 Нажмите на фото для просмотра во весь экран</div>
         ${images.length > 1 ? `
           <div class="gallery-thumbs">
             ${images.map((img, idx) => `
@@ -1051,38 +1001,21 @@ function renderOrderModal() {
       </div>
 
       <div>
-        <span class="promo-pill">${meta.icon} ${esc(product.category)}</span>
-        <h2 class="font-display" style="font-size:1.75rem; line-height:1.1; margin-bottom:8px;">
-          ${esc(product.brand)} ${esc(product.model)}
-        </h2>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:4px;">
+          <h2 class="font-display" style="font-size:1.55rem; line-height:1.1;">
+            ${esc(product.brand)} ${esc(product.model)}
+          </h2>
+          <div class="font-display" style="font-size:1.45rem; color:var(--accent-bright);">${formatPrice(product.price)}</div>
+        </div>
         ${stockBadge}
+
         ${handHtml}
         ${sizeHtml}
         ${extraHtml}
         ${colorHtml}
 
-        ${product.description ? `<p style="font-size:0.88rem; color:#cbd5e1; margin:12px 0;">${esc(product.description)}</p>` : ""}
-
-        <button type="button" id="modalHelpLink" style="background:none; border:none; color:#38bdf8; font-size:0.84rem; font-weight:700; cursor:pointer; margin-bottom:14px;">
-          🎯 Не уверены с размером? Помочь с подбором →
-        </button>
-
-        <div style="border-top:1px solid rgba(56,189,248,0.16); padding-top:12px; font-size:0.84rem; color:#94a3b8;">
-          <div style="font-weight:800; color:#f8fafc; margin-bottom:6px;">Информация</div>
-          <div>Бренд: ${esc(product.brand)}</div>
-          <div>Раздел: ${esc(product.category)}${product.level ? ` (${esc(product.level)})` : ""}</div>
-          <div>Доставка: СДЭК / ТК по всей РФ · Живые фото перед отправкой</div>
-        </div>
-      </div>
-
-      <div class="order-action-card">
-        <div class="font-display" style="font-size:1.9rem; line-height:1.05; margin-bottom:6px;">${formatPrice(product.price)}</div>
-        <div style="font-size:0.82rem; color:#94a3b8; margin-bottom:12px;">
-          📦 Отправка по всей РФ · Консультация с Романом
-        </div>
-
-        <div class="form-group">
-          <span class="form-label">Количество${maxQty > 0 ? ` (макс. ${maxQty} шт.)` : ""}</span>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0 6px;">
+          <span class="form-label" style="margin:0;">Кол-во${maxQty > 0 ? ` (до ${maxQty})` : ""}:</span>
           <div class="qty-stepper">
             <button type="button" class="qty-btn" id="modalQtyMinus">−</button>
             <strong style="min-width:26px; text-align:center;">${activeOrder.quantity}</strong>
@@ -1090,41 +1023,51 @@ function renderOrderModal() {
           </div>
         </div>
 
-        <button type="button" class="btn btn-red full-width" id="addToCartBtn" style="margin-bottom:14px;">
-          🛒 Добавить в корзину
-        </button>
-
-        <div style="border-top:1px solid rgba(56,189,248,0.16); padding-top:12px; margin-bottom:10px; font-size:0.78rem; font-weight:700; color:#94a3b8; text-transform:uppercase;">
-          Или быстрая заявка на сайте:
+        <div class="product-cta-row">
+          <button type="button" class="btn btn-red" id="addToCartBtn">
+            🛒 В корзину
+          </button>
+          <button type="button" class="btn btn-ice" id="toggleQuickOrderBtn">
+            ⚡ Быстрый заказ
+          </button>
         </div>
 
-        <form id="orderForm">
-          <div class="form-group">
-            <span class="form-label">Способ связи</span>
-            <div class="contact-methods">
-              ${["Telegram", "WhatsApp", "Звонок"].map((m) => `<button type="button" class="contact-method-btn ${m === contactMethod ? "selected" : ""}" data-omethod="${m}">${m}</button>`).join("")}
-            </div>
+        ${activeOrder.showQuickOrder ? `
+          <div class="quick-order-box" id="quickOrderBox">
+            <form id="orderForm">
+              <div class="form-group">
+                <span class="form-label">Способ связи</span>
+                <div class="contact-methods">
+                  ${["Telegram", "WhatsApp", "Звонок"].map((m) => `<button type="button" class="contact-method-btn ${m === contactMethod ? "selected" : ""}" data-omethod="${m}">${m}</button>`).join("")}
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">Ваше имя *</label>
+                  <input id="clientName" class="input-light full-width" required placeholder="Александр" value="${esc(getTgPrefillName())}" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Контакт (${esc(contactMethod)}) *</label>
+                  <input id="contactValue" class="input-light full-width" required placeholder="${esc(placeholders[contactMethod])}" value="${esc(getTgPrefillContact(contactMethod))}" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Город доставки / комментарий</label>
+                <input id="orderComment" class="input-light full-width" placeholder="СДЭК в ваш город..." />
+              </div>
+              <button type="submit" class="btn btn-red full-width" id="submitOrderBtn">
+                Отправить заявку
+              </button>
+            </form>
           </div>
+        ` : ""}
 
-          <div class="form-group">
-            <label class="form-label">Ваше имя *</label>
-            <input id="clientName" class="input-light full-width" required placeholder="Александр" value="${esc(getTgPrefillName())}" />
-          </div>
+        ${product.description ? `<p style="font-size:0.84rem; color:#94a3b8; margin-top:12px;">${esc(product.description)}</p>` : ""}
 
-          <div class="form-group">
-            <label class="form-label">Контакт (${esc(contactMethod)}) *</label>
-            <input id="contactValue" class="input-light full-width" required placeholder="${esc(placeholders[contactMethod])}" value="${esc(getTgPrefillContact(contactMethod))}" />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">Город доставки / вопрос</label>
-            <input id="orderComment" class="input-light full-width" placeholder="Уточнить цену, доставка СДЭК в..." />
-          </div>
-
-          <button type="submit" class="btn btn-outline full-width" id="submitOrderBtn">
-            Отправить заявку
-          </button>
-        </form>
+        <div style="border-top:1px solid rgba(56,189,248,0.14); padding-top:10px; margin-top:10px; font-size:0.8rem; color:#64748b; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+          <span>📦 СДЭК по всей РФ · Живые фото</span>
+          <button type="button" id="modalHelpLink" style="background:none; border:none; color:#38bdf8; font-size:0.8rem; font-weight:700; cursor:pointer;">🎯 Помочь с размером →</button>
+        </div>
       </div>
     </div>
   `;
@@ -1164,7 +1107,15 @@ function renderOrderModal() {
     renderOrderModal();
   });
   document.getElementById("addToCartBtn").addEventListener("click", () => addCurrentToCart(maxQty));
-  document.getElementById("orderForm").addEventListener("submit", submitOrder);
+  document.getElementById("toggleQuickOrderBtn").addEventListener("click", () => {
+    activeOrder.showQuickOrder = !activeOrder.showQuickOrder;
+    renderOrderModal();
+    if (activeOrder.showQuickOrder) {
+      setTimeout(() => document.getElementById("quickOrderBox")?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
+    }
+  });
+  const orderForm = document.getElementById("orderForm");
+  if (orderForm) orderForm.addEventListener("submit", submitOrder);
 }
 
 function buildVariantSummary(item) {
@@ -1581,14 +1532,6 @@ document.querySelectorAll("#sectionFilters .sec-btn").forEach((btn) => {
   });
 });
 
-document.getElementById("headerFavBtn").addEventListener("click", () => {
-  filterState.section = "FAV";
-  document.querySelectorAll("#sectionFilters .sec-btn").forEach((b) => b.classList.toggle("active", b.dataset.sec === "FAV"));
-  syncSectionAndFilters();
-  renderCatalog();
-  document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
-});
-
 document.querySelectorAll("#categoryFilters .cat-tab").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.remove("active"));
@@ -1821,6 +1764,5 @@ document.getElementById("closeLegalBtn").addEventListener("click", () => closeMo
   }
 });
 
-updateFavBadges();
 updateCartBadge();
 loadStore();
