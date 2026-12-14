@@ -5,6 +5,8 @@ if (tg) {
   try {
     tg.ready();
     tg.expand();
+    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+    if (tg.enableClosingConfirmation) tg.enableClosingConfirmation();
     if (tg.setHeaderColor) tg.setHeaderColor("#090c12");
     if (tg.setBackgroundColor) tg.setBackgroundColor("#090c12");
     if (isTgWebApp) document.body.classList.add("is-tg-webapp");
@@ -60,7 +62,7 @@ function tgHaptic(type = "light") {
 
 function syncTgBackButton() {
   if (!tg?.BackButton) return;
-  const anyOpen = Boolean(document.querySelector(".modal-backdrop.open, .lightbox-backdrop.open"));
+  const anyOpen = Boolean(document.querySelector(".modal-backdrop.open, .lightbox-backdrop.open, #filterSidebar.open"));
   if (anyOpen) tg.BackButton.show();
   else tg.BackButton.hide();
 }
@@ -91,6 +93,11 @@ if (tg?.BackButton) {
     const lb = document.getElementById("photoLightbox");
     if (lb && lb.classList.contains("open")) {
       closeLightbox();
+      return;
+    }
+    const sb = document.getElementById("filterSidebar");
+    if (sb && sb.classList.contains("open")) {
+      closeFilterDrawer();
       return;
     }
     for (const id of ["legalModal", "helpModal", "cartModal", "orderModal"]) {
@@ -586,7 +593,7 @@ function renderCatalog() {
   }
   const applyBtn = document.getElementById("mobileApplyFiltersBtn");
   if (applyBtn) {
-    applyBtn.textContent = `Показать товары (${products.length})`;
+    applyBtn.textContent = `Применить · Показать (${products.length})`;
   }
 
   if (!products.length) {
@@ -1007,8 +1014,10 @@ function renderOrderModal() {
 
     <div class="product-detail-grid">
       <div>
-        <div class="gallery-main" id="galleryMainBox" title="Нажмите для увеличения">
-          <img id="galleryMainImg" src="${esc(mainImg)}" alt="${esc(product.brand)} ${esc(product.model)}" />
+        <div class="gallery-main" id="galleryMainBox" title="Свайп — листать, нажатие — увеличить">
+          ${images.length > 1 ? `<button type="button" class="gallery-arrow gallery-arrow-prev" id="galleryPrevBtn" aria-label="Предыдущее фото">‹</button>` : ""}
+          <img id="galleryMainImg" src="${esc(mainImg)}" alt="${esc(product.brand)} ${esc(product.model)}" draggable="false" />
+          ${images.length > 1 ? `<button type="button" class="gallery-arrow gallery-arrow-next" id="galleryNextBtn" aria-label="Следующее фото">›</button>` : ""}
           ${images.length > 1 ? `<span class="gallery-photo-counter">📷 ${activeImageIndex + 1} / ${images.length}</span>` : ""}
         </div>
         ${images.length > 1 ? `
@@ -1095,7 +1104,49 @@ function renderOrderModal() {
   `;
 
   const body = document.getElementById("modalBody");
-  document.getElementById("galleryMainBox").addEventListener("click", () => openLightbox(images, activeImageIndex));
+  const mainBox = document.getElementById("galleryMainBox");
+  let galTouchStartX = 0;
+  let galSwiped = false;
+
+  mainBox.addEventListener("touchstart", (e) => {
+    galTouchStartX = e.touches[0]?.clientX || 0;
+    galSwiped = false;
+  }, { passive: true });
+
+  mainBox.addEventListener("touchend", (e) => {
+    if (images.length <= 1) return;
+    const dx = (e.changedTouches[0]?.clientX || 0) - galTouchStartX;
+    if (Math.abs(dx) > 40) {
+      galSwiped = true;
+      activeOrder.activeImageIndex = (activeImageIndex + (dx < 0 ? 1 : -1) + images.length) % images.length;
+      renderOrderModal();
+    }
+  }, { passive: true });
+
+  mainBox.addEventListener("click", (e) => {
+    if (galSwiped || e.target.closest(".gallery-arrow")) {
+      galSwiped = false;
+      return;
+    }
+    openLightbox(images, activeImageIndex);
+  });
+
+  const gPrev = document.getElementById("galleryPrevBtn");
+  const gNext = document.getElementById("galleryNextBtn");
+  if (gPrev) {
+    gPrev.addEventListener("click", (e) => {
+      e.stopPropagation();
+      activeOrder.activeImageIndex = (activeImageIndex - 1 + images.length) % images.length;
+      renderOrderModal();
+    });
+  }
+  if (gNext) {
+    gNext.addEventListener("click", (e) => {
+      e.stopPropagation();
+      activeOrder.activeImageIndex = (activeImageIndex + 1) % images.length;
+      renderOrderModal();
+    });
+  }
   document.getElementById("modalShareBtn").addEventListener("click", shareActiveProduct);
 
   body.querySelectorAll("[data-img-idx]").forEach((b) =>
@@ -1794,12 +1845,30 @@ document.getElementById("resetFiltersBtn").addEventListener("click", () => {
   renderCatalog();
 });
 
-document.getElementById("mobileFilterToggle").addEventListener("click", () => {
-  document.getElementById("filterSidebar").classList.toggle("open");
+function openFilterDrawer() {
+  const sb = document.getElementById("filterSidebar");
+  if (!sb) return;
+  sb.classList.add("open");
+  document.body.style.overflow = "hidden";
+  syncTgBackButton();
+}
+
+function closeFilterDrawer() {
+  const sb = document.getElementById("filterSidebar");
+  if (!sb) return;
+  sb.classList.remove("open");
+  document.body.style.overflow = "";
+  syncTgBackButton();
+}
+
+document.getElementById("mobileFilterToggle").addEventListener("click", openFilterDrawer);
+document.getElementById("closeFilterDrawerBtn").addEventListener("click", closeFilterDrawer);
+document.getElementById("filterSidebar").addEventListener("click", (e) => {
+  if (e.target.id === "filterSidebar") closeFilterDrawer();
 });
 
 document.getElementById("mobileApplyFiltersBtn").addEventListener("click", () => {
-  document.getElementById("filterSidebar").classList.remove("open");
+  closeFilterDrawer();
   document.getElementById("catalogGrid")?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 

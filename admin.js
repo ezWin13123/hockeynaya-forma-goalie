@@ -3,6 +3,8 @@ if (tg) {
   try {
     tg.ready();
     tg.expand();
+    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+    if (tg.enableClosingConfirmation) tg.enableClosingConfirmation();
   } catch (e) {}
 }
 

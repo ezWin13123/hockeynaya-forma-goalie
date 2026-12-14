@@ -142,9 +142,13 @@
           <aside class="sidebar" id="filterSidebar">
             <div class="filter-card">
               <div class="filter-header">
-                <h3>Параметры</h3>
-                <button class="reset-link" id="resetFiltersBtn">Сбросить</button>
+                <h3>Фильтры</h3>
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <button type="button" class="reset-link" id="resetFiltersBtn">Сбросить</button>
+                  <button type="button" class="filter-drawer-close" id="closeFilterDrawerBtn" aria-label="Закрыть">×</button>
+                </div>
               </div>
+              <div class="filter-scroll-body">
 
               <div class="filter-block" id="goalieStickSizeBlock">
                 <div class="filter-block-title">Размер вратарской клюшки (20–27)</div>
@@ -264,10 +268,13 @@
                   Только в наличии
                 </label>
               </div>
+              </div>
 
-              <button type="button" class="btn btn-red full-width mobile-apply-filters" id="mobileApplyFiltersBtn">
-                Показать товары
-              </button>
+              <div class="filter-drawer-footer">
+                <button type="button" class="btn btn-red full-width mobile-apply-filters" id="mobileApplyFiltersBtn">
+                  Применить · Показать товары
+                </button>
+              </div>
             </div>
 
             <div class="sidebar-help-card">
