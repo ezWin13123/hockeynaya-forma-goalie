@@ -1105,6 +1105,7 @@ button, input, select, textarea {
 }
 
 .gallery-main {
+  position: relative;
   background: #ffffff;
   border: 1px solid var(--border-strong);
   border-radius: 14px;
@@ -1114,6 +1115,25 @@ button, input, select, textarea {
   justify-content: center;
   padding: 18px;
   margin-bottom: 12px;
+}
+
+.gallery-photo-counter {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(9, 12, 18, 0.84);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.mobile-apply-filters {
+  display: none;
+  margin-top: 14px;
 }
 
 .gallery-main img {
@@ -1297,6 +1317,7 @@ button, input, select, textarea {
   .mobile-filter-toggle { display: inline-flex; width: auto; padding: 7px 14px; font-size: 0.8rem; border-radius: 9px; }
   .sidebar { position: static; max-height: none; overflow: visible; display: none; }
   .sidebar.open, .sidebar.mobile-open { display: flex; }
+  .mobile-apply-filters { display: inline-flex; }
 }
 
 @media (max-width: 768px) {

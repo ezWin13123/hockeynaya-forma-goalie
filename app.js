@@ -557,10 +557,37 @@ function getFilteredProducts() {
   return list;
 }
 
+function countActiveSidebarFilters() {
+  let n = 0;
+  if (filterState.hand !== "ALL") n++;
+  if (filterState.goalieStickSize !== "ALL") n++;
+  if (filterState.flex !== "ALL") n++;
+  if (filterState.skateSize !== "ALL") n++;
+  if (filterState.skateWidth !== "ALL") n++;
+  if (filterState.padSize !== "ALL") n++;
+  if (filterState.brand !== "ALL") n++;
+  if (filterState.age !== "ALL") n++;
+  if (filterState.color !== "ALL") n++;
+  if (!filterState.inStockOnly) n++;
+  return n;
+}
+
 function renderCatalog() {
   const grid = document.getElementById("catalogGrid");
   const products = getFilteredProducts();
   document.getElementById("catalogCount").textContent = `Найдено: ${products.length}`;
+
+  const activeFiltersCount = countActiveSidebarFilters();
+  const toggleBtn = document.getElementById("mobileFilterToggle");
+  if (toggleBtn) {
+    toggleBtn.textContent = activeFiltersCount > 0 ? `⚙️ Фильтры (${activeFiltersCount})` : "⚙️ Фильтры";
+    toggleBtn.classList.toggle("btn-ice", activeFiltersCount > 0);
+    toggleBtn.classList.toggle("btn-outline", activeFiltersCount === 0);
+  }
+  const applyBtn = document.getElementById("mobileApplyFiltersBtn");
+  if (applyBtn) {
+    applyBtn.textContent = `Показать товары (${products.length})`;
+  }
 
   if (!products.length) {
     grid.innerHTML = `<div class="empty-state">По выбранным параметрам ничего не найдено. Попробуйте сбросить фильтры или нажмите «Помочь с подбором».</div>`;
@@ -982,6 +1009,7 @@ function renderOrderModal() {
       <div>
         <div class="gallery-main" id="galleryMainBox" title="Нажмите для увеличения">
           <img id="galleryMainImg" src="${esc(mainImg)}" alt="${esc(product.brand)} ${esc(product.model)}" />
+          ${images.length > 1 ? `<span class="gallery-photo-counter">📷 ${activeImageIndex + 1} / ${images.length}</span>` : ""}
         </div>
         ${images.length > 1 ? `
           <div class="gallery-thumbs">
@@ -1768,6 +1796,11 @@ document.getElementById("resetFiltersBtn").addEventListener("click", () => {
 
 document.getElementById("mobileFilterToggle").addEventListener("click", () => {
   document.getElementById("filterSidebar").classList.toggle("open");
+});
+
+document.getElementById("mobileApplyFiltersBtn").addEventListener("click", () => {
+  document.getElementById("filterSidebar").classList.remove("open");
+  document.getElementById("catalogGrid")?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
 ["headerHelpBtn", "heroHelpBtn", "sidebarHelpBtn"].forEach((id) => {
