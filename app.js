@@ -457,7 +457,12 @@ function populateBrandFilter() {
     if (sec !== "ALL") return (p.section || "Вратари") === sec;
     return true;
   });
-  const brands = Array.from(new Set(pool.map((p) => p.brand).filter(Boolean))).sort();
+  const brandSet = new Set(pool.map((p) => p.brand).filter(Boolean));
+  if (sec !== "Полевые") {
+    brandSet.add("Vaughn");
+    brandSet.add("Brian's");
+  }
+  const brands = Array.from(brandSet).sort();
   if (filterState.brand !== "ALL" && !brands.includes(filterState.brand)) {
     filterState.brand = "ALL";
   }
@@ -579,6 +584,27 @@ function countActiveSidebarFilters() {
   return n;
 }
 
+function getSkateAgeGroups(variants) {
+  const order = ["YTH", "JR", "INT", "SR"];
+  const found = new Set();
+  (variants || []).forEach((v) => {
+    const s = String(v.size || "").toUpperCase();
+    const ex = String(v.extra || "").toUpperCase();
+    if (s.includes("YTH") || ex.includes("YTH") || /^13(\.5)?\b/.test(s)) {
+      found.add("YTH");
+      return;
+    }
+    const m = s.match(/^(\d+(?:\.\d+)?)/);
+    if (m) {
+      const n = parseFloat(m[1]);
+      if (n >= 1 && n <= 4.5) found.add("JR");
+      else if (n >= 5 && n <= 6.5) found.add("INT");
+      else if (n >= 7 && n <= 12) found.add("SR");
+    }
+  });
+  return order.filter((g) => found.has(g));
+}
+
 function renderCatalog() {
   const grid = document.getElementById("catalogGrid");
   const products = getFilteredProducts();
@@ -632,18 +658,32 @@ function renderCatalog() {
           : `<span class="badge badge-out">Под заказ / бронь</span>`;
 
       let specsHtml = "";
-      if (hands.length) {
-        specsHtml += `<div><strong>Хват:</strong> ${esc(hands.join(" / "))}</div>`;
-      }
-      if (sizes.length) {
-        specsHtml += `<div><strong>${esc(meta.sizeLabel)}:</strong> ${esc(sizes.join(", "))}${matched.length > 6 ? "…" : ""}</div>`;
-      }
-      if (flexes.length) {
-        specsHtml += `<div><strong>Флекс:</strong> ${esc(flexes.join(", "))}</div>`;
-      } else if (colors.length) {
-        specsHtml += `<div><strong>Цвет:</strong> ${esc(colors.join(", "))}</div>`;
-      } else if (prod.level) {
-        specsHtml += `<div><strong>Уровень:</strong> ${esc(prod.level)}</div>`;
+      if (prod.category === "Коньки") {
+        const activeVars = matched.length ? matched : (prod.variants || []).filter((v) => Number(v.qty) > 0);
+        const allSizes = Array.from(new Set(activeVars.map((v) => v.size).filter(Boolean)));
+        const ageGroups = getSkateAgeGroups(activeVars);
+        if (ageGroups.length) {
+          specsHtml += `<div><strong>Категория:</strong> <span style="color:#38bdf8; font-weight:800;">${ageGroups.join(" · ")}</span></div>`;
+        }
+        if (allSizes.length > 4) {
+          specsHtml += `<div><strong>Размеры:</strong> ${esc(allSizes[0])} – ${esc(allSizes[allSizes.length - 1])} <span style="color:#94a3b8;">(${allSizes.length} разм.)</span></div>`;
+        } else if (allSizes.length) {
+          specsHtml += `<div><strong>Размеры:</strong> ${esc(allSizes.join(", "))}</div>`;
+        }
+      } else {
+        if (hands.length) {
+          specsHtml += `<div><strong>Хват:</strong> ${esc(hands.join(" / "))}</div>`;
+        }
+        if (sizes.length) {
+          specsHtml += `<div><strong>${esc(meta.sizeLabel)}:</strong> ${esc(sizes.join(", "))}${matched.length > 6 ? "…" : ""}</div>`;
+        }
+        if (flexes.length) {
+          specsHtml += `<div><strong>Флекс:</strong> ${esc(flexes.join(", "))}</div>`;
+        } else if (colors.length) {
+          specsHtml += `<div><strong>Цвет:</strong> ${esc(colors.join(", "))}</div>`;
+        } else if (prod.level) {
+          specsHtml += `<div><strong>Уровень:</strong> ${esc(prod.level)}</div>`;
+        }
       }
 
       const secLabel = prod.section === "Полевые" ? "Полевые" : "Вратари";

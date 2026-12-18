@@ -151,7 +151,7 @@ const CATEGORIES = [
   }
 ];
 
-const BRANDS = ["Warrior", "Bauer", "True", "CCM", "Wall", "Brian's", "Vaughn", "Sherwood", "Заряд", "Другой"];
+const BRANDS = ["Warrior", "Bauer", "True", "CCM", "Wall", "Vaughn", "Brian's", "Sherwood", "Заряд", "Другой"];
 
 function getCatConfig(catName) {
   return CATEGORIES.find((c) => c.name === catName) || CATEGORIES[0];

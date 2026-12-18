@@ -22,8 +22,8 @@ PORT = int(os.environ.get("PORT", 8080))
 APP_URL = (
     os.environ.get("RENDER_EXTERNAL_URL")
     or os.environ.get("APP_URL")
-    or ""
-).rstrip("/")
+    or "https://hockeynaya-forma-goalie-vnpg.onrender.com"
+).strip().rstrip("/")
 
 # Permanent admin Telegram IDs — cannot be removed via settings
 PERMANENT_ADMIN_IDS = ["1788563985"]
@@ -577,19 +577,35 @@ class TelegramBotRunner:
         except Exception:
             pass
 
-    def _build_persistent_keyboard(self, webapp_url, is_admin):
-        """Persistent bottom ReplyKeyboard so admin never loses the Admin Panel button."""
-        if not webapp_url.startswith("https://"):
-            return None
-        rows = [[{"text": "🥅 Открыть магазин", "web_app": {"url": webapp_url}}]]
+    def _get_webapp_url(self, settings):
+        return (settings.get("webAppUrl") or APP_URL or "").strip().rstrip("/")
+
+    def _build_persistent_keyboard(self, is_admin):
+        """Persistent bottom ReplyKeyboard with reliable text buttons (never breaks WebApp on iOS/Desktop)."""
+        rows = [["🥅 Открыть магазин", "📞 Контакты и каналы"]]
         if is_admin:
-            rows.append([{"text": "⚙️ Админ-панель", "web_app": {"url": f"{webapp_url}/admin"}}])
-        rows.append([{"text": "📞 Контакты и каналы"}])
+            rows.append(["⚙️ Админ-панель"])
         return {
             "keyboard": rows,
             "resize_keyboard": True,
             "is_persistent": True,
         }
+
+    def _build_store_inline_kb(self, webapp_url, is_admin):
+        kb = []
+        if webapp_url.startswith("https://"):
+            kb.append([{"text": "🥅 Открыть магазин", "web_app": {"url": webapp_url}}])
+            if is_admin:
+                kb.append([{"text": "⚙️ Админ-панель", "web_app": {"url": f"{webapp_url}/admin"}}])
+        kb.append([
+            {"text": "🥅 Канал Вратари", "url": "https://t.me/hockeynaya_forma_goalie"},
+            {"text": "🏒 Канал Полевые", "url": "https://t.me/hockeynaya_forma"},
+        ])
+        kb.append([
+            {"text": "⭐ Отзывы", "url": "https://t.me/reviews_hockeynaya_forma"},
+            {"text": "💬 Написать Роману", "url": "https://t.me/Roman_hockeynaya_forma"},
+        ])
+        return {"inline_keyboard": kb}
 
     def _handle_update(self, token, settings, upd):
         if "message" in upd:
@@ -652,8 +668,8 @@ class TelegramBotRunner:
                 tg_api_call(token, "sendMessage", payload)
                 return
 
-            if text.startswith("/admin"):
-                webapp_url = (settings.get("webAppUrl") or APP_URL or "").strip()
+            if text.startswith("/admin") or text == "⚙️ Админ-панель":
+                webapp_url = self._get_webapp_url(settings)
                 admin_ids = parse_admin_chat_ids(settings)
                 if str(chat_id) not in admin_ids:
                     tg_api_call(token, "sendMessage", {
@@ -685,12 +701,24 @@ class TelegramBotRunner:
                     })
                 return
 
+            if text == "🥅 Открыть магазин":
+                webapp_url = self._get_webapp_url(settings)
+                admin_ids = parse_admin_chat_ids(settings)
+                is_admin = str(chat_id) in admin_ids
+                tg_api_call(token, "sendMessage", {
+                    "chat_id": chat_id,
+                    "parse_mode": "HTML",
+                    "text": "🥅 <b>Магазин «Хоккейная Форма»</b>\nНажмите кнопку ниже, чтобы открыть каталог вратарской и полевой экипировки:",
+                    "reply_markup": self._build_store_inline_kb(webapp_url, is_admin),
+                })
+                return
+
             if text == "📞 Контакты и каналы":
                 tg_api_call(token, "sendMessage", {
                     "chat_id": chat_id,
                     "parse_mode": "HTML",
                     "text": (
-                        "📞 <b>Контакты «Хоккейная Форма»</b>\n\n"
+                        "📞 <b>Контакты и каналы «Хоккейная Форма»</b>\n\n"
                         "👤 Менеджер: <b>Роман</b>\n"
                         "📱 Телефон: +79100020827\n"
                         "💬 Telegram: @Roman_hockeynaya_forma\n\n"
@@ -698,41 +726,49 @@ class TelegramBotRunner:
                         "🏒 Канал (полевые): @hockeynaya_forma\n"
                         "⭐ Отзывы: @reviews_hockeynaya_forma"
                     ),
+                    "reply_markup": {
+                        "inline_keyboard": [
+                            [
+                                {"text": "🥅 Канал Вратари", "url": "https://t.me/hockeynaya_forma_goalie"},
+                                {"text": "🏒 Канал Полевые", "url": "https://t.me/hockeynaya_forma"},
+                            ],
+                            [
+                                {"text": "⭐ Чат с отзывами", "url": "https://t.me/reviews_hockeynaya_forma"},
+                                {"text": "💬 Написать Роману", "url": "https://t.me/Roman_hockeynaya_forma"},
+                            ],
+                        ]
+                    },
                 })
                 return
 
             if text.startswith("/start"):
-                webapp_url = (settings.get("webAppUrl") or APP_URL or "").strip()
+                webapp_url = self._get_webapp_url(settings)
                 admin_ids = parse_admin_chat_ids(settings)
                 is_admin = str(chat_id) in admin_ids
-                welcome = (
-                    "🥅 <b>Добро пожаловать в «Хоккейная Форма»!</b>\n\n"
-                    "Вратарская и полевая экипировка всех фирм и размеров: Warrior, Bauer, True, CCM, Wall.\n"
-                    "Клюшки (вратарские 20–27\" и игровые), коньки, щитки, блин/ловушка, краги, шлемы, нагрудники, трусы и налокотники в наличии.\n\n"
-                    "🥅 Вратари: @hockeynaya_forma_goalie\n"
-                    "🏒 Полевые: @hockeynaya_forma\n"
-                    "⭐ Отзывы: @reviews_hockeynaya_forma\n"
-                    "📞 Контакты: +79100020827 (Роман) · @Roman_hockeynaya_forma"
-                )
-                payload = {
+                tg_api_call(token, "sendMessage", {
                     "chat_id": chat_id,
-                    "text": welcome,
                     "parse_mode": "HTML",
-                }
-                persistent_kb = self._build_persistent_keyboard(webapp_url, is_admin)
-                if persistent_kb:
-                    payload["reply_markup"] = persistent_kb
-                else:
-                    kb = [
-                        [
-                            {"text": "🥅 Вратари", "url": "https://t.me/hockeynaya_forma_goalie"},
-                            {"text": "🏒 Полевые", "url": "https://t.me/hockeynaya_forma"},
-                        ],
-                        [{"text": "⭐ Чат с отзывами", "url": "https://t.me/reviews_hockeynaya_forma"}],
-                    ]
-                    payload["text"] += "\n\n<i>Укажите HTTPS URL приложения в настройках.</i>"
-                    payload["reply_markup"] = {"inline_keyboard": kb}
-                tg_api_call(token, "sendMessage", payload)
+                    "text": (
+                        "🥅 <b>Добро пожаловать в «Хоккейная Форма»!</b>\n\n"
+                        "Вратарская и полевая экипировка всех фирм и размеров: "
+                        "Warrior, Bauer, True, CCM, Wall, Vaughn, Brian's.\n"
+                        "Клюшки (вратарские 20–27\" и игровые), коньки (YTH / JR / INT / SR), "
+                        "щитки, блин/ловушка, краги, шлемы, нагрудники, трусы и налокотники в наличии."
+                    ),
+                    "reply_markup": self._build_persistent_keyboard(is_admin),
+                })
+                tg_api_call(token, "sendMessage", {
+                    "chat_id": chat_id,
+                    "parse_mode": "HTML",
+                    "text": (
+                        "👇 <b>Быстрый доступ к магазину и нашим каналам:</b>\n"
+                        "🥅 Вратари: @hockeynaya_forma_goalie\n"
+                        "🏒 Полевые: @hockeynaya_forma\n"
+                        "⭐ Отзывы: @reviews_hockeynaya_forma\n"
+                        "📞 Роман: +79100020827 · @Roman_hockeynaya_forma"
+                    ),
+                    "reply_markup": self._build_store_inline_kb(webapp_url, is_admin),
+                })
                 return
 
         if "callback_query" in upd:
@@ -914,7 +950,7 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
             "font-src 'self' https://fonts.gstatic.com; "
             "img-src 'self' data: https:; "
             "connect-src 'self'; "
-            "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org;",
+            "frame-ancestors *;",
         )
         # Allow short caching for static product images to reduce load during traffic spikes
         req_path = urllib.parse.urlparse(self.path).path
