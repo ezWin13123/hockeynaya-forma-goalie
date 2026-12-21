@@ -23,7 +23,7 @@
                          "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "ANSWER",
-                         "category":  "Вратарские клюшки",
+                         "category":  "Клюшка вратарская",
                          "level":  "PRO / Топ",
                          "price":  null,
                          "oldPrice":  null,
@@ -70,7 +70,7 @@
                          "section":  "Вратари",
                          "brand":  "Bauer",
                          "model":  "SHADOW",
-                         "category":  "Вратарские клюшки",
+                         "category":  "Клюшка вратарская",
                          "level":  "PRO / Топ",
                          "price":  null,
                          "oldPrice":  null,
@@ -140,7 +140,7 @@
                          "section":  "Вратари",
                          "brand":  "Bauer",
                          "model":  "M50 PRO",
-                         "category":  "Вратарские клюшки",
+                         "category":  "Клюшка вратарская",
                          "level":  "PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -194,7 +194,7 @@
                          "section":  "Вратари",
                          "brand":  "Bauer",
                          "model":  "ELITE",
-                         "category":  "Вратарские клюшки",
+                         "category":  "Клюшка вратарская",
                          "level":  "Предтоп",
                          "price":  null,
                          "oldPrice":  null,
@@ -240,7 +240,7 @@
                          "section":  "Вратари",
                          "brand":  "CCM",
                          "model":  "XF",
-                         "category":  "Вратарские клюшки",
+                         "category":  "Клюшка вратарская",
                          "level":  "Предтоп",
                          "price":  null,
                          "oldPrice":  null,
@@ -301,7 +301,7 @@
                          "section":  "Вратари",
                          "brand":  "CCM",
                          "model":  "XF 70",
-                         "category":  "Вратарские клюшки",
+                         "category":  "Клюшка вратарская",
                          "level":  "JR",
                          "price":  null,
                          "oldPrice":  null,
@@ -335,47 +335,11 @@
                                     ]
                      },
                      {
-                         "id":  "warrior-v4-rtl-stick",
-                         "section":  "Вратари",
-                         "brand":  "Warrior",
-                         "model":  "V4 RTL",
-                         "category":  "Вратарские клюшки",
-                         "level":  "PRO / Топ",
-                         "price":  null,
-                         "oldPrice":  null,
-                         "stock":  1,
-                         "badge":  "Топ",
-                         "active":  true,
-                         "image":  "assets/products/warrior-v4-rtl-stick-0.jpg",
-                         "images":  [
-                                        "assets/products/warrior-v4-rtl-stick-0.jpg"
-                                    ],
-                         "description":  "Топовая вратарская клюшка Warrior Ritual V4 RTL. Минимальный вес и гашение вибраций.",
-                         "variants":  [
-                                          {
-                                              "color":  "Стандарт",
-                                              "hand":  "L",
-                                              "extra":  "SR",
-                                              "size":  "25\"",
-                                              "qty":  1
-                                          }
-                                      ],
-                         "hands":  [
-                                       "L"
-                                   ],
-                         "sizes":  [
-                                       "25\""
-                                   ],
-                         "colors":  [
-                                        "Стандарт"
-                                    ]
-                     },
-                     {
                          "id":  "warrior-v4-stick",
                          "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "V4",
-                         "category":  "Вратарские клюшки",
+                         "category":  "Клюшка вратарская",
                          "level":  "Предтоп",
                          "price":  null,
                          "oldPrice":  null,
@@ -419,7 +383,7 @@
                          "section":  "Вратари",
                          "brand":  "True",
                          "model":  "Catalyst 5X3",
-                         "category":  "Вратарские клюшки",
+                         "category":  "Клюшка вратарская",
                          "level":  "SR",
                          "price":  null,
                          "oldPrice":  null,
@@ -1218,57 +1182,11 @@
                                     ]
                      },
                      {
-                         "id":  "warrior-g7-rtl-gloves",
-                         "section":  "Вратари",
-                         "brand":  "Warrior",
-                         "model":  "G7 RTL SR",
-                         "category": "Блин / Ловушка",
-                         "level":  "PRO / Топ",
-                         "price":  null,
-                         "oldPrice":  null,
-                         "stock":  2,
-                         "badge":  "Топ",
-                         "active":  true,
-                         "image":  "assets/products/warrior-g7-rtl-gloves-0.jpg",
-                         "images":  [
-                                        "assets/products/warrior-g7-rtl-gloves-0.jpg",
-                                        "assets/products/warrior-g7-rtl-gloves-1.jpg"
-                                    ],
-                         "description":  "Топовые вратарские руки Warrior G7 RTL SR (ловушка и блин). Есть Regular и Full Right.",
-                         "variants":  [
-                                          {
-                                              "color":  "Чёрный",
-                                              "hand":  "Regular",
-                                              "extra":  "PRO",
-                                              "size":  "SR",
-                                              "qty":  1
-                                          },
-                                          {
-                                              "color":  "Белый",
-                                              "hand":  "Full Right",
-                                              "extra":  "PRO",
-                                              "size":  "SR",
-                                              "qty":  1
-                                          }
-                                      ],
-                         "hands":  [
-                                       "Regular",
-                                       "Full Right"
-                                   ],
-                         "sizes":  [
-                                       "SR"
-                                   ],
-                         "colors":  [
-                                        "Чёрный",
-                                        "Белый"
-                                    ]
-                     },
-                     {
                          "id":  "warrior-g71-pro-gloves",
                          "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "G7.1 PRO SR",
-                         "category": "Блин / Ловушка",
+                         "category":  "Блин / Ловушка",
                          "level":  "PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -1305,7 +1223,7 @@
                          "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "Alpha S50 INT",
-                         "category": "Блин / Ловушка",
+                         "category":  "Блин / Ловушка",
                          "level":  "INT",
                          "price":  null,
                          "oldPrice":  null,
@@ -1343,7 +1261,7 @@
                          "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "S30 JR",
-                         "category": "Блин / Ловушка",
+                         "category":  "Блин / Ловушка",
                          "level":  "JR",
                          "price":  null,
                          "oldPrice":  null,
@@ -1379,7 +1297,7 @@
                          "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "G6 YTH",
-                         "category": "Блин / Ловушка",
+                         "category":  "Блин / Ловушка",
                          "level":  "YTH",
                          "price":  null,
                          "oldPrice":  null,
@@ -1416,7 +1334,7 @@
                          "section":  "Вратари",
                          "brand":  "Wall",
                          "model":  "W6 / W10 / W12",
-                         "category":  "Шлемы",
+                         "category":  "Шлем",
                          "level":  "JR / SR PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -1503,7 +1421,7 @@
                          "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "RF2+ Carbon",
-                         "category":  "Шлемы",
+                         "category":  "Шлем",
                          "level":  "Предтоп PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -1539,7 +1457,7 @@
                          "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "RF2",
-                         "category":  "Шлемы",
+                         "category":  "Шлем",
                          "level":  "SR",
                          "price":  null,
                          "oldPrice":  null,
@@ -1586,7 +1504,7 @@
                          "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "RX5 PRO",
-                         "category":  "Нагрудники",
+                         "category":  "Нагрудник",
                          "level":  "INT / SR PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -1663,11 +1581,11 @@
                          "section":  "Вратари",
                          "brand":  "Warrior",
                          "model":  "RX5",
-                         "category":  "Нагрудники",
+                         "category":  "Нагрудник",
                          "level":  "JR",
                          "price":  null,
                          "oldPrice":  null,
-                         "stock":  2,
+                         "stock":  3,
                          "badge":  "",
                          "active":  true,
                          "image":  "assets/products/warrior-rx5-chest-0.jpg",
@@ -1676,7 +1594,7 @@
                                         "assets/products/warrior-rx5-chest-1.jpg",
                                         "assets/products/warrior-rx5-chest-2.jpg"
                                     ],
-                         "description":  "Вратарский нагрудник Warrior Ritual X5 JR. Размер JR L/XL также доступен к бронированию.",
+                         "description":  "Вратарский нагрудник Warrior Ritual X5 JR. В наличии размеры JR S/M и JR L/XL.",
                          "variants":  [
                                           {
                                               "color":  "Чёрно/серый",
@@ -1688,9 +1606,9 @@
                                           {
                                               "color":  "Чёрно/серый",
                                               "hand":  "",
-                                              "extra":  "JR (бронь)",
+                                              "extra":  "JR",
                                               "size":  "JR L/XL",
-                                              "qty":  0
+                                              "qty":  1
                                           }
                                       ],
                          "hands":  [
@@ -1702,45 +1620,6 @@
                                    ],
                          "colors":  [
                                         "Чёрно/серый"
-                                    ]
-                     },
-                     {
-                         "id":  "ccm-ef79-chest",
-                         "section":  "Вратари",
-                         "brand":  "CCM",
-                         "model":  "EF 7.9 INT",
-                         "category":  "Нагрудники",
-                         "level":  "INT",
-                         "price":  null,
-                         "oldPrice":  null,
-                         "stock":  1,
-                         "badge":  "",
-                         "active":  true,
-                         "image":  "assets/products/ccm-ef79-chest-0.jpg",
-                         "images":  [
-                                        "assets/products/ccm-ef79-chest-0.jpg",
-                                        "assets/products/ccm-ef79-chest-1.jpg",
-                                        "assets/products/ccm-ef79-chest-2.jpg",
-                                        "assets/products/ccm-ef79-chest-3.jpg"
-                                    ],
-                         "description":  "Вратарский нагрудник CCM EFlex 7.9 INT. Отличная гибкость и эргономика.",
-                         "variants":  [
-                                          {
-                                              "color":  "Чёрный",
-                                              "hand":  "",
-                                              "extra":  "INT",
-                                              "size":  "INT L",
-                                              "qty":  1
-                                          }
-                                      ],
-                         "hands":  [
-
-                                   ],
-                         "sizes":  [
-                                       "INT L"
-                                   ],
-                         "colors":  [
-                                        "Чёрный"
                                     ]
                      },
                      {
@@ -1909,7 +1788,7 @@
                          "level":  "SR PRO",
                          "price":  null,
                          "oldPrice":  null,
-                         "stock":  3,
+                         "stock":  2,
                          "badge":  "PRO",
                          "active":  true,
                          "image":  "assets/products/bauer-pro-sr-pants-0.jpg",
@@ -1932,13 +1811,6 @@
                                               "color":  "Чёрные",
                                               "hand":  "",
                                               "extra":  "SR",
-                                              "size":  "SR XL",
-                                              "qty":  1
-                                          },
-                                          {
-                                              "color":  "Чёрные",
-                                              "hand":  "",
-                                              "extra":  "SR",
                                               "size":  "SR XXL",
                                               "qty":  1
                                           }
@@ -1948,7 +1820,6 @@
                                    ],
                          "sizes":  [
                                        "SR S",
-                                       "SR XL",
                                        "SR XXL"
                                    ],
                          "colors":  [
@@ -2044,7 +1915,7 @@
                          "section":  "Полевые",
                          "brand":  "CCM",
                          "model":  "FT8 PRO",
-                         "category":  "Игровые клюшки",
+                         "category":  "Клюшка игрока",
                          "level":  "JR / INT PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -2131,7 +2002,7 @@
                          "section":  "Полевые",
                          "brand":  "CCM",
                          "model":  "TRIGGER 10 PRO",
-                         "category":  "Игровые клюшки",
+                         "category":  "Клюшка игрока",
                          "level":  "JR / INT PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -2190,7 +2061,7 @@
                          "section":  "Полевые",
                          "brand":  "CCM",
                          "model":  "Trigger 8 / 9 PRO и FT7 PRO",
-                         "category":  "Игровые клюшки",
+                         "category":  "Клюшка игрока",
                          "level":  "JR / INT PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -2271,7 +2142,7 @@
                          "section":  "Полевые",
                          "brand":  "Warrior",
                          "model":  "NOVIUM 2 PRO",
-                         "category":  "Игровые клюшки",
+                         "category":  "Клюшка игрока",
                          "level":  "JR / SR PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -2365,7 +2236,7 @@
                          "section":  "Полевые",
                          "brand":  "Warrior",
                          "model":  "NOVIUM 2 SP",
-                         "category":  "Игровые клюшки",
+                         "category":  "Клюшка игрока",
                          "level":  "SR",
                          "price":  null,
                          "oldPrice":  null,
@@ -2419,7 +2290,7 @@
                          "section":  "Полевые",
                          "brand":  "Warrior",
                          "model":  "Alpha Delux Limited",
-                         "category":  "Игровые клюшки",
+                         "category":  "Клюшка игрока",
                          "level":  "SR PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -2480,7 +2351,7 @@
                          "section":  "Полевые",
                          "brand":  "Warrior",
                          "model":  "Covert QR7 PRO",
-                         "category":  "Игровые клюшки",
+                         "category":  "Клюшка игрока",
                          "level":  "YTH / JR / INT PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -2583,7 +2454,7 @@
                          "section":  "Полевые",
                          "brand":  "Warrior",
                          "model":  "ALPHA LX3 PRO",
-                         "category":  "Игровые клюшки",
+                         "category":  "Клюшка игрока",
                          "level":  "JR / INT / SR PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -2726,7 +2597,7 @@
                          "section":  "Полевые",
                          "brand":  "Bauer",
                          "model":  "FlyLite / AG5NT",
-                         "category":  "Игровые клюшки",
+                         "category":  "Клюшка игрока",
                          "level":  "JR PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -3388,7 +3259,7 @@
                          "section":  "Полевые",
                          "brand":  "CCM",
                          "model":  "Tacks 920 Combo",
-                         "category":  "Шлемы",
+                         "category":  "Шлем",
                          "level":  "SR PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -3423,81 +3294,11 @@
                                     ]
                      },
                      {
-                         "id":  "pl-bauer-reakt-helmets",
-                         "section":  "Полевые",
-                         "brand":  "Bauer",
-                         "model":  "Re-Akt 70 / 90 / 155",
-                         "category":  "Шлемы",
-                         "level":  "SR",
-                         "price":  null,
-                         "oldPrice":  null,
-                         "stock":  5,
-                         "badge":  "",
-                         "active":  true,
-                         "image":  "assets/products/pl-bauer-reakt-helmets-0.jpg",
-                         "images":  [
-                                        "assets/products/pl-bauer-reakt-helmets-0.jpg",
-                                        "assets/products/pl-bauer-reakt-helmets-1.jpg",
-                                        "assets/products/pl-bauer-reakt-helmets-2.jpg"
-                                    ],
-                         "description":  "Популярные шлемы Bauer Re-Akt 70, Re-Akt 90 и Re-Akt 155 в белом цвете.",
-                         "variants":  [
-                                          {
-                                              "color":  "Белый",
-                                              "hand":  "",
-                                              "extra":  "SR",
-                                              "size":  "Re-Akt 70 SR S",
-                                              "qty":  1
-                                          },
-                                          {
-                                              "color":  "Белый",
-                                              "hand":  "",
-                                              "extra":  "SR",
-                                              "size":  "Re-Akt 70 SR M",
-                                              "qty":  1
-                                          },
-                                          {
-                                              "color":  "Белый",
-                                              "hand":  "",
-                                              "extra":  "SR",
-                                              "size":  "Re-Akt 90 SR S",
-                                              "qty":  1
-                                          },
-                                          {
-                                              "color":  "Белый",
-                                              "hand":  "",
-                                              "extra":  "SR",
-                                              "size":  "Re-Akt 90 SR M",
-                                              "qty":  1
-                                          },
-                                          {
-                                              "color":  "Белый",
-                                              "hand":  "",
-                                              "extra":  "SR PRO",
-                                              "size":  "Re-Akt 155 SR M",
-                                              "qty":  1
-                                          }
-                                      ],
-                         "hands":  [
-
-                                   ],
-                         "sizes":  [
-                                       "Re-Akt 70 SR S",
-                                       "Re-Akt 70 SR M",
-                                       "Re-Akt 90 SR S",
-                                       "Re-Akt 90 SR M",
-                                       "Re-Akt 155 SR M"
-                                   ],
-                         "colors":  [
-                                        "Белый"
-                                    ]
-                     },
-                     {
                          "id":  "pl-warrior-cf100-combo-helmet",
                          "section":  "Полевые",
                          "brand":  "Warrior",
                          "model":  "Covert CF100 Combo",
-                         "category":  "Шлемы",
+                         "category":  "Шлем",
                          "level":  "SR PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -3544,7 +3345,7 @@
                          "section":  "Полевые",
                          "brand":  "CCM",
                          "model":  "Tacks 310 Combo",
-                         "category":  "Шлемы",
+                         "category":  "Шлем",
                          "level":  "SR",
                          "price":  null,
                          "oldPrice":  null,
@@ -3583,7 +3384,7 @@
                          "section":  "Полевые",
                          "brand":  "Warrior",
                          "model":  "Alpha LX3 PRO NHL",
-                         "category": "Краги",
+                         "category":  "Краги",
                          "level":  "SR PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -3662,7 +3463,7 @@
                          "section":  "Полевые",
                          "brand":  "Warrior",
                          "model":  "Covert QR7 PRO",
-                         "category": "Краги",
+                         "category":  "Краги",
                          "level":  "SR PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -3725,7 +3526,7 @@
                          "section":  "Полевые",
                          "brand":  "Warrior",
                          "model":  "Covert QR7 PRO YTH",
-                         "category": "Краги",
+                         "category":  "Краги",
                          "level":  "YTH",
                          "price":  null,
                          "oldPrice":  null,
@@ -3770,7 +3571,7 @@
                          "section":  "Полевые",
                          "brand":  "Warrior",
                          "model":  "Covert QR6 PRO",
-                         "category": "Краги",
+                         "category":  "Краги",
                          "level":  "SR PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -3809,7 +3610,7 @@
                          "section":  "Полевые",
                          "brand":  "Warrior",
                          "model":  "Alpha LX2 PRO",
-                         "category": "Краги",
+                         "category":  "Краги",
                          "level":  "SR PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -3969,7 +3770,7 @@
                          "section":  "Полевые",
                          "brand":  "Bauer",
                          "model":  "Supreme MACH (полевой)",
-                         "category":  "Нагрудники",
+                         "category":  "Нагрудник игрока",
                          "level":  "SR PRO",
                          "price":  null,
                          "oldPrice":  null,
@@ -4014,12 +3815,12 @@
                          "id":  "pl-warrior-alpha-pro-new-shoulders",
                          "section":  "Полевые",
                          "brand":  "Warrior",
-                         "model":  "ALPHA PRO NEW (2026)",
-                         "category":  "Нагрудники",
+                         "model":  "ALPHA PRO S26",
+                         "category":  "Нагрудник игрока",
                          "level":  "JR PRO",
                          "price":  null,
                          "oldPrice":  null,
-                         "stock":  1,
+                         "stock":  3,
                          "badge":  "Новинка 2026",
                          "active":  true,
                          "image":  "assets/products/pl-warrior-alpha-pro-new-shoulders-0.jpg",
@@ -4028,8 +3829,22 @@
                                         "assets/products/pl-warrior-alpha-pro-new-shoulders-1.jpg",
                                         "assets/products/pl-warrior-alpha-pro-new-shoulders-2.jpg"
                                     ],
-                         "description":  "Новый полевой нагрудник Warrior ALPHA PRO NEW — модель 2026 года!",
+                         "description":  "Полевой нагрудник Warrior ALPHA PRO S26 (модель 2026 года). В наличии размеры JR S, JR M и JR L.",
                          "variants":  [
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "JR S",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "JR M",
+                                              "qty":  1
+                                          },
                                           {
                                               "color":  "Чёрный",
                                               "hand":  "",
@@ -4042,6 +3857,8 @@
 
                                    ],
                          "sizes":  [
+                                       "JR S",
+                                       "JR M",
                                        "JR L"
                                    ],
                          "colors":  [
@@ -4306,6 +4123,804 @@
                                         "Синий",
                                         "Красный",
                                         "Чёрный"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-qr6-pro-stick",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "Covert QR6 PRO",
+                         "category":  "Клюшка игрока",
+                         "level":  "JR / SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  20,
+                         "badge":  "Спец. цена JR",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-qr6-pro-stick-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-qr6-pro-stick-0.jpg"
+                                    ],
+                         "description":  "Профессиональная игровая клюшка Warrior Covert QR6 PRO. Спец. цена на размеры JR!",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "30",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "40",
+                                              "size":  "W03",
+                                              "qty":  3
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "40",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "75",
+                                              "size":  "W28",
+                                              "qty":  3
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "75",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "75",
+                                              "size":  "W03",
+                                              "qty":  3
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "85",
+                                              "size":  "W03",
+                                              "qty":  3
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "85",
+                                              "size":  "W28",
+                                              "qty":  3
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "95",
+                                              "size":  "W28",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "95",
+                                              "size":  "W03",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+                                       "R",
+                                       "L"
+                                   ],
+                         "sizes":  [
+                                       "W28",
+                                       "W03"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-lx2-max-gloves",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "Alpha LX2 MAX",
+                         "category":  "Краги",
+                         "level":  "JR / SR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  11,
+                         "badge":  "Хит",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-lx2-max-gloves-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-lx2-max-gloves-0.jpg",
+                                        "assets/products/pl-warrior-lx2-max-gloves-1.jpg",
+                                        "assets/products/pl-warrior-lx2-max-gloves-2.jpg",
+                                        "assets/products/pl-warrior-lx2-max-gloves-3.jpg"
+                                    ],
+                         "description":  "Хоккейные краги Warrior Alpha LX2 MAX — большой выбор размеров 10–14 и расцветок.",
+                         "variants":  [
+                                          {
+                                              "color":  "Синий",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "10\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "10\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Сине/бело/красный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "10\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрно/бело/красный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "11\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Сине/бело/красный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "11\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Синий",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "11\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "12\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Синий",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "12\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрно/бело/красный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "12\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Сине/бело/красный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "12\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Синий",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "14\"",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "10\"",
+                                       "11\"",
+                                       "12\"",
+                                       "14\""
+                                   ],
+                         "colors":  [
+                                        "Синий",
+                                        "Чёрный",
+                                        "Сине/бело/красный",
+                                        "Чёрно/бело/красный"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-bauer-mach-gloves",
+                         "section":  "Полевые",
+                         "brand":  "Bauer",
+                         "model":  "Supreme MACH",
+                         "category":  "Краги",
+                         "level":  "JR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "assets/products/pl-bauer-mach-gloves-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-bauer-mach-gloves-0.jpg",
+                                        "assets/products/pl-bauer-mach-gloves-1.jpg"
+                                    ],
+                         "description":  "Профессиональные юниорские краги Bauer Supreme MACH.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "10\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Синий",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "11\"",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "10\"",
+                                       "11\""
+                                   ],
+                         "colors":  [
+                                        "Чёрный",
+                                        "Синий"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-bauer-m5-pro-gloves",
+                         "section":  "Полевые",
+                         "brand":  "Bauer",
+                         "model":  "Supreme M5 PRO",
+                         "category":  "Краги",
+                         "level":  "JR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  3,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/pl-bauer-m5-pro-gloves-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-bauer-m5-pro-gloves-0.jpg",
+                                        "assets/products/pl-bauer-m5-pro-gloves-1.jpg",
+                                        "assets/products/pl-bauer-m5-pro-gloves-2.jpg",
+                                        "assets/products/pl-bauer-m5-pro-gloves-3.jpg"
+                                    ],
+                         "description":  "Профессиональные краги Bauer Supreme M5 PRO в красном, чёрно/красном и сине/красном цветах.",
+                         "variants":  [
+                                          {
+                                              "color":  "Красный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "10\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Сине/красный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "10\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрно/красный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "11\"",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "10\"",
+                                       "11\""
+                                   ],
+                         "colors":  [
+                                        "Красный",
+                                        "Сине/красный",
+                                        "Чёрно/красный"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-bauer-reakt-70-helmet",
+                         "section":  "Полевые",
+                         "brand":  "Bauer",
+                         "model":  "Re-Akt 70",
+                         "category":  "Шлем",
+                         "level":  "SR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/pl-bauer-reakt-70-helmet-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-bauer-reakt-70-helmet-0.jpg",
+                                        "assets/products/pl-bauer-reakt-70-helmet-1.jpg",
+                                        "assets/products/pl-bauer-reakt-70-helmet-2.jpg"
+                                    ],
+                         "description":  "Хоккейный шлем Bauer Re-Akt 70 в белом цвете.",
+                         "variants":  [
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR S",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR M",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "SR S",
+                                       "SR M"
+                                   ],
+                         "colors":  [
+                                        "Белый"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-bauer-reakt-90-helmet",
+                         "section":  "Полевые",
+                         "brand":  "Bauer",
+                         "model":  "Re-Akt 90",
+                         "category":  "Шлем",
+                         "level":  "SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "PRO",
+                         "active":  true,
+                         "image":  "assets/products/pl-bauer-reakt-90-helmet-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-bauer-reakt-90-helmet-0.jpg",
+                                        "assets/products/pl-bauer-reakt-90-helmet-1.jpg",
+                                        "assets/products/pl-bauer-reakt-90-helmet-2.jpg",
+                                        "assets/products/pl-bauer-reakt-90-helmet-3.jpg"
+                                    ],
+                         "description":  "Профессиональный шлем Bauer Re-Akt 90 с регулировкой в двух плоскостях.",
+                         "variants":  [
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR S",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR M",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "SR S",
+                                       "SR M"
+                                   ],
+                         "colors":  [
+                                        "Белый"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-bauer-reakt-155-helmet",
+                         "section":  "Полевые",
+                         "brand":  "Bauer",
+                         "model":  "Re-Akt 155 Combo",
+                         "category":  "Шлем",
+                         "level":  "SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "assets/products/pl-bauer-reakt-155-helmet-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-bauer-reakt-155-helmet-0.jpg",
+                                        "assets/products/pl-bauer-reakt-155-helmet-1.jpg",
+                                        "assets/products/pl-bauer-reakt-155-helmet-2.jpg",
+                                        "assets/products/pl-bauer-reakt-155-helmet-3.jpg"
+                                    ],
+                         "description":  "Топовый хоккейный шлем Bauer Re-Akt 155 Combo с маской в белом цвете.",
+                         "variants":  [
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "Combo",
+                                              "size":  "SR M",
+                                              "qty":  2
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "SR M"
+                                   ],
+                         "colors":  [
+                                        "Белый"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-alpha-pro-helmet",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "ALPHA PRO Combo",
+                         "category":  "Шлем",
+                         "level":  "SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "BOA",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-alpha-pro-helmet-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-alpha-pro-helmet-0.jpg",
+                                        "assets/products/pl-warrior-alpha-pro-helmet-1.jpg",
+                                        "assets/products/pl-warrior-alpha-pro-helmet-2.jpg"
+                                    ],
+                         "description":  "Топовый шлем Warrior ALPHA PRO Combo с колёсиком регулировки BOA — можно подтянуть или ослабить прямо на льду.",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "",
+                                              "extra":  "Combo BOA",
+                                              "size":  "SR S",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "",
+                                              "extra":  "Combo BOA",
+                                              "size":  "SR M",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "SR S",
+                                       "SR M"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-warrior-alpha-pro-s24-chest",
+                         "section":  "Полевые",
+                         "brand":  "Warrior",
+                         "model":  "ALPHA PRO S24",
+                         "category":  "Нагрудник игрока",
+                         "level":  "JR / SR PRO",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "assets/products/pl-warrior-alpha-pro-s24-chest-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-warrior-alpha-pro-s24-chest-0.jpg"
+                                    ],
+                         "description":  "Профессиональный полевой нагрудник Warrior ALPHA PRO S24.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "JR L",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR S",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "JR L",
+                                       "SR S"
+                                   ],
+                         "colors":  [
+                                        "Чёрный"
+                                    ]
+                     },
+                     {
+                         "id":  "true-hzrdus-7x4-stick",
+                         "section":  "Вратари",
+                         "brand":  "True",
+                         "model":  "HZRDUS 7X4",
+                         "category":  "Клюшка вратарская",
+                         "level":  "JR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  3,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/true-hzrdus-7x4-stick-0.jpg",
+                         "images":  [
+                                        "assets/products/true-hzrdus-7x4-stick-0.jpg",
+                                        "assets/products/true-hzrdus-7x4-stick-1.jpg",
+                                        "assets/products/true-hzrdus-7x4-stick-2.jpg"
+                                    ],
+                         "description":  "Вратарская клюшка True HZRDUS 7X4 в размере 21\" (левый хват), чёрный и жёлтый цвета.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрная",
+                                              "hand":  "L",
+                                              "extra":  "JR",
+                                              "size":  "21\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Жёлтая",
+                                              "hand":  "L",
+                                              "extra":  "JR",
+                                              "size":  "21\"",
+                                              "qty":  2
+                                          }
+                                      ],
+                         "hands":  [
+                                       "L"
+                                   ],
+                         "sizes":  [
+                                       "21\""
+                                   ],
+                         "colors":  [
+                                        "Чёрная",
+                                        "Жёлтая"
+                                    ]
+                     },
+                     {
+                         "id":  "warrior-g7-rtl-gloves-reg",
+                         "section":  "Вратари",
+                         "brand":  "Warrior",
+                         "model":  "G7 RTL SR (Regular / Левые)",
+                         "category":  "Блин / Ловушка",
+                         "level":  "PRO / Топ",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  1,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "assets/products/warrior-g7-rtl-gloves-0.jpg",
+                         "images":  [
+                                        "assets/products/warrior-g7-rtl-gloves-0.jpg"
+                                    ],
+                         "description":  "Топовые вратарские руки Warrior G7 RTL SR (ловушка и блин), обычный хват Regular, чёрный цвет.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "Regular",
+                                              "extra":  "PRO",
+                                              "size":  "SR",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+                                       "Regular"
+                                   ],
+                         "sizes":  [
+                                       "SR"
+                                   ],
+                         "colors":  [
+                                        "Чёрный"
+                                    ]
+                     },
+                     {
+                         "id":  "warrior-g7-rtl-gloves-fr",
+                         "section":  "Вратари",
+                         "brand":  "Warrior",
+                         "model":  "G7 RTL SR (Full Right / Правые)",
+                         "category":  "Блин / Ловушка",
+                         "level":  "PRO / Топ",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  1,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "assets/products/warrior-g7-rtl-gloves-1.jpg",
+                         "images":  [
+                                        "assets/products/warrior-g7-rtl-gloves-1.jpg"
+                                    ],
+                         "description":  "Топовые вратарские руки Warrior G7 RTL SR (ловушка и блин), правый хват Full Right, белый цвет.",
+                         "variants":  [
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "Full Right",
+                                              "extra":  "PRO",
+                                              "size":  "SR",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+                                       "Full Right"
+                                   ],
+                         "sizes":  [
+                                       "SR"
+                                   ],
+                         "colors":  [
+                                        "Белый"
+                                    ]
+                     },
+                     {
+                         "id":  "warrior-alpha-s30-yth-gloves",
+                         "section":  "Вратари",
+                         "brand":  "Warrior",
+                         "model":  "Alpha S30 YTH",
+                         "category":  "Блин / Ловушка",
+                         "level":  "YTH",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  5,
+                         "badge":  "Новинка 2026",
+                         "active":  true,
+                         "image":  "assets/products/warrior-alpha-s30-yth-gloves-0.jpg",
+                         "images":  [
+                                        "assets/products/warrior-alpha-s30-yth-gloves-0.jpg",
+                                        "assets/products/warrior-alpha-s30-yth-gloves-1.jpg",
+                                        "assets/products/warrior-alpha-s30-yth-gloves-2.jpg",
+                                        "assets/products/warrior-alpha-s30-yth-gloves-3.jpg"
+                                    ],
+                         "description":  "Детские вратарские руки Warrior Alpha S30 YTH (ловушка и блин) — новинка 2026 года в 3 цветах!",
+                         "variants":  [
+                                          {
+                                              "color":  "Белые (WWW)",
+                                              "hand":  "Regular",
+                                              "extra":  "YTH",
+                                              "size":  "YTH",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Белые (WWW)",
+                                              "hand":  "Full Right",
+                                              "extra":  "YTH",
+                                              "size":  "YTH",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные (BBB)",
+                                              "hand":  "Regular",
+                                              "extra":  "YTH",
+                                              "size":  "YTH",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Бело-золотые (WGO)",
+                                              "hand":  "Regular",
+                                              "extra":  "YTH",
+                                              "size":  "YTH",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+                                       "Regular",
+                                       "Full Right"
+                                   ],
+                         "sizes":  [
+                                       "YTH"
+                                   ],
+                         "colors":  [
+                                        "Белые (WWW)",
+                                        "Чёрные (BBB)",
+                                        "Бело-золотые (WGO)"
+                                    ]
+                     },
+                     {
+                         "id":  "warrior-sweatbands",
+                         "section":  "Вратари",
+                         "brand":  "Warrior",
+                         "model":  "Потники для шлема",
+                         "category":  "Аксессуары",
+                         "level":  "YTH / JR / SR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  7,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/warrior-sweatbands-0.jpg",
+                         "images":  [
+                                        "assets/products/warrior-sweatbands-0.jpg",
+                                        "assets/products/warrior-sweatbands-1.jpg",
+                                        "assets/products/warrior-sweatbands-2.jpg",
+                                        "assets/products/warrior-sweatbands-3.jpg"
+                                    ],
+                         "description":  "Сменные потники Warrior для вратарского шлема (комплект 2 шт.).",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "2 шт. в комплекте",
+                                              "size":  "YTH / JR / SR",
+                                              "qty":  7
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "YTH / JR / SR"
+                                   ],
+                         "colors":  [
+                                        "Чёрные"
+                                    ]
+                     },
+                     {
+                         "id":  "warrior-repair-kit",
+                         "section":  "Вратари",
+                         "brand":  "Warrior",
+                         "model":  "Ремкомплект для шлема",
+                         "category":  "Аксессуары",
+                         "level":  "Универсальный",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  5,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/warrior-repair-kit-0.jpg",
+                         "images":  [
+                                        "assets/products/warrior-repair-kit-0.jpg",
+                                        "assets/products/warrior-repair-kit-1.jpg",
+                                        "assets/products/warrior-repair-kit-2.jpg"
+                                    ],
+                         "description":  "Универсальный ремкомплект Warrior — подходит для вратарских шлемов всех производителей.",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "",
+                                              "extra":  "Для всех шлемов",
+                                              "size":  "Универсальный",
+                                              "qty":  5
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "Универсальный"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
                                     ]
                      }
                  ],

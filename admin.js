@@ -17,7 +17,7 @@ let pollTimer = null;
 
 const CATEGORIES = [
   {
-    name: "Вратарские клюшки",
+    name: "Клюшка вратарская",
     icon: "🥅",
     hasHand: true,
     handOptions: ["L", "R"],
@@ -30,7 +30,7 @@ const CATEGORIES = [
     defaultVariant: { hand: "L", size: '24"', extra: "SR", color: "Стандарт", qty: 1 }
   },
   {
-    name: "Игровые клюшки",
+    name: "Клюшка игрока",
     icon: "🏒",
     hasHand: true,
     handOptions: ["L", "R"],
@@ -90,7 +90,7 @@ const CATEGORIES = [
     defaultVariant: { hand: "", size: '14"', extra: "SR", color: "Чёрно/красный", qty: 1 }
   },
   {
-    name: "Шлемы",
+    name: "Шлем",
     icon: "⛑️",
     hasHand: false,
     handOptions: [],
@@ -102,7 +102,7 @@ const CATEGORIES = [
     defaultVariant: { hand: "", size: "SR M", extra: "SR", color: "Белый", qty: 1 }
   },
   {
-    name: "Нагрудники",
+    name: "Нагрудник",
     icon: "🦺",
     hasHand: false,
     handOptions: [],
@@ -110,7 +110,19 @@ const CATEGORIES = [
     sizePlaceholder: "SR M / INT L/XL / JR L",
     extraLabel: "Уровень",
     extraPlaceholder: "SR / INT / JR",
-    modelPlaceholder: "RX5 PRO / Bauer MACH / ALPHA PRO",
+    modelPlaceholder: "RX5 PRO / RX5",
+    defaultVariant: { hand: "", size: "SR M", extra: "SR", color: "Чёрный", qty: 1 }
+  },
+  {
+    name: "Нагрудник игрока",
+    icon: "🦺",
+    hasHand: false,
+    handOptions: [],
+    sizeLabel: "Размер",
+    sizePlaceholder: "SR M / JR S / JR M / JR L",
+    extraLabel: "Уровень",
+    extraPlaceholder: "SR / INT / JR",
+    modelPlaceholder: "Bauer MACH / ALPHA PRO S26",
     defaultVariant: { hand: "", size: "SR M", extra: "SR", color: "Чёрный", qty: 1 }
   },
   {
@@ -145,8 +157,8 @@ const CATEGORIES = [
     sizeLabel: "Размер",
     sizePlaceholder: "Универсальный / SR",
     extraLabel: "Тип",
-    extraPlaceholder: "Подтяжки / Баул / Защита",
-    modelPlaceholder: "Подтяжки / Баул / Защита шеи",
+    extraPlaceholder: "Подтяжки / Потники / Ремкомплект",
+    modelPlaceholder: "Подтяжки / Потники / Ремкомплект",
     defaultVariant: { hand: "", size: "Универсальный", extra: "Вратарские", color: "Чёрные", qty: 1 }
   }
 ];
@@ -837,11 +849,11 @@ function renderSettings() {
 // Product Add / Edit Modal with Category Picker & Dynamic Variant Editor
 let editingVariants = [];
 let editingImages = [];
-let selectedCategory = "Вратарские клюшки";
+let selectedCategory = "Клюшка вратарская";
 
 window.openProductModal = function (prodId = null) {
   const existing = prodId ? (adminData.products || []).find((p) => p.id === prodId) : null;
-  selectedCategory = existing ? existing.category : "Вратарские клюшки";
+  selectedCategory = existing ? existing.category : "Клюшка вратарская";
   const cfg = getCatConfig(selectedCategory);
 
   const p = existing || {
@@ -979,8 +991,8 @@ window.openProductModal = function (prodId = null) {
   function syncModalCategoriesForSection() {
     const sec = document.getElementById("prSection").value;
     const allowed = sec === "Полевые"
-      ? ["Игровые клюшки", "Коньки", "Щитки", "Краги", "Шлемы", "Нагрудники", "Трусы", "Налокотники", "Аксессуары"]
-      : ["Вратарские клюшки", "Коньки", "Щитки", "Блин / Ловушка", "Шлемы", "Нагрудники", "Трусы", "Аксессуары"];
+      ? ["Клюшка игрока", "Коньки", "Щитки", "Краги", "Шлем", "Нагрудник игрока", "Трусы", "Налокотники", "Аксессуары"]
+      : ["Клюшка вратарская", "Коньки", "Щитки", "Блин / Ловушка", "Шлем", "Нагрудник", "Трусы", "Аксессуары"];
     document.querySelectorAll("#catPickerGrid .cat-pick-btn").forEach((btn) => {
       btn.style.display = allowed.includes(btn.dataset.pickCat) ? "" : "none";
     });
@@ -1108,8 +1120,8 @@ let quickHand = "L";
 let quickCurve = "P29";
 
 function getQuickPresets(cat, section) {
-  if (cat === "Вратарские клюшки") return ['20"', '21"', '22"', '23"', '24"', '25"', '26"', '27"'];
-  if (cat === "Игровые клюшки") return ["30", "40", "50", "55", "65", "75", "80", "85", "95"];
+  if (cat === "Клюшка вратарская") return ['20"', '21"', '22"', '23"', '24"', '25"', '26"', '27"'];
+  if (cat === "Клюшка игрока") return ["30", "40", "50", "55", "65", "75", "80", "85", "95"];
   if (cat === "Коньки") return ["2.5D", "3R", "4R", "5R", "6R", "7R", "8R", "8.5R", "9R", "9.5R", "10R", "8.5 FIT2", "9 FIT2", "10 FIT2"];
   if (cat === "Щитки") {
     return section === "Полевые"
@@ -1117,10 +1129,10 @@ function getQuickPresets(cat, section) {
       : ["24+0.5", "26+1", "28+1", "30+1", "31+1", "33+1.5", "34+1.5"];
   }
   if (cat === "Блин / Ловушка") return ["YTH", "JR", "INT", "SR"];
-  if (cat === "Краги") return ['9"', '11"', '12"', '13"', '14"', '15"'];
-  if (cat === "Шлемы") return ["JR", "SR S", "SR S/M", "SR M", "SR L"];
-  if (cat === "Нагрудники" || cat === "Трусы" || cat === "Налокотники") {
-    return ["JR S/M", "JR L/XL", "INT S/M", "INT M/L", "INT L/XL", "SR S", "SR M", "SR L", "SR XL"];
+  if (cat === "Краги") return ['9"', '10"', '11"', '12"', '13"', '14"', '15"'];
+  if (cat === "Шлем") return ["JR", "SR S", "SR S/M", "SR M", "SR L"];
+  if (cat === "Нагрудник" || cat === "Нагрудник игрока" || cat === "Трусы" || cat === "Налокотники") {
+    return ["JR S", "JR M", "JR L", "JR S/M", "JR L/XL", "INT S/M", "INT M/L", "INT L/XL", "SR S", "SR M", "SR L", "SR XL"];
   }
   return ["Универсальный", "JR", "SR"];
 }
@@ -1129,7 +1141,7 @@ function addOrIncrementVariant(sizeVal, extraVal = "") {
   const cfg = getCatConfig(selectedCategory);
   const handVal = cfg.hasHand ? (quickHand || cfg.handOptions[0]) : "";
   const colorVal = (document.getElementById("quickColorInput")?.value || "").trim() || "Стандарт";
-  const isPlayerStick = selectedCategory === "Игровые клюшки";
+  const isPlayerStick = selectedCategory === "Клюшка игрока";
   const finalSize = isPlayerStick ? quickCurve : sizeVal;
   const finalExtra = isPlayerStick ? sizeVal : extraVal;
 
@@ -1157,7 +1169,7 @@ function renderQuickSizeBuilder() {
   const sec = document.getElementById("prSection")?.value || "Вратари";
   if (cfg.hasHand && !cfg.handOptions.includes(quickHand)) quickHand = cfg.handOptions[0];
   const presets = getQuickPresets(selectedCategory, sec);
-  const isPlayerStick = selectedCategory === "Игровые клюшки";
+  const isPlayerStick = selectedCategory === "Клюшка игрока";
 
   box.innerHTML = `
     <div style="font-size:0.78rem; color:#94a3b8; font-weight:700; margin-bottom:8px;">
@@ -1270,7 +1282,7 @@ function renderVariantsEditor() {
   c.innerHTML = editingVariants.map((v, i) => {
     const labelParts = [];
     if (v.size) labelParts.push(v.size);
-    if (v.extra && v.extra !== v.size) labelParts.push(selectedCategory === "Игровые клюшки" ? `${v.extra} flex` : v.extra);
+    if (v.extra && v.extra !== v.size) labelParts.push(selectedCategory === "Клюшка игрока" ? `${v.extra} flex` : v.extra);
     if (v.hand) labelParts.push(v.hand === "L" ? "Левый (L)" : v.hand === "R" ? "Правый (R)" : v.hand);
     const title = labelParts.join(" · ") || "Стандарт";
     return `

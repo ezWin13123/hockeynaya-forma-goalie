@@ -169,14 +169,15 @@ const filterState = {
 };
 
 const CATEGORY_META = {
-  "Вратарские клюшки": { icon: "🥅", sizeLabel: "Размер (длина)", extraLabel: "Уровень", hasHand: true },
-  "Игровые клюшки": { icon: "🏒", sizeLabel: "Загиб", extraLabel: "Флекс", hasHand: true },
+  "Клюшка вратарская": { icon: "🥅", sizeLabel: "Размер (длина)", extraLabel: "Уровень", hasHand: true },
+  "Клюшка игрока": { icon: "🏒", sizeLabel: "Загиб", extraLabel: "Флекс", hasHand: true },
   "Коньки": { icon: "⛸️", sizeLabel: "Размер", extraLabel: "Полнота", hasHand: false },
   "Щитки": { icon: "🛡️", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
   "Блин / Ловушка": { icon: "🧤", sizeLabel: "Размер", extraLabel: "Версия", hasHand: true },
   "Краги": { icon: "🧤", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
-  "Шлемы": { icon: "⛑️", sizeLabel: "Размер", extraLabel: "Серия", hasHand: false },
-  "Нагрудники": { icon: "🦺", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
+  "Шлем": { icon: "⛑️", sizeLabel: "Размер", extraLabel: "Серия", hasHand: false },
+  "Нагрудник": { icon: "🦺", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
+  "Нагрудник игрока": { icon: "🦺", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
   "Трусы": { icon: "🩳", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
   "Налокотники": { icon: "💪", sizeLabel: "Размер", extraLabel: "Уровень", hasHand: false },
   "Аксессуары": { icon: "🎒", sizeLabel: "Размер", extraLabel: "Тип", hasHand: false }
@@ -245,10 +246,10 @@ function matchesSkateWidth(variant, widthFilter) {
 
 const SECTION_CATEGORIES = {
   "Вратари": [
-    "ALL", "Вратарские клюшки", "Коньки", "Щитки", "Блин / Ловушка", "Шлемы", "Нагрудники", "Трусы", "Аксессуары"
+    "ALL", "Клюшка вратарская", "Коньки", "Щитки", "Блин / Ловушка", "Шлем", "Нагрудник", "Трусы", "Аксессуары"
   ],
   "Полевые": [
-    "ALL", "Игровые клюшки", "Коньки", "Щитки", "Краги", "Шлемы", "Нагрудники", "Трусы", "Налокотники"
+    "ALL", "Клюшка игрока", "Коньки", "Щитки", "Краги", "Шлем", "Нагрудник игрока", "Трусы", "Налокотники"
   ]
 };
 
@@ -332,11 +333,11 @@ function syncSectionAndFilters() {
   const pBlock = document.getElementById("padSizeBlock");
   const hBlock = document.getElementById("handFilterBlock");
 
-  const showGoalieStick = (sec !== "Полевые") && (cat === "ALL" || cat === "Вратарские клюшки");
-  const showPlayerFlex = (sec !== "Вратари") && (cat === "ALL" || cat === "Игровые клюшки");
+  const showGoalieStick = (sec !== "Полевые") && (cat === "ALL" || cat === "Клюшка вратарская");
+  const showPlayerFlex = (sec !== "Вратари") && (cat === "ALL" || cat === "Клюшка игрока");
   const showSkates = (cat === "ALL" || cat === "Коньки");
   const showPads = (cat === "ALL" || cat === "Щитки");
-  const showHand = (cat === "ALL" || cat === "Вратарские клюшки" || cat === "Игровые клюшки" || cat === "Блин / Ловушка");
+  const showHand = (cat === "ALL" || cat === "Клюшка вратарская" || cat === "Клюшка игрока" || cat === "Блин / Ловушка");
 
   if (gBlock) gBlock.style.display = showGoalieStick ? "block" : "none";
   if (fBlock) fBlock.style.display = showPlayerFlex ? "block" : "none";
@@ -487,11 +488,11 @@ function getMatchingVariants(product) {
     if (filterState.inStockOnly && Number(v.qty) <= 0) return false;
     if (filterState.hand !== "ALL" && !matchesHandFilter(v.hand, filterState.hand)) return false;
     if (filterState.goalieStickSize !== "ALL") {
-      if (product.category !== "Вратарские клюшки") return false;
+      if (product.category !== "Клюшка вратарская") return false;
       if (extractGoaliePaddleSize(v.size) !== String(filterState.goalieStickSize)) return false;
     }
     if (filterState.flex !== "ALL") {
-      if (product.category !== "Игровые клюшки") return false;
+      if (product.category !== "Клюшка игрока") return false;
       if (String(v.extra || "").trim() !== String(filterState.flex)) return false;
     }
     if (filterState.skateSize !== "ALL") {
@@ -522,10 +523,10 @@ function getFilteredProducts() {
     list = list.filter((p) => p.category === filterState.category);
   }
   if (filterState.goalieStickSize !== "ALL") {
-    list = list.filter((p) => p.category === "Вратарские клюшки");
+    list = list.filter((p) => p.category === "Клюшка вратарская");
   }
   if (filterState.flex !== "ALL") {
-    list = list.filter((p) => p.category === "Игровые клюшки");
+    list = list.filter((p) => p.category === "Клюшка игрока");
   }
   if (filterState.skateSize !== "ALL" || filterState.skateWidth !== "ALL") {
     list = list.filter((p) => p.category === "Коньки");
@@ -644,7 +645,7 @@ function renderCatalog() {
       const colors = matched.length
         ? Array.from(new Set(matched.map((v) => v.color).filter((c) => c && c !== "Стандарт"))).slice(0, 4)
         : (prod.colors || []).filter((c) => c && c !== "Стандарт").slice(0, 4);
-      const flexes = prod.category === "Игровые клюшки"
+      const flexes = prod.category === "Клюшка игрока"
         ? Array.from(new Set(matched.map((v) => v.extra).filter(Boolean))).sort((a, b) => Number(a) - Number(b)).slice(0, 7)
         : [];
 
@@ -1032,7 +1033,7 @@ function renderOrderModal() {
     </div>
   ` : "";
 
-  const extraHtml = extras.length > 1 || (product.category === "Игровые клюшки" && extras.length) ? `
+  const extraHtml = extras.length > 1 || (product.category === "Клюшка игрока" && extras.length) ? `
     <div class="param-label">${esc(meta.extraLabel)}: <strong>${esc(activeOrder.extra)}</strong></div>
     <div class="param-boxes">
       ${extras.map((ex) => `<button type="button" class="param-box ${ex === activeOrder.extra ? "active" : ""}" data-oextra="${esc(ex)}">${esc(ex)}</button>`).join("")}
@@ -1683,11 +1684,11 @@ document.querySelectorAll("#categoryFilters .cat-tab").forEach((btn) => {
     document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     filterState.category = btn.dataset.cat;
-    if (filterState.category !== "Вратарские клюшки" && filterState.category !== "ALL") {
+    if (filterState.category !== "Клюшка вратарская" && filterState.category !== "ALL") {
       filterState.goalieStickSize = "ALL";
       document.querySelectorAll("#goalieSizeFilters .filter-chip").forEach((c) => c.classList.toggle("active", c.dataset.gsize === "ALL"));
     }
-    if (filterState.category !== "Игровые клюшки" && filterState.category !== "ALL") {
+    if (filterState.category !== "Клюшка игрока" && filterState.category !== "ALL") {
       filterState.flex = "ALL";
       document.getElementById("flexSelect").value = "ALL";
     }
@@ -1712,7 +1713,7 @@ document.querySelectorAll("#goalieSizeFilters .filter-chip").forEach((btn) => {
     btn.classList.add("active");
     filterState.goalieStickSize = btn.dataset.gsize;
     if (filterState.goalieStickSize !== "ALL") {
-      filterState.category = "Вратарские клюшки";
+      filterState.category = "Клюшка вратарская";
       filterState.flex = "ALL";
       filterState.skateSize = "ALL";
       filterState.skateWidth = "ALL";
@@ -1721,7 +1722,7 @@ document.querySelectorAll("#goalieSizeFilters .filter-chip").forEach((btn) => {
       document.getElementById("skateSizeSelect").value = "ALL";
       document.getElementById("skateWidthSelect").value = "ALL";
       document.getElementById("padSizeSelect").value = "ALL";
-      document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.toggle("active", b.dataset.cat === "Вратарские клюшки"));
+      document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.toggle("active", b.dataset.cat === "Клюшка вратарская"));
       syncContextualFilters();
     }
     renderCatalog();
@@ -1731,10 +1732,10 @@ document.querySelectorAll("#goalieSizeFilters .filter-chip").forEach((btn) => {
 document.getElementById("flexSelect").addEventListener("change", (e) => {
   filterState.flex = e.target.value;
   if (filterState.flex !== "ALL") {
-    filterState.category = "Игровые клюшки";
+    filterState.category = "Клюшка игрока";
     filterState.goalieStickSize = "ALL";
     document.querySelectorAll("#goalieSizeFilters .filter-chip").forEach((c) => c.classList.toggle("active", c.dataset.gsize === "ALL"));
-    document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.toggle("active", b.dataset.cat === "Игровые клюшки"));
+    document.querySelectorAll("#categoryFilters .cat-tab").forEach((b) => b.classList.toggle("active", b.dataset.cat === "Клюшка игрока"));
     syncContextualFilters();
   }
   renderCatalog();

@@ -1237,7 +1237,7 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
                     "section": clean_str(body.get("section") or "Вратари", 24),
                     "brand": clean_str(body.get("brand") or "Warrior", 40),
                     "model": clean_str(body.get("model") or "Новая модель", 120),
-                    "category": clean_str(body.get("category") or "Вратарские клюшки", 50),
+                    "category": clean_str(body.get("category") or "Клюшка вратарская", 50),
                     "level": clean_str(body.get("level"), 40),
                     "price": int(price_val) if price_val not in (None, "", 0) else None,
                     "oldPrice": int(body["oldPrice"]) if body.get("oldPrice") else None,
