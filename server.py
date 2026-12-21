@@ -438,6 +438,9 @@ def format_order_html(order):
     else:
         text += f"📞 <b>Способ связи:</b> {esc(str(order.get('contactMethod', '')))} — <code>{esc(raw_contact)}</code>\n"
 
+    if order.get("paymentMethod"):
+        text += f"💳 <b>Способ оплаты:</b> {esc(str(order['paymentMethod']))}\n"
+
     if tg_username:
         text += f"📱 <b>Telegram Mini App:</b> @{esc(tg_username)}\n"
     elif tg_id:
@@ -1166,6 +1169,7 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
                     "items": clean_items,
                     "clientName": client_name,
                     "contactMethod": clean_str(body.get("contactMethod") or "Telegram", 24),
+                    "paymentMethod": clean_str(body.get("paymentMethod") or "", 32),
                     "contactValue": contact_value,
                     "comment": clean_str(body.get("comment"), 400),
                     "tgUser": tg_user,

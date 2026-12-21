@@ -949,6 +949,7 @@ window.openOrderModal = function (prodId) {
     activeImageIndex: 0,
     quantity: 1,
     contactMethod: "Telegram",
+    paymentMethod: "СБП/QR код",
     showQuickOrder: false
   };
 
@@ -982,7 +983,7 @@ function shareActiveProduct() {
 // Removed unused buildDirectTgUrl helper
 
 function renderOrderModal() {
-  const { product, variants, activeImageIndex, contactMethod } = activeOrder;
+  const { product, variants, activeImageIndex, contactMethod, paymentMethod } = activeOrder;
   const meta = getCatMeta(product.category);
   const rawImgs = Array.isArray(product.images) ? product.images : (product.images ? [product.images] : []);
   const images = rawImgs.length ? rawImgs : [product.image || "assets/logo.jpg"];
@@ -1113,6 +1114,12 @@ function renderOrderModal() {
                   ${["Telegram", "WhatsApp", "Звонок"].map((m) => `<button type="button" class="contact-method-btn ${m === contactMethod ? "selected" : ""}" data-omethod="${m}">${m}</button>`).join("")}
                 </div>
               </div>
+              <div class="form-group">
+                <span class="form-label">Способ оплаты</span>
+                <div class="contact-methods">
+                  ${["СБП/QR код", "Нал", "По счету"].map((pm) => `<button type="button" class="contact-method-btn ${pm === paymentMethod ? "selected" : ""}" data-opay="${pm}">${pm}</button>`).join("")}
+                </div>
+              </div>
               <div class="form-row-2">
                 <div class="form-group">
                   <label class="form-label">Ваше имя *</label>
@@ -1207,6 +1214,13 @@ function renderOrderModal() {
     activeOrder.contactMethod = b.dataset.omethod;
     renderOrderModal();
   }));
+  body.querySelectorAll("[data-opay]").forEach((b) => b.addEventListener("click", () => {
+    activeOrder.draftName = document.getElementById("clientName")?.value || activeOrder.draftName || "";
+    activeOrder.draftContact = document.getElementById("contactValue")?.value || activeOrder.draftContact || "";
+    activeOrder.draftComment = document.getElementById("orderComment")?.value || activeOrder.draftComment || "";
+    activeOrder.paymentMethod = b.dataset.opay;
+    renderOrderModal();
+  }));
 
   const helpLink = document.getElementById("modalHelpLink");
   if (helpLink) {
@@ -1279,6 +1293,7 @@ function addCurrentToCart(maxQty = 0) {
 }
 
 let cartMethod = "Telegram";
+let cartPaymentMethod = "СБП/QR код";
 let cartDraft = { name: null, contact: "", comment: "" };
 
 window.openCartModal = function () {
@@ -1349,6 +1364,13 @@ function renderCartModal() {
         </div>
       </div>
 
+      <div class="form-group">
+        <span class="form-label">Способ оплаты</span>
+        <div class="contact-methods">
+          ${["СБП/QR код", "Нал", "По счету"].map((pm) => `<button type="button" class="contact-method-btn ${pm === cartPaymentMethod ? "selected" : ""}" data-cpay="${pm}">${pm}</button>`).join("")}
+        </div>
+      </div>
+
       <div class="form-row-2">
         <div class="form-group">
           <label class="form-label">Ваше имя *</label>
@@ -1377,6 +1399,15 @@ function renderCartModal() {
       cartDraft.contact = document.getElementById("cartContactValue")?.value || "";
       cartDraft.comment = document.getElementById("cartComment")?.value || "";
       cartMethod = b.dataset.cmethod;
+      renderCartModal();
+    })
+  );
+  body.querySelectorAll("[data-cpay]").forEach((b) =>
+    b.addEventListener("click", () => {
+      cartDraft.name = document.getElementById("cartClientName")?.value ?? cartDraft.name;
+      cartDraft.contact = document.getElementById("cartContactValue")?.value || cartDraft.contact || "";
+      cartDraft.comment = document.getElementById("cartComment")?.value || "";
+      cartPaymentMethod = b.dataset.cpay;
       renderCartModal();
     })
   );
@@ -1412,6 +1443,7 @@ async function submitCartOrder(e) {
   const payload = {
     items: cart,
     contactMethod: cartMethod,
+    paymentMethod: cartPaymentMethod,
     clientName: document.getElementById("cartClientName").value.trim(),
     contactValue: document.getElementById("cartContactValue").value.trim(),
     comment: document.getElementById("cartComment").value.trim(),
@@ -1462,7 +1494,7 @@ async function submitOrder(e) {
   btn.disabled = true;
   btn.textContent = "Отправка...";
 
-  const { product, hand, size, extra, color, quantity, contactMethod } = activeOrder;
+  const { product, hand, size, extra, color, quantity, contactMethod, paymentMethod } = activeOrder;
   const payload = {
     productId: product.id,
     productName: `${product.brand} ${product.model}`,
@@ -1474,6 +1506,7 @@ async function submitOrder(e) {
     color,
     quantity,
     contactMethod,
+    paymentMethod,
     clientName: document.getElementById("clientName").value.trim(),
     contactValue: document.getElementById("contactValue").value.trim(),
     comment: document.getElementById("orderComment").value.trim(),

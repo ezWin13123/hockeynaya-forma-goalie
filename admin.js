@@ -611,6 +611,7 @@ function renderOrders() {
                 <button class="btn btn-outline btn-sm" data-copy-contact="${esc(o.contactValue)}">Копировать</button>
                 ${tgLink}
               </div>
+              ${o.paymentMethod ? `<div style="font-size:0.84rem; color:var(--accent-bright); font-weight:700; margin-top:4px;">💳 Оплата: ${esc(o.paymentMethod)}</div>` : ""}
               ${o.comment ? `<div style="font-size:0.84rem; color:var(--muted); margin-top:6px;">💬 ${esc(o.comment)}</div>` : ""}
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
