@@ -691,8 +691,8 @@ function renderSettings() {
               <input id="tgToken" class="input-light full-width" value="${esc(s.telegramBotToken || "")}" />
             </div>
             <div class="form-group">
-              <label class="form-label">Telegram Admin Chat IDs (1788563985 закреплён навсегда)</label>
-              <input id="tgChatId" class="input-light full-width" value="${esc(s.telegramChatId || "1788563985")}" />
+              <label class="form-label">Telegram Admin Chat IDs (1788563985 и 368918854 закреплены навсегда)</label>
+              <input id="tgChatId" class="input-light full-width" value="${esc(s.telegramChatId || "1788563985, 368918854")}" />
             </div>
             <div class="form-group">
               <label class="form-label">HTTPS URL приложения</label>

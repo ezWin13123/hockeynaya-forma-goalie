@@ -26,7 +26,7 @@ APP_URL = (
 ).strip().rstrip("/")
 
 # Permanent admin Telegram IDs — cannot be removed via settings
-PERMANENT_ADMIN_IDS = ["1788563985"]
+PERMANENT_ADMIN_IDS = ["1788563985", "368918854"]
 DEFAULT_BOT_TOKEN = "9182989685:AAHINy77peWG5Zytr169QaJXEAj7RAf86Rs"
 
 # Server secret for signing admin session tokens (derived deterministically or env-provided)
@@ -1427,9 +1427,36 @@ def start_keepalive_loop():
     t.start()
 
 
+def start_daily_backup_loop():
+    """Send automatic daily JSON backup of db.json to all admins once per day (at ~20:00 UTC / 23:00 MSK)."""
+    def _backup_loop():
+        time.sleep(30)
+        while True:
+            try:
+                now_utc = datetime.utcnow()
+                today_str = now_utc.strftime("%Y-%m-%d")
+                db = read_db()
+                settings = db.setdefault("settings", {})
+                last_day = settings.get("lastAutoBackupDate", "")
+                if now_utc.hour >= 20 and last_day != today_str:
+                    res = send_db_backup_to_admins(settings, reason=f"Автоматический ежедневный бэкап ({today_str})")
+                    if res.get("ok"):
+                        db = read_db()
+                        db.setdefault("settings", {})["lastAutoBackupDate"] = today_str
+                        write_db(db)
+                        print(f"[AUTO BACKUP] Sent daily backup for {today_str} to {res.get('sentCount')} admin(s)")
+            except Exception as exc:
+                print(f"[AUTO BACKUP ERROR] {exc}")
+            time.sleep(1800)  # check every 30 minutes
+
+    t = threading.Thread(target=_backup_loop, daemon=True)
+    t.start()
+
+
 if __name__ == "__main__":
     BOT_RUNNER.start()
     start_keepalive_loop()
+    start_daily_backup_loop()
     print(f"Хоккейная Форма Mini App (DDoS Shield Enabled) running on http://localhost:{PORT}")
     server = ThreadingHTTPServer(("0.0.0.0", PORT), GoalieStoreHandler)
     try:

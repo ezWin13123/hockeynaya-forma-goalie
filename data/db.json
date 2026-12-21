@@ -10,10 +10,8 @@
                      "managerPhone":  "+7 910 002-08-27",
                      "managerTelegram":  "@Roman_hockeynaya_forma",
                      "telegramBotToken":  "9182989685:AAHINy77peWG5Zytr169QaJXEAj7RAf86Rs",
-                     "telegramChatId":  "1788563985",
-                     "permanentAdminIds":  [
-                                               "1788563985"
-                                           ],
+                     "telegramChatId": "1788563985, 368918854",
+                     "permanentAdminIds": ["1788563985", "368918854"],
                      "adminPassword":  "admin",
                      "webAppUrl":  ""
                  },
