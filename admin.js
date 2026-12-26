@@ -1119,6 +1119,8 @@ window.openProductModal = function (prodId = null) {
 
 let quickHand = "L";
 let quickCurve = "P29";
+let quickColor = "Стандарт";
+const QUICK_COLORS = ["Стандарт", "Белый", "Чёрный", "Серый", "Синий", "Красный", "Зелёный", "Бело/чёрный", "Бело/красный", "Бело/золотой"];
 
 function getQuickPresets(cat, section) {
   if (cat === "Клюшка вратарская") return ['20"', '21"', '22"', '23"', '24"', '25"', '26"', '27"'];
@@ -1141,13 +1143,19 @@ function getQuickPresets(cat, section) {
 function addOrIncrementVariant(sizeVal, extraVal = "") {
   const cfg = getCatConfig(selectedCategory);
   const handVal = cfg.hasHand ? (quickHand || cfg.handOptions[0]) : "";
-  const colorVal = (document.getElementById("quickColorInput")?.value || "").trim() || "Стандарт";
+  const colorInputEl = document.getElementById("quickColorInput");
+  const colorVal = (colorInputEl ? colorInputEl.value : quickColor).trim() || "Стандарт";
+  quickColor = colorVal;
   const isPlayerStick = selectedCategory === "Клюшка игрока";
   const finalSize = isPlayerStick ? quickCurve : sizeVal;
   const finalExtra = isPlayerStick ? sizeVal : extraVal;
 
   const found = editingVariants.find(
-    (v) => v.hand === handVal && v.size === finalSize && (v.extra || "") === finalExtra && (v.color || "Стандарт") === colorVal
+    (v) =>
+      (v.hand || "") === handVal &&
+      v.size === finalSize &&
+      (v.extra || "") === finalExtra &&
+      (v.color || "Стандарт").trim().toLowerCase() === colorVal.toLowerCase()
   );
   if (found) {
     found.qty = Number(found.qty || 0) + 1;
@@ -1163,6 +1171,32 @@ function addOrIncrementVariant(sizeVal, extraVal = "") {
   renderVariantsEditor();
 }
 
+window.duplicateVariantWithNewColor = function (i) {
+  const src = editingVariants[i];
+  if (!src) return;
+  const curColor = (src.color || "").trim().toLowerCase();
+  const usedColors = new Set(
+    editingVariants
+      .filter((v) => v.size === src.size && (v.hand || "") === (src.hand || "") && (v.extra || "") === (src.extra || ""))
+      .map((v) => (v.color || "").trim().toLowerCase())
+  );
+  const nextColor = QUICK_COLORS.find((c) => c !== "Стандарт" && !usedColors.has(c.toLowerCase()) && c.toLowerCase() !== curColor) || "";
+  editingVariants.splice(i + 1, 0, {
+    hand: src.hand || "",
+    size: src.size || "",
+    extra: src.extra || "",
+    color: nextColor,
+    qty: 1
+  });
+  renderVariantsEditor();
+  renderQuickSizeBuilder();
+  showToast(`Добавлен ещё один цвет для размера ${src.size}`);
+  setTimeout(() => {
+    const inp = document.getElementById(`var-color-${i + 1}`);
+    if (inp) inp.focus();
+  }, 60);
+};
+
 function renderQuickSizeBuilder() {
   const box = document.getElementById("quickSizeBuilder");
   if (!box) return;
@@ -1174,7 +1208,7 @@ function renderQuickSizeBuilder() {
 
   box.innerHTML = `
     <div style="font-size:0.78rem; color:#94a3b8; font-weight:700; margin-bottom:8px;">
-      👆 Нажмите 1 раз на размер — он сразу добавится ниже (повторный клик добавит +1 шт.)
+      👆 Выберите цвет (если нужно несколько цветов на одном размере) и нажмите на размер — повторный клик прибавит +1 шт.
     </div>
     ${cfg.hasHand ? `
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
@@ -1195,11 +1229,23 @@ function renderQuickSizeBuilder() {
       </div>
     ` : ""}
     <div style="margin-bottom:10px;">
+      <span style="font-size:0.78rem; color:#cbd5e1; font-weight:700;">Цвет: <strong style="color:#38bdf8;">${esc(quickColor)}</strong></span>
+      <div class="quick-size-chips">
+        ${QUICK_COLORS.map((col) => `
+          <button type="button" class="qsize-btn ${quickColor.toLowerCase() === col.toLowerCase() ? "active" : ""}" data-qcolor="${esc(col)}">${esc(col)}</button>
+        `).join("")}
+      </div>
+    </div>
+    <div style="margin-bottom:10px;">
       <span style="font-size:0.78rem; color:#cbd5e1; font-weight:700;">${isPlayerStick ? "Нажмите на флекс:" : "Нажмите на размер:"}</span>
       <div class="quick-size-chips">
         ${presets.map((sz) => {
           const cnt = editingVariants
-            .filter((v) => (isPlayerStick ? (v.extra === sz && v.size === quickCurve) : v.size === sz) && (!cfg.hasHand || v.hand === quickHand))
+            .filter((v) =>
+              (isPlayerStick ? (v.extra === sz && v.size === quickCurve) : v.size === sz) &&
+              (!cfg.hasHand || (v.hand || "") === quickHand) &&
+              (v.color || "Стандарт").trim().toLowerCase() === quickColor.trim().toLowerCase()
+            )
             .reduce((s, v) => s + Number(v.qty || 0), 0);
           return `<button type="button" class="qsize-btn ${cnt > 0 ? "active" : ""}" data-qsize='${esc(sz)}'>${esc(sz)}${cnt > 0 ? ` (${cnt})` : ""}</button>`;
         }).join("")}
@@ -1207,7 +1253,7 @@ function renderQuickSizeBuilder() {
     </div>
     <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding-top:8px; border-top:1px solid rgba(56,189,248,0.12);">
       <input id="quickCustomSize" class="input-light" style="flex:1; min-width:130px; padding:7px 10px; font-size:0.82rem;" placeholder="Другой размер..." />
-      <input id="quickColorInput" class="input-light" style="flex:1; min-width:120px; padding:7px 10px; font-size:0.82rem;" placeholder="Цвет (по умолч. Стандарт)" />
+      <input id="quickColorInput" class="input-light" style="flex:1; min-width:120px; padding:7px 10px; font-size:0.82rem;" value="${esc(quickColor === "Стандарт" ? "" : quickColor)}" placeholder="Свой цвет (напр. Чёрно-синий)" />
       <button type="button" class="btn btn-ice btn-sm" id="quickAddCustomBtn">+ Свой</button>
     </div>
   `;
@@ -1224,6 +1270,18 @@ function renderQuickSizeBuilder() {
       renderQuickSizeBuilder();
     })
   );
+  box.querySelectorAll("[data-qcolor]").forEach((b) =>
+    b.addEventListener("click", () => {
+      quickColor = b.dataset.qcolor;
+      renderQuickSizeBuilder();
+    })
+  );
+  const colorInp = document.getElementById("quickColorInput");
+  if (colorInp) {
+    colorInp.addEventListener("input", (e) => {
+      quickColor = e.target.value.trim() || "Стандарт";
+    });
+  }
   box.querySelectorAll("[data-qsize]").forEach((b) =>
     b.addEventListener("click", () => {
       addOrIncrementVariant(b.dataset.qsize);
@@ -1290,13 +1348,14 @@ function renderVariantsEditor() {
       <div class="v-card">
         <div class="v-card-title">${esc(title)}</div>
         <div class="v-card-controls">
-          <input class="input-light" style="width:120px; padding:5px 8px; font-size:0.8rem;" value="${esc(v.color || "Стандарт")}" placeholder="Цвет" onchange="editingVariants[${i}].color = this.value" />
+          <input id="var-color-${i}" class="input-light" style="width:130px; padding:6px 8px;" value="${esc(v.color || "Стандарт")}" placeholder="Цвет" oninput="editingVariants[${i}].color = this.value.trim() || 'Стандарт'" />
+          <button type="button" class="qsize-btn" title="Добавить ещё один цвет для этого же размера" onclick="duplicateVariantWithNewColor(${i})">🎨 + цвет</button>
           <div class="stock-stepper">
             <button type="button" class="step-btn" onclick="stepEditingVariantQty(${i}, -1)">−</button>
             <strong style="min-width:44px; text-align:center; color:${Number(v.qty) > 0 ? "#10b981" : "#f87171"};">${Number(v.qty || 0)} шт.</strong>
             <button type="button" class="step-btn" onclick="stepEditingVariantQty(${i}, 1)">+</button>
           </div>
-          <button type="button" class="step-btn" style="color:#f87171;" title="Удалить размер" onclick="editingVariants.splice(${i},1); renderVariantsEditor(); renderQuickSizeBuilder();">×</button>
+          <button type="button" class="step-btn" style="color:#f87171;" title="Удалить вариант" onclick="editingVariants.splice(${i},1); renderVariantsEditor(); renderQuickSizeBuilder();">×</button>
         </div>
       </div>
     `;
