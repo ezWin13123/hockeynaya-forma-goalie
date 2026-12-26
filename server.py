@@ -22,7 +22,7 @@ PORT = int(os.environ.get("PORT", 8080))
 APP_URL = (
     os.environ.get("RENDER_EXTERNAL_URL")
     or os.environ.get("APP_URL")
-    or "https://hockeynaya-forma-goalie-vnpg.onrender.com"
+    or "https://hockeynaya-forma-goalie-production.up.railway.app"
 ).strip().rstrip("/")
 
 # Permanent admin Telegram IDs — cannot be removed via settings
