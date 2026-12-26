@@ -1355,40 +1355,49 @@ button, input, select, textarea {
   .sidebar {
     display: none;
     position: fixed;
-    inset: 0;
-    z-index: 160;
-    max-height: 100vh;
-    background: rgba(4, 7, 12, 0.78);
-    backdrop-filter: blur(8px);
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-height: none;
+    z-index: 300;
+    background: #111722;
     padding: 0;
+    margin: 0;
     overflow: hidden;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: flex-start;
   }
   .sidebar.open, .sidebar.mobile-open { display: flex; }
   .sidebar .sidebar-help-card { display: none; }
   .sidebar .filter-card {
     display: flex;
     flex-direction: column;
-    max-height: 86vh;
-    border-radius: 20px 20px 0 0;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 0;
     padding: 0;
-    border: 1px solid var(--border-strong);
-    border-bottom: none;
+    border: none;
     background: #111722;
     overflow: hidden;
   }
   .sidebar .filter-header {
-    padding: 14px 18px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 14px;
     margin-bottom: 0;
-    border-bottom: 1px solid var(--border);
+    background: #0b0f17;
+    border-bottom: 1px solid var(--border-strong);
     flex-shrink: 0;
   }
   .filter-drawer-close { display: inline-flex; align-items: center; justify-content: center; }
   .filter-scroll-body {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
-    padding: 4px 18px 18px;
+    padding: 8px 18px 24px;
     -webkit-overflow-scrolling: touch;
   }
   .filter-drawer-footer {
@@ -1398,7 +1407,7 @@ button, input, select, textarea {
     border-top: 1px solid var(--border-strong);
     flex-shrink: 0;
   }
-  .mobile-apply-filters { display: inline-flex; min-height: 46px; font-size: 0.96rem; }
+  .mobile-apply-filters { display: inline-flex; min-height: 48px; font-size: 0.98rem; }
 }
 
 @media (max-width: 768px) {
