@@ -19,11 +19,23 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "db.json"
 PORT = int(os.environ.get("PORT", 8080))
-APP_URL = (
-    os.environ.get("RENDER_EXTERNAL_URL")
-    or os.environ.get("APP_URL")
+def normalize_webapp_url(raw_url):
+    u = str(raw_url or "").strip().rstrip("/")
+    if not u or ".railway.internal" in u:
+        return "https://hockeynaya-forma-goalie-production.up.railway.app"
+    if u.startswith("http://"):
+        u = "https://" + u[len("http://"):]
+    elif not u.startswith("https://"):
+        u = "https://" + u
+    return u
+
+
+APP_URL = normalize_webapp_url(
+    os.environ.get("APP_URL")
+    or os.environ.get("RAILWAY_PUBLIC_DOMAIN")
+    or os.environ.get("RENDER_EXTERNAL_URL")
     or "https://hockeynaya-forma-goalie-production.up.railway.app"
-).strip().rstrip("/")
+)
 
 # Permanent admin Telegram IDs — cannot be removed via settings
 PERMANENT_ADMIN_IDS = ["1788563985", "368918854"]
@@ -581,7 +593,10 @@ class TelegramBotRunner:
             pass
 
     def _get_webapp_url(self, settings):
-        return (settings.get("webAppUrl") or APP_URL or "").strip().rstrip("/")
+        raw = (settings.get("webAppUrl") or "").strip()
+        if raw and ".railway.internal" not in raw:
+            return normalize_webapp_url(raw)
+        return APP_URL
 
     def _build_persistent_keyboard(self, is_admin):
         """Persistent bottom ReplyKeyboard with reliable text buttons (never breaks WebApp on iOS/Desktop)."""
@@ -651,7 +666,7 @@ class TelegramBotRunner:
                     db = read_db()
                     db.setdefault("settings", {})["telegramChatId"] = ", ".join(ids)
                     write_db(db)
-                webapp_url = (settings.get("webAppUrl") or APP_URL or "").strip()
+                webapp_url = self._get_webapp_url(settings)
                 admin_url = f"{webapp_url}/admin" if webapp_url.startswith("https://") else ""
                 payload = {
                     "chat_id": chat_id,
@@ -844,7 +859,7 @@ class TelegramBotRunner:
                 db = read_db()
                 settings = db.get("settings", {})
                 token = get_bot_token(settings)
-                webapp_url = (settings.get("webAppUrl") or APP_URL or "").strip()
+                webapp_url = self._get_webapp_url(settings)
 
                 if not token:
                     self._last_token = ""
