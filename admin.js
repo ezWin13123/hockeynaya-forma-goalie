@@ -1121,6 +1121,14 @@ let quickHand = "L";
 let quickCurve = "P29";
 let quickColor = "Стандарт";
 const QUICK_COLORS = ["Стандарт", "Белый", "Чёрный", "Серый", "Синий", "Красный", "Зелёный", "Бело/чёрный", "Бело/красный", "Бело/золотой"];
+const GOALIE_PAD_EXTRA_COLORS = ["Бело/светло-синий", "Бело/тёмно-синий", "Бело/чёрно/красный", "Бело/синий"];
+
+function getQuickColors(cat, section) {
+  if (cat === "Щитки" && section !== "Полевые") {
+    return [...QUICK_COLORS, ...GOALIE_PAD_EXTRA_COLORS];
+  }
+  return QUICK_COLORS;
+}
 
 function getQuickPresets(cat, section) {
   if (cat === "Клюшка вратарская") return ['20"', '21"', '22"', '23"', '24"', '25"', '26"', '27"'];
@@ -1180,7 +1188,8 @@ window.duplicateVariantWithNewColor = function (i) {
       .filter((v) => v.size === src.size && (v.hand || "") === (src.hand || "") && (v.extra || "") === (src.extra || ""))
       .map((v) => (v.color || "").trim().toLowerCase())
   );
-  const nextColor = QUICK_COLORS.find((c) => c !== "Стандарт" && !usedColors.has(c.toLowerCase()) && c.toLowerCase() !== curColor) || "";
+  const sec = document.getElementById("prSection")?.value || "Вратари";
+  const nextColor = getQuickColors(selectedCategory, sec).find((c) => c !== "Стандарт" && !usedColors.has(c.toLowerCase()) && c.toLowerCase() !== curColor) || "";
   editingVariants.splice(i + 1, 0, {
     hand: src.hand || "",
     size: src.size || "",
@@ -1231,7 +1240,7 @@ function renderQuickSizeBuilder() {
     <div style="margin-bottom:10px;">
       <span style="font-size:0.78rem; color:#cbd5e1; font-weight:700;">Цвет: <strong style="color:#38bdf8;">${esc(quickColor)}</strong></span>
       <div class="quick-size-chips">
-        ${QUICK_COLORS.map((col) => `
+        ${getQuickColors(selectedCategory, sec).map((col) => `
           <button type="button" class="qsize-btn ${quickColor.toLowerCase() === col.toLowerCase() ? "active" : ""}" data-qcolor="${esc(col)}">${esc(col)}</button>
         `).join("")}
       </div>
