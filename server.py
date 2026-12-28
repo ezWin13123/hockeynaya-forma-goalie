@@ -130,12 +130,17 @@ class SecurityGuard:
             return True, 0
 
     def record_auth_failure(self, ip):
-        """Strict brute-force protection: 5 failed logins in 15 min -> 15 min ban."""
-        allowed, retry = self.check_rate(ip, "auth_fail", limit=5, window_sec=900, auto_ban_sec=900)
-        if not allowed:
-            with self._lock:
-                self._banned_until[ip] = time.time() + 900
+        """Brute-force protection: 8 failed logins in 10 min -> 5 min cooldown on auth only."""
+        allowed, retry = self.check_rate(ip, "auth_fail", limit=8, window_sec=600, auto_ban_sec=300)
         return retry
+
+    def clear_ip(self, ip):
+        """Clear bans/violations for an IP after a successful verified admin login."""
+        with self._lock:
+            self._banned_until.pop(ip, None)
+            self._violations.pop(ip, None)
+            for key in [k for k in self._hits if k[1] == ip]:
+                self._hits.pop(key, None)
 
     def is_duplicate_order(self, ip, signature, cooldown_sec=45):
         now = time.time()
@@ -941,12 +946,17 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
             return False
         return True
 
-    def _check_ddos(self, bucket="general", limit=120, window_sec=60):
+    def _check_ddos(self, bucket="general", limit=300, window_sec=60):
+        # Never lock out an already-authenticated admin session
+        if self._is_admin_authenticated():
+            return True
         ip = self._client_ip()
-        ban_left = GUARD.is_banned(ip)
-        if ban_left > 0:
-            self._send_json(429, {"error": "Слишком много запросов. Попробуйте позже.", "retryAfter": ban_left}, extra_headers={"Retry-After": str(ban_left)})
-            return False
+        # Do not block admin login / admin panel HTML with global static bans
+        if bucket not in ("auth", "orders"):
+            ban_left = GUARD.is_banned(ip)
+            if ban_left > 0:
+                self._send_json(429, {"error": "Слишком много запросов. Попробуйте позже.", "retryAfter": ban_left}, extra_headers={"Retry-After": str(ban_left)})
+                return False
         allowed, retry = GUARD.check_rate(ip, bucket, limit=limit, window_sec=window_sec)
         if not allowed:
             self._send_json(429, {"error": "Превышен лимит запросов. Подождите немного.", "retryAfter": retry}, extra_headers={"Retry-After": str(retry)})
@@ -1021,16 +1031,16 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
         if path in ("/health", "/ping"):
             return self._send_json(200, {"ok": True, "status": "alive"})
 
-        if path.startswith("/api/"):
-            if not self._check_ddos("api_get", limit=80, window_sec=60):
-                return
-        else:
-            if not self._check_ddos("static", limit=180, window_sec=60):
-                return
-
         if path == "/admin":
             self.path = "/admin.html"
             return super().do_GET()
+
+        if path.startswith("/api/"):
+            if path != "/api/admin/data" and not self._check_ddos("api_get", limit=300, window_sec=60):
+                return
+        else:
+            if not self._check_ddos("static", limit=1200, window_sec=60):
+                return
 
         if path == "/api/store":
             db = read_db()
@@ -1065,7 +1075,7 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
 
         try:
             if path == "/api/upload":
-                if not self._check_ddos("upload", limit=20, window_sec=600):
+                if not self._check_ddos("upload", limit=120, window_sec=600):
                     return
                 if not self._require_admin():
                     return
@@ -1085,7 +1095,7 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
                 return self._send_json(201, {"url": f"assets/uploads/{safe_name}"})
 
             if path == "/api/auth":
-                if not self._check_ddos("auth", limit=12, window_sec=60):
+                if not self._check_ddos("auth", limit=30, window_sec=60):
                     return
                 body = self._read_json_body()
                 db = read_db()
@@ -1097,12 +1107,14 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
                 if init_data:
                     verified_user = verify_telegram_init_data(init_data, token)
                     if verified_user and str(verified_user.get("id", "")) in admin_ids:
+                        GUARD.clear_ip(ip)
                         session_token = issue_admin_token(subject=f"tg:{verified_user['id']}")
                         return self._send_json(200, {"ok": True, "via": "telegram", "token": session_token, "user": verified_user})
 
                 expected = str(settings.get("adminPassword") or "admin")
                 provided = str(body.get("password") or "")
                 if provided and hmac.compare_digest(provided, expected):
+                    GUARD.clear_ip(ip)
                     session_token = issue_admin_token(subject="password")
                     return self._send_json(200, {"ok": True, "via": "password", "token": session_token})
 
