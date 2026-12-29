@@ -921,6 +921,31 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") stepLightbox(1);
 });
 
+// Disable browser/page zoom everywhere except inside the photo lightbox
+["gesturestart", "gesturechange", "gestureend"].forEach((evt) => {
+  document.addEventListener(evt, (e) => {
+    if (!e.target || !e.target.closest || !e.target.closest("#lightboxImgWrap")) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+});
+
+document.addEventListener("touchmove", (e) => {
+  if (e.touches && e.touches.length > 1) {
+    if (!e.target || !e.target.closest || !e.target.closest("#lightboxImgWrap")) {
+      e.preventDefault();
+    }
+  }
+}, { passive: false });
+
+document.addEventListener("wheel", (e) => {
+  if (e.ctrlKey || e.metaKey) {
+    if (!e.target || !e.target.closest || !e.target.closest("#lightboxImgWrap")) {
+      e.preventDefault();
+    }
+  }
+}, { passive: false });
+
 // Product Detail & Order Modal
 let activeOrder = null;
 
