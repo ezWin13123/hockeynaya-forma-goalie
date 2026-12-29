@@ -1993,4 +1993,29 @@ document.getElementById("closeLegalBtn").addEventListener("click", () => closeMo
 });
 
 updateCartBadge();
+async function trackVisit() {
+  try {
+    let visitorId = "";
+    const tgUserId = tg?.initDataUnsafe?.user?.id;
+    if (tgUserId) {
+      visitorId = `tg:${String(tgUserId).replace(/[^A-Za-z0-9_-]/g, "")}`;
+    } else {
+      let stored = "";
+      try { stored = localStorage.getItem("hf_visitor_id") || ""; } catch (_) {}
+      if (!stored) {
+        stored = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+        try { localStorage.setItem("hf_visitor_id", stored); } catch (_) {}
+      }
+      visitorId = `web:${stored.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 48)}`;
+    }
+    fetch("/api/visit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ visitorId }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch (_) {}
+}
+
 loadStore();
+trackVisit();

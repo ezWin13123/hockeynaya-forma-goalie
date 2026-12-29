@@ -228,6 +228,70 @@ def write_db(data):
         os.replace(tmp_path, DB_PATH)
 
 
+VISITS_LOCK = threading.Lock()
+MAX_TRACKED_VISITORS = 5000
+
+
+def record_visit(visitor_key):
+    key = clean_str(visitor_key, 80)
+    if not key:
+        return
+    now = int(time.time())
+    with VISITS_LOCK:
+        db = read_db()
+        visits = db.get("visits")
+        if not isinstance(visits, dict):
+            visits = {"totalVisitors": 0, "seen": {}}
+        seen = visits.get("seen")
+        if not isinstance(seen, dict):
+            seen = {}
+
+        prev_ts = int(seen.get(key, 0) or 0)
+        is_new = prev_ts == 0
+        # Throttle writes: only save if brand new visitor or last seen > 5 min ago
+        if not is_new and (now - prev_ts) < 300:
+            return
+
+        if is_new:
+            visits["totalVisitors"] = int(visits.get("totalVisitors", 0) or 0) + 1
+        seen[key] = now
+
+        if len(seen) > MAX_TRACKED_VISITORS:
+            # Keep the most recent MAX_TRACKED_VISITORS entries (totalVisitors preserves all-time count)
+            sorted_items = sorted(seen.items(), key=lambda kv: kv[1], reverse=True)[:MAX_TRACKED_VISITORS]
+            seen = dict(sorted_items)
+
+        visits["seen"] = seen
+        visits["totalVisitors"] = max(int(visits.get("totalVisitors", 0) or 0), len(seen))
+        db["visits"] = visits
+        write_db(db)
+
+
+def compute_visit_stats(db):
+    now = int(time.time())
+    day_cutoff = now - 86400
+    week_cutoff = now - 7 * 86400
+    visits = (db or {}).get("visits")
+    if not isinstance(visits, dict):
+        return {"day": 0, "week": 0, "total": 0}
+    seen = visits.get("seen")
+    if not isinstance(seen, dict):
+        seen = {}
+    day_count = 0
+    week_count = 0
+    for ts in seen.values():
+        try:
+            t = int(ts or 0)
+        except (TypeError, ValueError):
+            continue
+        if t >= week_cutoff:
+            week_count += 1
+            if t >= day_cutoff:
+                day_count += 1
+    total_count = max(int(visits.get("totalVisitors", 0) or 0), len(seen))
+    return {"day": day_count, "week": week_count, "total": total_count}
+
+
 def get_bot_token(settings):
     return (
         os.environ.get("TELEGRAM_BOT_TOKEN")
@@ -1061,7 +1125,11 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
             db = read_db()
             settings = db.setdefault("settings", {})
             settings["telegramChatId"] = ", ".join(parse_admin_chat_ids(settings))
-            return self._send_json(200, {**db, "security": GUARD.stats()})
+            visit_stats = compute_visit_stats(db)
+            payload = {k: v for k, v in db.items() if k != "visits"}
+            payload["security"] = GUARD.stats()
+            payload["visitStats"] = visit_stats
+            return self._send_json(200, payload)
 
         if self._is_blocked_static_path(path):
             return self._send_json(403, {"error": "Forbidden"})
@@ -1093,6 +1161,18 @@ class GoalieStoreHandler(http.server.SimpleHTTPRequestHandler):
                 safe_name = f"img-{int(time.time() * 1000)}-{secrets.token_hex(4)}{safe_ext}"
                 (uploads_dir / safe_name).write_bytes(raw_bytes)
                 return self._send_json(201, {"url": f"assets/uploads/{safe_name}"})
+
+            if path == "/api/visit":
+                if not self._check_ddos("visit", limit=120, window_sec=60):
+                    return
+                body = self._read_json_body(max_bytes=2048)
+                vid = clean_str(body.get("visitorId"), 80)
+                if not vid or not re.match(r"^(tg|web):[A-Za-z0-9_-]{1,64}$", vid):
+                    ua = clean_str(self.headers.get("User-Agent", ""), 200)
+                    raw_id = f"{ip}|{ua}".encode("utf-8", errors="ignore")
+                    vid = "ip:" + hashlib.sha256(raw_id).hexdigest()[:24]
+                record_visit(vid)
+                return self._send_json(200, {"ok": True})
 
             if path == "/api/auth":
                 if not self._check_ddos("auth", limit=30, window_sec=60):

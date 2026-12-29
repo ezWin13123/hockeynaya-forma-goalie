@@ -353,6 +353,8 @@ function renderStats() {
     badge.style.display = "none";
   }
 
+  const vs = adminData.visitStats || { day: 0, week: 0, total: 0 };
+
   document.getElementById("adminStats").innerHTML = `
     <div class="stat-box">
       <div class="label">Товаров в каталоге</div>
@@ -371,6 +373,18 @@ function renderStats() {
       <div class="val" style="font-size:1.1rem; margin-top:10px;">
         <span style="color:var(--emerald);">● Работает</span>
       </div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Зашли за 24 часа</div>
+      <div class="val" style="color:#38bdf8;">${Number(vs.day || 0)} чел.</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Зашли за 7 дней</div>
+      <div class="val" style="color:#38bdf8;">${Number(vs.week || 0)} чел.</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Зашли за всё время</div>
+      <div class="val">${Number(vs.total || 0)} чел.</div>
     </div>
   `;
 }
