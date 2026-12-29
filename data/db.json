@@ -10,8 +10,11 @@
                      "managerPhone":  "+7 910 002-08-27",
                      "managerTelegram":  "@Roman_hockeynaya_forma",
                      "telegramBotToken":  "9182989685:AAHINy77peWG5Zytr169QaJXEAj7RAf86Rs",
-                     "telegramChatId": "1788563985, 368918854",
-                     "permanentAdminIds": ["1788563985", "368918854"],
+                     "telegramChatId":  "1788563985, 368918854",
+                     "permanentAdminIds":  [
+                                               "1788563985",
+                                               "368918854"
+                                           ],
                      "adminPassword":  "admin",
                      "webAppUrl":  ""
                  },
@@ -4919,6 +4922,864 @@
                                    ],
                          "colors":  [
                                         "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "warrior-m3-stick",
+                         "section":  "Вратари",
+                         "brand":  "Warrior",
+                         "model":  "M3",
+                         "category":  "Клюшка вратарская",
+                         "level":  "SR / INT",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  4,
+                         "badge":  "Скидка",
+                         "active":  true,
+                         "image":  "assets/products/warrior-m3-stick-0.jpg",
+                         "images":  [
+                                        "assets/products/warrior-m3-stick-0.jpg"
+                                    ],
+                         "description":  "Вратарская клюшка Warrior M3. На остатки цена снижена! В наличии размеры 24L, 24R и 25L.",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "",
+                                              "size":  "24\"",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "",
+                                              "size":  "24\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "",
+                                              "size":  "25\"",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+                                       "L",
+                                       "R"
+                                   ],
+                         "sizes":  [
+                                       "24\"",
+                                       "25\""
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "warrior-covert-qr10-stick",
+                         "section":  "Вратари",
+                         "brand":  "Warrior",
+                         "model":  "Covert QR10",
+                         "category":  "Клюшка вратарская",
+                         "level":  "Новинка 2026",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  30,
+                         "badge":  "Новинка",
+                         "active":  true,
+                         "image":  "assets/products/warrior-covert-qr10-stick-0.jpg",
+                         "images":  [
+                                        "assets/products/warrior-covert-qr10-stick-0.jpg",
+                                        "assets/products/warrior-covert-qr10-stick-1.jpg",
+                                        "assets/products/warrior-covert-qr10-stick-2.jpg"
+                                    ],
+                         "description":  "Вратарская клюшка Warrior Covert QR10 — новинка 2026 года! Размеры от 20\" до 26\", левый и правый хват.",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "",
+                                              "size":  "20\"",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "",
+                                              "size":  "21\"",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "",
+                                              "size":  "21\"",
+                                              "qty":  4
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "",
+                                              "size":  "22\"",
+                                              "qty":  6
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "",
+                                              "size":  "22\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "",
+                                              "size":  "23\"",
+                                              "qty":  3
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "",
+                                              "size":  "23\"",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "",
+                                              "size":  "24\"",
+                                              "qty":  4
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "",
+                                              "size":  "24\"",
+                                              "qty":  2
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "",
+                                              "size":  "25\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "",
+                                              "size":  "25\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "L",
+                                              "extra":  "",
+                                              "size":  "26\"",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "R",
+                                              "extra":  "",
+                                              "size":  "26\"",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+                                       "L",
+                                       "R"
+                                   ],
+                         "sizes":  [
+                                       "20\"",
+                                       "21\"",
+                                       "22\"",
+                                       "23\"",
+                                       "24\"",
+                                       "25\"",
+                                       "26\""
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "true-catalyst-7x6-pads",
+                         "section":  "Вратари",
+                         "brand":  "True",
+                         "model":  "Catalyst 7X6 INT / SR",
+                         "category":  "Щитки",
+                         "level":  "INT / SR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  4,
+                         "badge":  "Новинка",
+                         "active":  true,
+                         "image":  "assets/products/true-catalyst-7x6-pads-0.jpg",
+                         "images":  [
+                                        "assets/products/true-catalyst-7x6-pads-0.jpg",
+                                        "assets/products/true-catalyst-7x6-pads-1.jpg",
+                                        "assets/products/true-catalyst-7x6-pads-2.jpg"
+                                    ],
+                         "description":  "Вратарские щитки True Catalyst 7X6 в размерах INT и SR. Белая и бело/чёрная расцветки.",
+                         "variants":  [
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "INT",
+                                              "size":  "31+2",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "35+2",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Бело/чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "35+2",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Бело/чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "36+2",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "31+2",
+                                       "35+2",
+                                       "36+2"
+                                   ],
+                         "colors":  [
+                                        "Белый",
+                                        "Бело/чёрный"
+                                    ]
+                     },
+                     {
+                         "id":  "ccm-tacks-int-pads",
+                         "section":  "Вратари",
+                         "brand":  "CCM",
+                         "model":  "Tacks INT",
+                         "category":  "Щитки",
+                         "level":  "INT",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/ccm-tacks-int-pads-0.jpg",
+                         "images":  [
+                                        "assets/products/ccm-tacks-int-pads-0.jpg",
+                                        "assets/products/ccm-tacks-int-pads-1.jpg",
+                                        "assets/products/ccm-tacks-int-pads-2.jpg",
+                                        "assets/products/ccm-tacks-int-pads-3.jpg"
+                                    ],
+                         "description":  "Вратарские щитки CCM Tacks INT в белом цвете. В наличии размеры 31+1 и 32+1.",
+                         "variants":  [
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "INT",
+                                              "size":  "31+1",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "INT",
+                                              "size":  "32+1",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "31+1",
+                                       "32+1"
+                                   ],
+                         "colors":  [
+                                        "Белый"
+                                    ]
+                     },
+                     {
+                         "id":  "true-catalyst-7x6-int-gloves",
+                         "section":  "Вратари",
+                         "brand":  "True",
+                         "model":  "Catalyst 7X6 INT",
+                         "category":  "Блин / Ловушка",
+                         "level":  "INT",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  4,
+                         "badge":  "Новинка",
+                         "active":  true,
+                         "image":  "assets/products/true-catalyst-7x6-int-gloves-0.jpg",
+                         "images":  [
+                                        "assets/products/true-catalyst-7x6-int-gloves-0.jpg",
+                                        "assets/products/true-catalyst-7x6-int-gloves-1.jpg",
+                                        "assets/products/true-catalyst-7x6-int-gloves-2.jpg",
+                                        "assets/products/true-catalyst-7x6-int-gloves-3.jpg"
+                                    ],
+                         "description":  "Вратарские руки (блин и ловушка) True Catalyst 7X6 INT. В наличии белый, чёрный, бело/синий и бело/чёрно/красный цвета.",
+                         "variants":  [
+                                          {
+                                              "color":  "Белый",
+                                              "hand":  "",
+                                              "extra":  "INT",
+                                              "size":  "INT",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "INT",
+                                              "size":  "INT",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Бело/синий",
+                                              "hand":  "",
+                                              "extra":  "INT",
+                                              "size":  "INT",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Бело/чёрно/красный",
+                                              "hand":  "",
+                                              "extra":  "INT",
+                                              "size":  "INT",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "INT"
+                                   ],
+                         "colors":  [
+                                        "Белый",
+                                        "Чёрный",
+                                        "Бело/синий",
+                                        "Бело/чёрно/красный"
+                                    ]
+                     },
+                     {
+                         "id":  "true-nitro-sr-gloves",
+                         "section":  "Вратари",
+                         "brand":  "True",
+                         "model":  "Nitro SR",
+                         "category":  "Блин / Ловушка",
+                         "level":  "SR Топ",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  1,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "assets/products/true-nitro-sr-gloves-0.jpg",
+                         "images":  [
+                                        "assets/products/true-nitro-sr-gloves-0.jpg",
+                                        "assets/products/true-nitro-sr-gloves-1.jpg",
+                                        "assets/products/true-nitro-sr-gloves-2.jpg"
+                                    ],
+                         "description":  "Топовые вратарские руки (блин и ловушка) True Nitro в размере SR.",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "SR"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "true-catalyst-7x6-sr-catcher",
+                         "section":  "Вратари",
+                         "brand":  "True",
+                         "model":  "Catalyst 7X6 SR (ловушка)",
+                         "category":  "Блин / Ловушка",
+                         "level":  "SR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  1,
+                         "badge":  "Новинка",
+                         "active":  true,
+                         "image":  "assets/products/true-catalyst-7x6-sr-catcher-0.jpg",
+                         "images":  [
+                                        "assets/products/true-catalyst-7x6-sr-catcher-0.jpg",
+                                        "assets/products/true-catalyst-7x6-sr-catcher-1.jpg",
+                                        "assets/products/true-catalyst-7x6-sr-catcher-2.jpg",
+                                        "assets/products/true-catalyst-7x6-sr-catcher-3.jpg"
+                                    ],
+                         "description":  "Вратарская ловушка True Catalyst 7X6 в размере SR.",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "",
+                                              "extra":  "Ловушка SR",
+                                              "size":  "SR",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "SR"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "ccm-axis-f5-mask",
+                         "section":  "Вратари",
+                         "brand":  "CCM",
+                         "model":  "Axis F5",
+                         "category":  "Шлем",
+                         "level":  "YTH / JR / SR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  3,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/ccm-axis-f5-mask-0.jpg",
+                         "images":  [
+                                        "assets/products/ccm-axis-f5-mask-0.jpg",
+                                        "assets/products/ccm-axis-f5-mask-1.jpg",
+                                        "assets/products/ccm-axis-f5-mask-2.jpg",
+                                        "assets/products/ccm-axis-f5-mask-3.jpg"
+                                    ],
+                         "description":  "Вратарский шлем CCM Axis F5. В наличии размеры YTH, JR и SR. Маска на YTH — сетка.",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "",
+                                              "extra":  "Сетка",
+                                              "size":  "YTH",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "",
+                                              "extra":  "",
+                                              "size":  "JR",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "",
+                                              "extra":  "",
+                                              "size":  "SR",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "YTH",
+                                       "JR",
+                                       "SR"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "ccm-ef79-int-chest",
+                         "section":  "Вратари",
+                         "brand":  "CCM",
+                         "model":  "EF 7.9 INT",
+                         "category":  "Нагрудник",
+                         "level":  "INT",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  1,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/ccm-ef79-int-chest-0.jpg",
+                         "images":  [
+                                        "assets/products/ccm-ef79-int-chest-0.jpg",
+                                        "assets/products/ccm-ef79-int-chest-1.jpg",
+                                        "assets/products/ccm-ef79-int-chest-2.jpg",
+                                        "assets/products/ccm-ef79-int-chest-3.jpg"
+                                    ],
+                         "description":  "Вратарский нагрудник CCM EF 7.9 в размере INT L. В наличии последняя штука.",
+                         "variants":  [
+                                          {
+                                              "color":  "Стандарт",
+                                              "hand":  "",
+                                              "extra":  "INT",
+                                              "size":  "INT L",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "INT L"
+                                   ],
+                         "colors":  [
+                                        "Стандарт"
+                                    ]
+                     },
+                     {
+                         "id":  "ccm-pro-neck-guard",
+                         "section":  "Вратари",
+                         "brand":  "CCM",
+                         "model":  "PRO (защита шеи)",
+                         "category":  "Аксессуары",
+                         "level":  "JR / SR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/ccm-pro-neck-guard-0.jpg",
+                         "images":  [
+                                        "assets/products/ccm-pro-neck-guard-0.jpg"
+                                    ],
+                         "description":  "Защита шеи вратаря CCM PRO. В наличии размеры JR и SR.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "JR",
+                                              "size":  "JR",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "JR",
+                                       "SR"
+                                   ],
+                         "colors":  [
+                                        "Чёрный"
+                                    ]
+                     },
+                     {
+                         "id":  "ccm-xf-knee-guards",
+                         "section":  "Вратари",
+                         "brand":  "CCM",
+                         "model":  "XF (защита коленей)",
+                         "category":  "Аксессуары",
+                         "level":  "INT",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  1,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/ccm-xf-knee-guards-0.jpg",
+                         "images":  [
+                                        "assets/products/ccm-xf-knee-guards-0.jpg",
+                                        "assets/products/ccm-xf-knee-guards-1.jpg",
+                                        "assets/products/ccm-xf-knee-guards-2.jpg"
+                                    ],
+                         "description":  "Защита коленей вратаря CCM XF в размере INT. Отдельно можно приобрести пояс.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "INT",
+                                              "size":  "INT",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "INT"
+                                   ],
+                         "colors":  [
+                                        "Чёрный"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-true-hzrdus-9x-skates",
+                         "section":  "Полевые",
+                         "brand":  "True",
+                         "model":  "HZRDUS 9X (полевые)",
+                         "category":  "Коньки",
+                         "level":  "JR / INT Топ",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  9,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "assets/products/pl-true-hzrdus-9x-skates-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-true-hzrdus-9x-skates-0.jpg",
+                                        "assets/products/pl-true-hzrdus-9x-skates-1.jpg",
+                                        "assets/products/pl-true-hzrdus-9x-skates-2.jpg",
+                                        "assets/products/pl-true-hzrdus-9x-skates-3.jpg"
+                                    ],
+                         "description":  "Топовые полевые коньки True HZRDUS 9X. Лёгкий композитный ботинок с отличной передачей энергии и термоформовкой.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "3.5R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "4.5R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "4.5W",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "5R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "5W",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "5.5R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Wide",
+                                              "size":  "5.5W",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "6R",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрные",
+                                              "hand":  "",
+                                              "extra":  "Regular",
+                                              "size":  "6.5R",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "3.5R",
+                                       "4.5R",
+                                       "4.5W",
+                                       "5R",
+                                       "5W",
+                                       "5.5R",
+                                       "5.5W",
+                                       "6R",
+                                       "6.5R"
+                                   ],
+                         "colors":  [
+                                        "Чёрные"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-ccm-tacks-plus-pants",
+                         "section":  "Полевые",
+                         "brand":  "CCM",
+                         "model":  "Tacks + (полевые)",
+                         "category":  "Трусы",
+                         "level":  "SR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/pl-ccm-tacks-plus-pants-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-ccm-tacks-plus-pants-0.jpg",
+                                        "assets/products/pl-ccm-tacks-plus-pants-1.jpg",
+                                        "assets/products/pl-ccm-tacks-plus-pants-2.jpg",
+                                        "assets/products/pl-ccm-tacks-plus-pants-3.jpg"
+                                    ],
+                         "description":  "Полевые хоккейные трусы CCM Tacks + в чёрном цвете. В наличии размеры SR M и SR L.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR M",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR L",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "SR M",
+                                       "SR L"
+                                   ],
+                         "colors":  [
+                                        "Чёрный"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-ccm-jetspeed-plus-pants",
+                         "section":  "Полевые",
+                         "brand":  "CCM",
+                         "model":  "Jetspeed + (полевые)",
+                         "category":  "Трусы",
+                         "level":  "SR",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  3,
+                         "badge":  "",
+                         "active":  true,
+                         "image":  "assets/products/pl-ccm-jetspeed-plus-pants-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-ccm-jetspeed-plus-pants-0.jpg",
+                                        "assets/products/pl-ccm-jetspeed-plus-pants-1.jpg",
+                                        "assets/products/pl-ccm-jetspeed-plus-pants-2.jpg",
+                                        "assets/products/pl-ccm-jetspeed-plus-pants-3.jpg"
+                                    ],
+                         "description":  "Полевые хоккейные трусы CCM Jetspeed + в чёрном цвете. В наличии размеры SR S, SR M и SR L.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR S",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR M",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR L",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "SR S",
+                                       "SR M",
+                                       "SR L"
+                                   ],
+                         "colors":  [
+                                        "Чёрный"
+                                    ]
+                     },
+                     {
+                         "id":  "pl-true-nitro-pants",
+                         "section":  "Полевые",
+                         "brand":  "True",
+                         "model":  "Nitro (полевые)",
+                         "category":  "Трусы",
+                         "level":  "SR Топ",
+                         "price":  null,
+                         "oldPrice":  null,
+                         "stock":  2,
+                         "badge":  "Топ",
+                         "active":  true,
+                         "image":  "assets/products/pl-true-nitro-pants-0.jpg",
+                         "images":  [
+                                        "assets/products/pl-true-nitro-pants-0.jpg",
+                                        "assets/products/pl-true-nitro-pants-1.jpg",
+                                        "assets/products/pl-true-nitro-pants-2.jpg",
+                                        "assets/products/pl-true-nitro-pants-3.jpg"
+                                    ],
+                         "description":  "Топовые полевые хоккейные трусы True Nitro в чёрном цвете. В наличии размеры SR M и SR L.",
+                         "variants":  [
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR M",
+                                              "qty":  1
+                                          },
+                                          {
+                                              "color":  "Чёрный",
+                                              "hand":  "",
+                                              "extra":  "SR",
+                                              "size":  "SR L",
+                                              "qty":  1
+                                          }
+                                      ],
+                         "hands":  [
+
+                                   ],
+                         "sizes":  [
+                                       "SR M",
+                                       "SR L"
+                                   ],
+                         "colors":  [
+                                        "Чёрный"
                                     ]
                      }
                  ],
