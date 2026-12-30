@@ -42,7 +42,7 @@ const CATEGORIES = [
     defaultVariant: { hand: "L", size: "P29", extra: "75", color: "Стандарт", qty: 1 }
   },
   {
-    name: "Коньки",
+    name: "Коньки вратаря",
     icon: "⛸️",
     hasHand: false,
     handOptions: [],
@@ -50,20 +50,44 @@ const CATEGORIES = [
     sizePlaceholder: "8.5 FIT2 / 9R / 6 REG",
     extraLabel: "Полнота",
     extraPlaceholder: "Regular / Wide / FIT2 / D / EE",
-    modelPlaceholder: "Catalyst 7X4 / FT8 PRO / Elite S24",
+    modelPlaceholder: "Catalyst 7X4 / Konekt HF3 / Elite S24",
     defaultVariant: { hand: "", size: "8.5 FIT2", extra: "FIT2", color: "Чёрные", qty: 1 }
   },
   {
-    name: "Щитки",
+    name: "Коньки игрока",
+    icon: "⛸️",
+    hasHand: false,
+    handOptions: [],
+    sizeLabel: "Размер",
+    sizePlaceholder: "8.5 FIT2 / 9R / 6 REG",
+    extraLabel: "Полнота",
+    extraPlaceholder: "Regular / Wide / FIT2 / D / EE",
+    modelPlaceholder: "FT8 PRO / Catalyst 9X4 / HZRDUS 9X",
+    defaultVariant: { hand: "", size: "8.5 FIT2", extra: "FIT2", color: "Чёрные", qty: 1 }
+  },
+  {
+    name: "Щитки вратаря",
     icon: "🛡️",
     hasHand: false,
     handOptions: [],
     sizeLabel: "Размер",
-    sizePlaceholder: '33+1.5 / 28+1 / 13"',
+    sizePlaceholder: "33+1.5 / 28+1 / 31+2",
     extraLabel: "Уровень",
     extraPlaceholder: "SR / INT / JR / YTH",
-    modelPlaceholder: "Alpha S50 / G7 RTL / ALPHA PRO",
+    modelPlaceholder: "Alpha S50 / G7 RTL / Catalyst 7X6",
     defaultVariant: { hand: "", size: "34+1.5", extra: "SR", color: "Белые", qty: 1 }
+  },
+  {
+    name: "Щитки игрока",
+    icon: "🛡️",
+    hasHand: false,
+    handOptions: [],
+    sizeLabel: "Размер",
+    sizePlaceholder: '11" / 12" / 13" / 14"',
+    extraLabel: "Уровень",
+    extraPlaceholder: "SR / INT / JR / YTH",
+    modelPlaceholder: "ALPHA PRO NEW / CCM FT6 PRO",
+    defaultVariant: { hand: "", size: '13"', extra: "SR", color: "Белые", qty: 1 }
   },
   {
     name: "Блин / Ловушка",
@@ -90,19 +114,31 @@ const CATEGORIES = [
     defaultVariant: { hand: "", size: '14"', extra: "SR", color: "Чёрно/красный", qty: 1 }
   },
   {
-    name: "Шлем",
+    name: "Шлем вратаря",
     icon: "⛑️",
     hasHand: false,
     handOptions: [],
     sizeLabel: "Размер",
     sizePlaceholder: "SR M / SR S/M / JR",
     extraLabel: "Серия",
-    extraPlaceholder: "Combo / CARBON / SR",
-    modelPlaceholder: "Wall W10 / CCM 920 / Re-Akt 155",
+    extraPlaceholder: "CARBON / SR / JR",
+    modelPlaceholder: "Wall W10 / Warrior RF2 / CCM Axis F5",
     defaultVariant: { hand: "", size: "SR M", extra: "SR", color: "Белый", qty: 1 }
   },
   {
-    name: "Нагрудник",
+    name: "Шлем игрока",
+    icon: "⛑️",
+    hasHand: false,
+    handOptions: [],
+    sizeLabel: "Размер",
+    sizePlaceholder: "SR M / SR S/M / JR",
+    extraLabel: "Серия",
+    extraPlaceholder: "Combo / SR / JR",
+    modelPlaceholder: "CCM 920 / Re-Akt 155 / Tacks 310",
+    defaultVariant: { hand: "", size: "SR M", extra: "SR", color: "Белый", qty: 1 }
+  },
+  {
+    name: "Нагрудник вратаря",
     icon: "🦺",
     hasHand: false,
     handOptions: [],
@@ -110,7 +146,7 @@ const CATEGORIES = [
     sizePlaceholder: "SR M / INT L/XL / JR L",
     extraLabel: "Уровень",
     extraPlaceholder: "SR / INT / JR",
-    modelPlaceholder: "RX5 PRO / RX5",
+    modelPlaceholder: "RX5 PRO / RX5 / CCM EF 7.9",
     defaultVariant: { hand: "", size: "SR M", extra: "SR", color: "Чёрный", qty: 1 }
   },
   {
@@ -126,7 +162,7 @@ const CATEGORIES = [
     defaultVariant: { hand: "", size: "SR M", extra: "SR", color: "Чёрный", qty: 1 }
   },
   {
-    name: "Трусы",
+    name: "Трусы (шорты) вратаря",
     icon: "🩳",
     hasHand: false,
     handOptions: [],
@@ -134,7 +170,19 @@ const CATEGORIES = [
     sizePlaceholder: "SR L / INT M/L / JR M",
     extraLabel: "Уровень",
     extraPlaceholder: "SR / INT / JR",
-    modelPlaceholder: "RX5 PRO / Catalyst 9X4 / Bauer PRO",
+    modelPlaceholder: "RX5 PRO / Bauer PRO / CCM F9",
+    defaultVariant: { hand: "", size: "SR L", extra: "SR", color: "Чёрные", qty: 1 }
+  },
+  {
+    name: "Трусы (шорты) игрока",
+    icon: "🩳",
+    hasHand: false,
+    handOptions: [],
+    sizeLabel: "Размер",
+    sizePlaceholder: "SR L / JR S / JR M / JR L",
+    extraLabel: "Уровень",
+    extraPlaceholder: "SR / INT / JR",
+    modelPlaceholder: "Catalyst 9X4 / CCM Tacks + / Jetspeed +",
     defaultVariant: { hand: "", size: "SR L", extra: "SR", color: "Чёрные", qty: 1 }
   },
   {
@@ -1006,8 +1054,8 @@ window.openProductModal = function (prodId = null) {
   function syncModalCategoriesForSection() {
     const sec = document.getElementById("prSection").value;
     const allowed = sec === "Полевые"
-      ? ["Клюшка игрока", "Коньки", "Щитки", "Краги", "Шлем", "Нагрудник игрока", "Трусы", "Налокотники", "Аксессуары"]
-      : ["Клюшка вратарская", "Коньки", "Щитки", "Блин / Ловушка", "Шлем", "Нагрудник", "Трусы", "Аксессуары"];
+      ? ["Клюшка игрока", "Коньки игрока", "Щитки игрока", "Краги", "Шлем игрока", "Нагрудник игрока", "Трусы (шорты) игрока", "Налокотники", "Аксессуары"]
+      : ["Клюшка вратарская", "Коньки вратаря", "Щитки вратаря", "Блин / Ловушка", "Шлем вратаря", "Нагрудник вратаря", "Трусы (шорты) вратаря", "Аксессуары"];
     document.querySelectorAll("#catPickerGrid .cat-pick-btn").forEach((btn) => {
       btn.style.display = allowed.includes(btn.dataset.pickCat) ? "" : "none";
     });
@@ -1138,7 +1186,7 @@ const QUICK_COLORS = ["Стандарт", "Белый", "Чёрный", "Сер�
 const GOALIE_PAD_EXTRA_COLORS = ["Бело/светло-синий", "Бело/тёмно-синий", "Бело/чёрно/красный", "Бело/синий"];
 
 function getQuickColors(cat, section) {
-  if (cat === "Щитки" && section !== "Полевые") {
+  if (cat === "Щитки вратаря" || (cat === "Щитки" && section !== "Полевые")) {
     return [...QUICK_COLORS, ...GOALIE_PAD_EXTRA_COLORS];
   }
   return QUICK_COLORS;
@@ -1147,7 +1195,9 @@ function getQuickColors(cat, section) {
 function getQuickPresets(cat, section) {
   if (cat === "Клюшка вратарская") return ['20"', '21"', '22"', '23"', '24"', '25"', '26"', '27"'];
   if (cat === "Клюшка игрока") return ["30", "40", "50", "55", "65", "75", "80", "85", "95"];
-  if (cat === "Коньки") return ["2.5D", "3R", "4R", "5R", "6R", "7R", "8R", "8.5R", "9R", "9.5R", "10R", "8.5 FIT2", "9 FIT2", "10 FIT2"];
+  if (cat === "Коньки вратаря" || cat === "Коньки игрока" || cat === "Коньки") return ["2.5D", "3R", "4R", "5R", "6R", "7R", "8R", "8.5R", "9R", "9.5R", "10R", "8.5 FIT2", "9 FIT2", "10 FIT2"];
+  if (cat === "Щитки игрока") return ['11"', '12"', '13"', '14"'];
+  if (cat === "Щитки вратаря") return ["24+0.5", "26+1", "28+1", "30+1", "31+1", "31+2", "33+1.5", "34+1.5", "35+2", "36+2"];
   if (cat === "Щитки") {
     return section === "Полевые"
       ? ['11"', '12"', '13"', '14"']
@@ -1155,8 +1205,12 @@ function getQuickPresets(cat, section) {
   }
   if (cat === "Блин / Ловушка") return ["YTH", "JR", "INT", "SR"];
   if (cat === "Краги") return ['9"', '10"', '11"', '12"', '13"', '14"', '15"'];
-  if (cat === "Шлем") return ["JR", "SR S", "SR S/M", "SR M", "SR L"];
-  if (cat === "Нагрудник" || cat === "Нагрудник игрока" || cat === "Трусы" || cat === "Налокотники") {
+  if (cat === "Шлем вратаря" || cat === "Шлем игрока" || cat === "Шлем") return ["YTH", "JR", "SR S", "SR S/M", "SR M", "SR L"];
+  if (
+    cat === "Нагрудник вратаря" || cat === "Нагрудник игрока" || cat === "Нагрудник" ||
+    cat === "Трусы (шорты) вратаря" || cat === "Трусы (шорты) игрока" || cat === "Трусы" ||
+    cat === "Налокотники"
+  ) {
     return ["JR S", "JR M", "JR L", "JR S/M", "JR L/XL", "INT S/M", "INT M/L", "INT L/XL", "SR S", "SR M", "SR L", "SR XL"];
   }
   return ["Универсальный", "JR", "SR"];
